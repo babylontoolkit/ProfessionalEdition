@@ -1486,6 +1486,12 @@ declare namespace BABYLON {
         private _defaultFrameBufferCleared;
         private _viewUpdateFlag;
         private _projectionUpdateFlag;
+        /** @internal The update flags of the right eye's matrices last written to the multiview scene UBO (-1: not written yet) */
+        _viewUpdateFlagR: number;
+        /** @internal */
+        _projectionUpdateFlagR: number;
+        /** @internal Whether the last matrices set (setTransformMatrix) were those of two views (multiview) */
+        _transformIsStereo: boolean;
         /** @internal */
         _toBeDisposed: Nullable<IDisposable>[];
         private _activeRequests;
@@ -2043,6 +2049,11 @@ declare namespace BABYLON {
          * @returns a UniformBuffer
          */
         getSceneUniformBuffer(): UniformBuffer;
+        /**
+         * @internal
+         * The scene UBO of the views of a single eye (the one setSceneUniformBuffer sets), even while the multiview scene UBO is active
+         */
+        get _singleViewSceneUbo(): UniformBuffer;
         /**
          * Creates a scene UBO
          * @param name name of the uniform buffer (optional, for debugging purpose only)
@@ -2680,7 +2691,8 @@ declare namespace BABYLON {
         updateTransformMatrix(force?: boolean): void;
         /** @internal */
         _useCurrentFrameBuffer: boolean;
-        private _bindFrameBuffer;
+        /** @internal */
+        _bindFrameBuffer(camera: Nullable<Camera>, clear?: boolean): void;
         private _clearFrameBuffer;
         /** @internal */
         _allowPostProcessClearColor: boolean;
@@ -2703,7 +2715,8 @@ declare namespace BABYLON {
         _animate(customDeltaTime?: number): void;
         /** Execute all animations (for a frame) */
         animate(): void;
-        private _clear;
+        /** @internal */
+        _clear(clearColor?: Color4): void;
         private _checkCameraRenderTarget;
         /**
          * Resets the draw wrappers cache of all meshes
@@ -4124,8 +4137,7 @@ declare namespace BABYLON {
          * passes require the application to request that clear explicitly. Skipping it leaves pixels from prior
          * frames in passthrough regions, producing trails behind moving objects.
          *
-         * Depth and stencil are still cleared on every notification, matching the previous behavior and the
-         * expectations of overlay scenes that draw on top of the main scene.
+         * The scene rendering each pass decides whether to clear or load depth and stencil.
          * @param renderTargetTexture the per-eye render target to clear each frame
          */
         private _attachPerEyeClearObserver;
@@ -4796,8 +4808,9 @@ declare namespace BABYLON {
          * @internal
          * @param faceIndex face index to bind to if this is a cubetexture
          * @param layer defines the index of the texture to bind in the array; defaults to {@link layerIndex}
+         * @param forceFullscreenViewport overrides the target's viewport policy for an explicit bind
          */
-        _bindFrameBuffer(faceIndex?: number, layer?: number): void;
+        _bindFrameBuffer(faceIndex?: number, layer?: number, forceFullscreenViewport?: boolean): void;
     }
 
 
@@ -10260,7 +10273,24 @@ declare namespace BABYLON {
         private _attachTrackedPointerRayMode;
         private _convertNormalToDirectionOfRay;
         private _detachController;
+        /**
+         * Disposes the meshes of a detached controller. It works on the record that was detached, not on whatever the map
+         * holds under that id by now: the gaze pair is always stored under "camera", so detaching and attaching the feature
+         * again before the teardown runs puts a new, live pair there.
+         * @param xrControllerUniqueId the id the record was stored under
+         * @param controllerData the record that was detached
+         */
+        private _disposeDetachedController;
         private _generateNewMeshPair;
+        /**
+         * Disposes a material this feature created when the mesh it was created for is disposed. Disposing a mesh leaves
+         * its material in the scene, and input sources come and go many times (e.g. a hand that loses and regains tracking).
+         * If the material is disposed first (the scene disposes its materials before its meshes, and a mesh can be disposed
+         * together with its material), the mesh no longer disposes it, so it is disposed exactly once.
+         * @param material the material this feature created
+         * @param mesh the mesh the material was created for
+         */
+        private _disposeMaterialWithMesh;
         private _pickingMoved;
         private _updatePointerDistance;
         private _augmentPointerInit;
@@ -19848,6 +19878,8 @@ declare namespace BABYLON {
         excludedMaterials: Material[];
         private _scene;
         private _engine;
+        private _lastCameraFrame;
+        private _lastCameraOutputId;
         /**
          * Number of textures in the multi render target texture where the scene is directly rendered
          */
@@ -19984,7 +20016,6 @@ declare namespace BABYLON {
          * @internal
          */
         _beforeDraw(camera?: Camera, faceIndex?: number, layer?: number): void;
-        private _prepareFrame;
         /**
          * Sets an intermediary texture between prepass and postprocesses. This texture
          * will be used as input for post processes
@@ -20003,6 +20034,7 @@ declare namespace BABYLON {
          * @internal
          */
         _clear(): void;
+        private _clearAuxiliaryAttachments;
         private _bindFrameBuffer;
         private _setEnabled;
         private _setRenderTargetEnabled;
@@ -20504,6 +20536,7 @@ declare namespace BABYLON {
         prepareRenderList(): void;
         private _defaultRenderListPrepared;
         private _currentSceneCamera;
+        private _currentTransformIsStereo;
         private _currentViewPassId;
         /**
          * This method makes sure everything is setup before "render" can be called
@@ -26724,6 +26757,8 @@ declare namespace BABYLON {
          * @param numPostsProcesses The number of post processes to render. Defaults to the length of the postProcesses array.
          */
         directRender(postProcesses: PostProcess[], targetTexture?: Nullable<RenderTargetWrapper>, forceFullscreenViewport?: boolean, faceIndex?: number, lodLevel?: number, doNotBindFrambuffer?: boolean, numPostsProcesses?: number): void;
+        /** @internal */
+        _directRender(postProcesses: PostProcess[], targetTexture: Nullable<RenderTargetWrapper>, output: Nullable<RenderTargetTexture> | undefined, presentToCamera: boolean, faceIndex?: number, layer?: number, forceFullscreenViewport?: boolean, lodLevel?: number, doNotBindFrambuffer?: boolean, numPostsProcesses?: number): void;
         /**
          * Finalize the result of the output of the postprocesses.
          * @param doNotPresent If true the result will not be displayed to the screen.
@@ -26731,9 +26766,11 @@ declare namespace BABYLON {
          * @param faceIndex The index of the face to bind the target texture to.
          * @param postProcesses The array of post processes to render.
          * @param forceFullscreenViewport force gl.viewport to be full screen eg. 0,0,textureWidth,textureHeight (default: false)
+         * @param layer Explicit output slice when rendering an array or volume texture.
+         * @param presentToCamera Use the scene's camera bind-and-clear when pre-pass deferred it to presentation.
          * @internal
          */
-        _finalizeFrame(doNotPresent?: boolean, targetTexture?: RenderTargetWrapper, faceIndex?: number, postProcesses?: Array<PostProcess>, forceFullscreenViewport?: boolean): void;
+        _finalizeFrame(doNotPresent?: boolean, targetTexture?: RenderTargetWrapper, faceIndex?: number, postProcesses?: Array<PostProcess>, forceFullscreenViewport?: boolean, layer?: number, presentToCamera?: boolean): void;
         /**
          * Disposes of the post process manager.
          */
@@ -30623,6 +30660,7 @@ declare namespace BABYLON {
          * @param disableGeometryBufferRenderer Set to true if you want to disable the Geometry Buffer renderer
          */
         dispose(disableGeometryBufferRenderer?: boolean): void;
+        private _prepareSSAOEffect;
         private _syncNormalsInWorldSpace;
         /** @internal */
         _rebuild(): void;
@@ -54493,6 +54531,10 @@ declare namespace BABYLON {
     /** @internal */
     export interface ICopySourceOptions {
         cloneTexturesOnlyOnce?: boolean;
+        /**
+         * names of the properties not to copy
+         */
+        excludedProperties?: readonly string[];
     }
     /**
      * Class used to help serialization objects
@@ -61004,6 +61046,8 @@ declare namespace BABYLON {
         _disposeInstanceSpecificData(): void;
         /** @internal */
         _disposeThinInstanceSpecificData(): void;
+        /** Invalidates bindings cached by WebGPU draws without resetting their draw contexts. @internal */
+        _invalidateVertexBufferBindings(): void;
         /**
          * Modifies the mesh geometry according to a displacement map.
          * A displacement map is a colored image. Each pixel color value (actually a gradient computed from red, green, blue values) will give the displacement to apply to each mesh vertex.
@@ -83828,7 +83872,7 @@ declare namespace BABYLON {
          * @param first (Vector3) the first point the arc must pass through.
          * @param second (Vector3) the second point the arc must pass through.
          * @param third (Vector3) the third point the arc must pass through.
-         * @param steps (number) the larger the number of steps the more detailed the arc.
+         * @param steps (number) the larger the number of steps the more detailed the arc. For a full circle, use a positive count: an integer gives that many equal segments, and zero gives only the first point.
          * @param closed (boolean) optional with default false, when true forms the chord from the first and third point
          * @param fullCircle Circle (boolean) optional with default false, when true forms the complete circle through the three points
          * @returns the created Curve3
@@ -86646,6 +86690,10 @@ declare namespace BABYLON {
          */
         getAlphaTestTexture(): Nullable<BaseTexture>;
         /**
+         * @internal
+         */
+        _getAlphaTestFactor(): number;
+        /**
          * Get if the submesh is ready to be used and all its information available.
          * Child classes can use it to update shaders
          * @param mesh defines the mesh to check
@@ -89040,6 +89088,32 @@ declare namespace BABYLON {
      */
     export function PrepareDefinesForMultiview(scene: Scene, defines: any): void;
     /**
+     * Gets the view of each eye that a render target texture rendered for a camera rendering both eyes at once (multiview), one per layer.
+     * A texture sampled in screen space (a refraction background) must be sampled per eye from these layers in multiview: the texture holds
+     * the view of a single eye otherwise. The texture renders them when its owner asks it to (see RenderTargetTexture._renderEyeLayersInMultiview).
+     * @param texture the texture sampled in screen space
+     * @param multiview whether the material renders both eyes at once (the MULTIVIEW define)
+     * @returns the layers, or null if the texture is not a render target that rendered them the last time it rendered
+     */
+    export function GetMultiviewEyeLayers(texture: Nullable<BaseTexture>, multiview: boolean): Nullable<ThinTexture>;
+    /**
+     * @internal
+     * Tells whether an effect was compiled with a define. The defines of a material can already select the variant that replaces its
+     * effect while it still draws with the previous one (shader hot swapping), so what the material binds must follow the effect.
+     * @param effect the effect
+     * @param define the name of the define
+     * @returns whether the effect was compiled with the define
+     */
+    export function EffectHasDefine(effect: Nullable<Effect>, define: string): boolean;
+    /**
+     * @internal
+     * Tells whether eye layers (see GetMultiviewEyeLayers) are sampled in high precision: those of a full float capture are, to keep its
+     * range. A half float or 8-bit capture is exact in medium precision, which costs less on the GPUs of mobile headsets.
+     * @param eyeLayers the eye layers
+     * @returns whether to sample them in high precision
+     */
+    export function EyeLayersNeedHighPrecision(eyeLayers: Nullable<ThinTexture>): boolean;
+    /**
      * Prepares the defines related to order independant transparency
      * @param scene The scene we are intending to draw
      * @param defines The defines to update
@@ -90493,6 +90567,14 @@ declare namespace BABYLON {
          * @returns the texture to use for alpha testing
          */
         getAlphaTestTexture(): Nullable<BaseTexture>;
+        /**
+         * Gets the factor by which the material's alpha test multiplies the alpha of its alpha test texture before comparing
+         * it with the cutoff. Passes that alpha test with that texture alone, such as the depth renderer, use it to discard
+         * the same texels as the material does.
+         * @returns 1, unless the material's alpha test includes a constant alpha such as the material alpha
+         * @internal
+         */
+        _getAlphaTestFactor(): number;
         /**
          * Marks the material to indicate that it needs to be re-calculated
          * @param forceMaterialDirty - Forces the material to be marked as dirty for all components (same as this.markAsDirty(Material.AllDirtyFlag)). You should use this flag if the material is frozen and you want to force a recompilation.
@@ -95419,6 +95501,21 @@ declare namespace BABYLON {
         private _currentUseCameraPostProcess;
         private _currentDumpForDebug;
         private _dontDisposeObjectRenderer;
+        private _eyeLayers;
+        private _renderingEyeLayers;
+        /**
+         * @internal
+         * Set by the owner of a capture that materials sample in screen space for each eye (the opaque background of transmission), when
+         * nothing else uses the texture itself: when a camera renders both eyes at once (multiview), the texture then renders each eye's
+         * view in a layer of _eyeLayersTexture instead of rendering itself, which keeps the image it rendered last.
+         */
+        _renderEyeLayersInMultiview: boolean;
+        /**
+         * @internal
+         * The views of the eyes of the multiview camera that rendered this texture last, one per layer, if it rendered them (see
+         * _renderEyeLayersInMultiview): null once it renders without them. Each eye's view is rendered with the matrices of that eye.
+         */
+        get _eyeLayersTexture(): Nullable<ThinTexture>;
         /**
          * Current render pass id of the render target texture. Note it can change over the rendering as there's a separate id for each face of a cube / each layer of an array layer!
          */
@@ -95622,13 +95719,25 @@ declare namespace BABYLON {
          */
         isReadyForRendering(): boolean;
         private _render;
+        /**
+         * Gets the eyes of the scene's camera when it renders both eyes at once (multiview) and this texture renders its view (it has no
+         * camera of its own). This texture is not a multiview target: it renders the view of each eye, or of the left eye, separately.
+         * @returns the cameras of the eyes, or null
+         */
+        private _getMultiviewEyes;
+        private _canRenderEyeLayers;
+        private _renderEyeLayers;
+        private _getEyeLayersRenderTarget;
+        private _disposeEyeLayers;
+        private _markMaterialsDirty;
         private _bestReflectionRenderTargetDimension;
         /**
          * @internal
          * @param faceIndex face index to bind to if this is a cubetexture
          * @param layer defines the index of the texture to bind in the array
+         * @param forceFullscreenViewport overrides the target's viewport policy for an explicit bind
          */
-        _bindFrameBuffer(faceIndex?: number, layer?: number): void;
+        _bindFrameBuffer(faceIndex?: number, layer?: number, forceFullscreenViewport?: boolean): void;
         protected _unbindFrameBuffer(engine: AbstractEngine, faceIndex: number): void;
         /**
          * @internal
@@ -95982,7 +96091,7 @@ declare namespace BABYLON {
          */
         updateMipLevel(data: ArrayBufferView, mipLevel: number): void;
         /**
-         * Clones the texture.
+         * Clones the texture. The clone shares this texture's data on the GPU, so updates to either are visible through both.
          * @returns the cloned texture
          */
         clone(): Texture;
@@ -100267,6 +100376,10 @@ declare namespace BABYLON {
         SS_ALBEDOFORTRANSLUCENCYTINT: boolean;
         SS_USE_LOCAL_REFRACTIONMAP_CUBIC: boolean;
         SS_USE_THICKNESS_AS_DEPTH: boolean;
+        /** The 2D refraction texture holds the view of each eye in a layer (multiview) */
+        SS_REFRACTIONMAP_EYE_LAYERS: boolean;
+        /** The layers of the refraction texture are sampled in high precision (a full float capture) */
+        SS_REFRACTIONMAP_EYE_LAYERS_HIGHP: boolean;
         SS_USE_GLTF_TEXTURES: boolean;
         SS_APPLY_ALBEDO_AFTER_SUBSURFACE: boolean;
         SS_TRANSLUCENCY_LEGACY: boolean;
@@ -102583,6 +102696,10 @@ declare namespace BABYLON {
          * @returns the texture used for the alpha test.
          */
         getAlphaTestTexture(): Nullable<BaseTexture>;
+        /**
+         * @internal
+         */
+        _getAlphaTestFactor(): number;
         private _isEffectivelyUnlit;
         private _isBentNormalTextureEnabled;
         /**
@@ -103052,6 +103169,7 @@ declare namespace BABYLON {
         DEPTHPREPASS: boolean;
         ALPHABLEND: boolean;
         ALPHA_FROM_BASE_COLOR_TEXTURE: boolean;
+        TRANSPARENCY_MODE_BLENDS: boolean;
         ALPHATESTVALUE: string;
         PREMULTIPLYALPHA: boolean;
         REFLECTIVITY_GAMMA: boolean;
@@ -103161,6 +103279,14 @@ declare namespace BABYLON {
          */
         REFRACTED_BACKGROUND: boolean;
         /**
+         * The background texture holds the view of each eye in a layer (multiview).
+         */
+        REFRACTED_BACKGROUND_EYE_LAYERS: boolean;
+        /**
+         * The layers of the background are sampled in high precision (a full float capture).
+         */
+        REFRACTED_BACKGROUND_EYE_LAYERS_HIGHP: boolean;
+        /**
          * Refraction of direct lights.
          */
         REFRACTED_LIGHTS: boolean;
@@ -103209,6 +103335,7 @@ declare namespace BABYLON {
         POINTSIZE: boolean;
         FOG: boolean;
         LOGARITHMICDEPTH: boolean;
+        MULTIVIEW: boolean;
         CAMERA_ORTHOGRAPHIC: boolean;
         CAMERA_PERSPECTIVE: boolean;
         AREALIGHTSUPPORTED: boolean;
@@ -103335,7 +103462,7 @@ declare namespace BABYLON {
         accessor specularWeight: number;
         private _specularWeight;
         /**
-         * Weight texture of the specular lobe.
+         * Weight texture of the specular lobe, read from its red channel.
          * See OpenPBR's specs for specular_weight
          */
         accessor specularWeightTexture: Nullable<BaseTexture>;
@@ -103955,12 +104082,20 @@ declare namespace BABYLON {
         /**
          * Specifies that the specular weight will be read from the alpha channel.
          * This is for compatibility with glTF's KHR_materials_specular extension.
+         * It applies to the current specular weight texture only: assigning another one resets it.
          * @internal
          */
         _useSpecularWeightFromAlpha: boolean;
         /**
+         * Called when specularWeightTexture changes. The channel choices belong to the textures they were made for,
+         * so a newly assigned texture is read from its own red channel until its loader selects otherwise.
+         * @internal
+         */
+        _onSpecularWeightTextureChanged(): void;
+        /**
          * Specifies that the specular weight will be read from the alpha channel of the specular color texture.
          * This is for compatibility with glTF's KHR_materials_specular extension.
+         * Assigning a specular weight texture resets it.
          * @internal
          */
         _useSpecularWeightFromSpecularColorTexture: boolean;
@@ -119997,6 +120132,7 @@ declare namespace BABYLON {
         private _lightSizeUVCorrection;
         private _depthCorrection;
         private _frustumCornersWorldSpace;
+        private _frustumCornerCounts;
         private _frustumCenter;
         private _shadowCameraPos;
         private _cascadesUbos;
@@ -120105,6 +120241,8 @@ declare namespace BABYLON {
         private _splitFrustum;
         private _computeMatrices;
         private _computeFrustumInWorldSpace;
+        private _computeStereoFrustumSlicesInWorldSpace;
+        private _computeViewFrustumInWorldSpace;
         private _computeCascadeFrustum;
         protected _recreateSceneUBOs(): void;
         /**
@@ -120336,6 +120474,7 @@ declare namespace BABYLON {
         get lights(): readonly Light[];
         private _camera;
         private readonly _sortedLights;
+        private readonly _activeLights;
         private _lightDataBuffer;
         private _lightDataTexture;
         private _lightDataRenderId;
@@ -144014,7 +144153,7 @@ declare namespace BABYLON {
          */
         prepareGlslangAndTintAsync(): Promise<void>;
         /**
-         * Initializes the WebGPU context and dependencies.
+         * Initializes the WebGPU context and dependencies, including the effect used for scissored clears.
          * @param glslangOptions Defines the GLSLang compiler options if necessary
          * @param twgslOptions Defines the Twgsl compiler options if necessary
          * @returns a promise notifying the readiness of the engine.
@@ -144155,6 +144294,14 @@ declare namespace BABYLON {
          * @param stencilClearValue defines the value to use to clear the stencil buffer (default is 0)
          */
         clear(color: Nullable<IColor4Like>, backBuffer: boolean, depth: boolean, stencil?: boolean, stencilClearValue?: number): void;
+        /** @internal */
+        _beginRenderingGroups(): void;
+        /** @internal */
+        _endRenderingGroups(): void;
+        /** @internal */
+        _clearBetweenRenderingGroups(depth: boolean, stencil: boolean): void;
+        /** @internal */
+        _issueRenderingGroupClearsAgain(): void;
         private _clearFullQuad;
         /**
          * Creates a vertex buffer
@@ -144375,6 +144522,13 @@ declare namespace BABYLON {
          */
         _createInternalTexture(size: TextureSize, options: boolean | InternalTextureCreationOptions, delayGPUTextureCreation?: boolean, source?: InternalTextureSource): InternalTexture;
         /**
+         * Checks whether a texture buffer holds decoded pixels, which createTexture uploads as it does an ImageBitmap.
+         * @param buffer the buffer given to create a texture
+         * @returns true if the buffer is a platform ImageData or a decoder record shaped like one, which the upload validates
+         * @internal
+         */
+        protected _isUploadableDecodedPixels(buffer: unknown): boolean;
+        /**
          * Usually called from Texture.ts.
          * Passed information to create a hardware texture
          * @param url defines a value which contains one of the following:
@@ -144401,9 +144555,12 @@ declare namespace BABYLON {
         /**
          * Wraps an external web gpu texture in a Babylon texture.
          * @param texture defines the external texture
+         * @param ownsTexture defines whether disposing the Babylon texture destroys the external texture (default: true). Pass false for a
+         * texture that someone else owns and destroys, such as a texture provided by an XR compositor. It also applies to the textures
+         * later passed to {@link updateWrappedWebGPUTexture}.
          * @returns the babylon internal texture
          */
-        wrapWebGPUTexture(texture: GPUTexture): InternalTexture;
+        wrapWebGPUTexture(texture: GPUTexture, ownsTexture?: boolean): InternalTexture;
         /**
          * Replaces the underlying GPUTexture of a texture previously created via {@link wrapWebGPUTexture}, preserving the
          * InternalTexture identity.
@@ -144414,6 +144571,10 @@ declare namespace BABYLON {
          *
          * The new GPUTexture must have the same dimensions as the original. To change dimensions, dispose the wrapped
          * texture and call {@link wrapWebGPUTexture} again.
+         *
+         * Ownership is fixed when the texture is wrapped (the `ownsTexture` parameter of {@link wrapWebGPUTexture}) and applies to
+         * every GPUTexture passed here: if the wrapper owns its texture, disposing it destroys the texture passed last. To change
+         * ownership, dispose the wrapped texture and wrap the new GPUTexture again.
          *
          * Throws if the target was not produced by {@link wrapWebGPUTexture}, or if the new GPUTexture's dimensions don't
          * match.
@@ -144681,6 +144842,7 @@ declare namespace BABYLON {
         private _forgetPendingPipelines;
         private _getTextureState;
         private _draw;
+        private _validateFastBundleDraw;
         private _keepRecordedDraw;
         private static _HasSameFormats;
         /** @internal */
@@ -144996,6 +145158,44 @@ declare namespace BABYLON {
          * @internal
          */
         protected _initializeNativeEngine(adaptToDeviceRatio: boolean): void;
+        /**
+         * Begins a synchronous command scope for rendering without a Scene. Encoded commands are submitted
+         * in order when {@link endCommandScope} is called; outside a scope they are submitted individually.
+         * Scopes cannot be nested, including with a Scene render, and beginning an active scope throws.
+         * End a successfully started scope even when rendering throws, and do not leave it open across
+         * asynchronous work. If both rendering and submission fail, report the submission error separately
+         * and rethrow the rendering error, as the example shows; ending the scope in a `finally` block would
+         * replace the rendering error.
+         *
+         * Ordering applies only to encoded commands. Texture readbacks such as `readPixels()`, texture data
+         * uploads and dynamic buffer updates reach native immediately, ahead of commands still queued in the
+         * scope. End the scope before initiating a readback that depends on those commands, or an update whose
+         * order relative to them matters; a readback initiated inside the scope can return stale output even
+         * if it is awaited after the scope ends.
+         * @example
+         * ```ts
+         * engine.beginCommandScope();
+         * try {
+         *     render();
+         * } catch (renderError) {
+         *     try {
+         *         engine.endCommandScope();
+         *     } catch (submitError) {
+         *         console.error(submitError);
+         *     }
+         *     throw renderError;
+         * }
+         * engine.endCommandScope();
+         * ```
+         */
+        beginCommandScope(): void;
+        /**
+         * Ends the active command scope and submits its encoded commands, including commands encoded before
+         * a rendering exception. Calling this without an active scope, or while a Scene render owns the
+         * scope, throws without submitting. If submission throws, the scope is still closed, but the result
+         * of the native submission is not guaranteed.
+         */
+        endCommandScope(): void;
         /**
          * Brackets a scene's render with a command scope, so the commands it encodes are submitted together.
          * @param scene the scene whose render should be wrapped
@@ -145846,10 +146046,18 @@ declare namespace BABYLON {
         forcePOTTextures: boolean;
         /** Gets or sets a boolean indicating if the engine should validate programs after compilation */
         validateShaderPrograms: boolean;
+        private _disableUniformBuffers;
+        private _multiviewCapsWithoutUniformBuffers;
         /**
          * Gets or sets a boolean indicating that uniform buffers must be disabled even if they are supported
          */
-        disableUniformBuffers: boolean;
+        get disableUniformBuffers(): boolean;
+        set disableUniformBuffers(value: boolean);
+        /**
+         * The right eye's view-projection is only carried by the multiview scene UBO: the multiview capabilities are reported only while
+         * uniform buffers are used, and hidden while they are disabled.
+         */
+        private _syncMultiviewCaps;
         /**
          * Gets a boolean indicating that the engine supports uniform buffers
          * @see https://doc.babylonjs.com/setup/support/webGL2#uniform-buffer-objets
@@ -150320,6 +150528,28 @@ declare namespace BABYLON {
         get snapshotRendering(): boolean;
         set snapshotRendering(activate: boolean);
         /**
+         * The rendering groups of a rendering are about to be rendered. An engine that records the frame to play it without rendering the
+         * groups (fast snapshot rendering) records the clears issued between the groups until _endRenderingGroups().
+         * @internal
+         */
+        _beginRenderingGroups(): void;
+        /**
+         * Clears the depth and/or stencil buffer between two rendering groups. This is the clear of the rendering manager, as opposed to
+         * a clear the application issues while the groups are rendered.
+         * @param depth defines if the depth buffer must be cleared
+         * @param stencil defines if the stencil buffer must be cleared
+         * @internal
+         */
+        _clearBetweenRenderingGroups(depth: boolean, stencil: boolean): void;
+        /** @internal */
+        _endRenderingGroups(): void;
+        /**
+         * Issues again the clears the engine recorded while the rendering groups of this rendering were rendered in the recorded frame.
+         * This is for fast snapshot rendering, which does not render the groups.
+         * @internal
+         */
+        _issueRenderingGroupClearsAgain(): void;
+        /**
          * Gets or sets the snapshot rendering mode
          */
         get snapshotRenderingMode(): number;
@@ -150761,6 +150991,13 @@ declare namespace BABYLON {
          * Returns a string describing the current engine
          */
         get description(): string;
+        /**
+         * Checks whether a texture buffer holds decoded pixels that this engine uploads as it does an already decoded image.
+         * @param _buffer the buffer given to create a texture
+         * @returns false: only engines that upload decoded pixels, such as WebGPU, take them in place of an image
+         * @internal
+         */
+        protected _isUploadableDecodedPixels(_buffer: unknown): boolean;
         protected _createTextureBase(url: Nullable<string>, noMipmap: boolean, invertY: boolean, scene: Nullable<ISceneLike>, samplingMode: number | undefined, onLoad: Nullable<(texture: InternalTexture) => void> | undefined, onError: Nullable<(message: string, exception: any) => void> | undefined, prepareTexture: PrepareTextureFunction, prepareTextureProcess: PrepareTextureProcessFunction, buffer?: Nullable<string | ArrayBuffer | ArrayBufferView | HTMLImageElement | Blob | ImageBitmap>, fallback?: Nullable<InternalTexture>, format?: Nullable<number>, forcedExtension?: Nullable<string>, mimeType?: string, loaderOptions?: any, useSRGBBuffer?: boolean): InternalTexture;
         /**
          * Creates a new pipeline context
@@ -152384,6 +152621,7 @@ declare namespace BABYLON {
         private _engine;
         private _device;
         private _bufferManager;
+        private _enabledExtensions;
         private _mipmapSampler;
         private _mipmap3DSampler;
         private _videoSampler;
@@ -152417,7 +152655,19 @@ declare namespace BABYLON {
         createMSAATexture(gpuTexture: GPUTexture, format: GPUTextureFormat, samples: number): GPUTexture;
         resolveMSAADepthTexture(msaaTexture: GPUTexture, outputTexture: GPUTexture, commandEncoder?: GPUCommandEncoder): void;
         updateCubeTextures(imageBitmaps: ImageBitmap[] | Uint8Array[], texture: GPUTexture | InternalTexture, width: number, height: number, format: GPUTextureFormat, invertY?: boolean, premultiplyAlpha?: boolean, offsetX?: number, offsetY?: number): void;
-        updateTexture(imageBitmap: ImageBitmap | Uint8Array | ImageData | HTMLImageElement | HTMLVideoElement | VideoFrame | HTMLCanvasElement | OffscreenCanvas, texture: GPUTexture | InternalTexture, width: number, height: number, layers: number, format: GPUTextureFormat, faceIndex?: number, mipLevel?: number, invertY?: boolean, premultiplyAlpha?: boolean, offsetX?: number, offsetY?: number, allowGPUOptimization?: boolean): void;
+        /**
+         * Converts decoded 8-bit RGBA pixels to the bytes of a width x height region of a texture format,
+         * flipped and premultiplied as requested: the conversion copyExternalImageToTexture does for an ImageData source.
+         * @param pixels the decoded pixels, already validated
+         * @param width the width of the region to upload
+         * @param height the height of the region to upload
+         * @param format the format of the destination texture
+         * @param invertY whether to flip the region vertically
+         * @param premultiplyAlpha whether to multiply the color channels by alpha
+         * @returns the bytes to upload
+         */
+        private static _GetDecodedPixelBytes;
+        updateTexture(imageBitmap: ImageBitmap | Uint8Array | ImageData | IDecodedPixels | HTMLImageElement | HTMLVideoElement | VideoFrame | HTMLCanvasElement | OffscreenCanvas, texture: GPUTexture | InternalTexture, width: number, height: number, layers: number, format: GPUTextureFormat, faceIndex?: number, mipLevel?: number, invertY?: boolean, premultiplyAlpha?: boolean, offsetX?: number, offsetY?: number, allowGPUOptimization?: boolean): void;
         updateMipLevelCountForInternalTexture(texture: InternalTexture, mipLevelCount?: number): void;
         readPixels(texture: GPUTexture, x: number, y: number, width: number, height: number, format: GPUTextureFormat, faceIndex?: number, mipLevel?: number, buffer?: Nullable<ArrayBufferView>, noDataConversion?: boolean): Promise<ArrayBufferView>;
         releaseTexture(texture: InternalTexture | GPUTexture): void;
@@ -152430,6 +152680,20 @@ declare namespace BABYLON {
     }
 
 
+    /**
+     * Decoded pixels: a platform ImageData, or a decoder record shaped like one.
+     * @internal
+     */
+    export interface IDecodedPixels {
+        /** The width in pixels */
+        width: number;
+        /** The height in pixels */
+        height: number;
+        /** The pixels, four bytes per pixel in RGBA order */
+        data: ArrayBufferView;
+        /** The color space of the pixels; sRGB when undefined */
+        colorSpace?: PredefinedColorSpace;
+    }
     /** @internal */
     export class WebGPUTextureHelper {
         static ComputeNumMipmapLevels(width: number, height: number, depth?: number): number;
@@ -152445,6 +152709,37 @@ declare namespace BABYLON {
             width: number;
             height: number;
         }): imageBitmap is ImageBitmap;
+        /**
+         * Checks for decoded pixels: a platform ImageData, or a decoder record with the same width, height and data.
+         * Only the pixels are checked, so that a malformed record is not taken for a size placeholder: see ValidateDecodedPixels.
+         * @param image the object to check
+         * @returns true if image has an array buffer view of pixels
+         */
+        static IsDecodedPixels(image: unknown): image is Partial<IDecodedPixels> & Pick<IDecodedPixels, "data">;
+        /**
+         * Throws if decoded pixels don't have a positive integer width and height, and four values per pixel.
+         * @param pixels the decoded pixels to check
+         */
+        static ValidateDecodedPixels(pixels: Partial<IDecodedPixels>): asserts pixels is IDecodedPixels;
+        /**
+         * Checks whether copyExternalImageToTexture can copy to a texture format.
+         * @param format the format of the destination texture
+         * @param enabledFeatures the features enabled on the device, some of which make more formats renderable destinations
+         * @returns true if copyExternalImageToTexture accepts a destination of this format
+         */
+        static IsExternalImageCopyDestination(format: GPUTextureFormat, enabledFeatures: readonly string[]): boolean;
+        /**
+         * Checks whether a texture has the usages copyExternalImageToTexture requires of its destination, which writeTexture doesn't all require.
+         * @param texture the destination texture
+         * @returns true if the texture can be rendered to and copied to, or if the implementation doesn't report its usage
+         */
+        static HasExternalImageCopyUsage(texture: GPUTexture): boolean;
+        /**
+         * Checks for an ImageData of the platform, from any realm, as opposed to a decoder record shaped like one.
+         * @param image the object to check
+         * @returns true if the platform's ImageData data getter accepts image
+         */
+        static IsPlatformImageData(image: unknown): image is ImageData;
         static IsImageBitmapArray(imageBitmap: ImageBitmap[] | {
             width: number;
             height: number;
@@ -152493,6 +152788,27 @@ declare namespace BABYLON {
     }
 
 
+    /**
+     * A depth/stencil clear the rendering manager issued between two rendering groups of a recorded frame
+     * @internal
+     */
+    export interface IWebGPURecordedClear {
+        depth: boolean;
+        stencil: boolean;
+        /** a render pass was open when the clear was issued */
+        passWasOpen: boolean;
+        /** the scissor rectangle (x, y, width, height) of a clear drawn in the open render pass; null for a clear that started a render pass */
+        scissor: Nullable<number[]>;
+    }
+    /**
+     * What a rendering of the rendering groups did to the render passes of a recorded frame
+     * @internal
+     */
+    export interface IWebGPURecordedClearSequence {
+        clears: IWebGPURecordedClear[];
+        /** a render pass was open once the groups were rendered */
+        passWasOpenAtEnd: boolean;
+    }
     /** @internal */
     export class WebGPUSnapshotRendering {
         private _engine;
@@ -152500,6 +152816,10 @@ declare namespace BABYLON {
         private _play;
         private _playBundleListIndex;
         private _allBundleLists;
+        private _allClearSequences;
+        private _clearSequence;
+        private _clearSequenceDepth;
+        private _playClearSequenceIndex;
         private _recordingInvalidated;
         private _skipNextRenderPass;
         private _modeSaved;
@@ -152520,8 +152840,29 @@ declare namespace BABYLON {
          * The frame being recorded misses draws: it is recorded again at the next frame
          */
         invalidateRecording(): void;
+        /**
+         * The rendering groups of a rendering are about to be rendered: the clears between its groups are recorded until the matching
+         * endClearSequence(). A rendering started inside another one adds to the sequence of the enclosing rendering.
+         */
+        beginClearSequence(): void;
+        /**
+         * The rendering groups are rendered
+         * @param passIsOpen whether a render pass is open
+         */
+        endClearSequence(passIsOpen: boolean): void;
+        /**
+         * Gets the clears being recorded, if the rendering groups of a recorded frame are being rendered. Only the clears the rendering
+         * manager issues between two groups go there: a clear of the application is the application's to issue in a fast snapshot frame.
+         */
+        get recordedClears(): Nullable<IWebGPURecordedClear[]>;
+        /**
+         * Gets the clears recorded for the next rendering of the frame being played
+         * @returns the clears, or null if there is none to issue
+         */
+        nextClearSequence(): Nullable<IWebGPURecordedClearSequence>;
         endRenderPass(currentRenderPass: GPURenderPassEncoder): boolean;
         endFrame(): void;
+        private _discardRecording;
         reset(): void;
         private _log;
     }
@@ -153037,6 +153378,7 @@ declare namespace BABYLON {
         readValues(firstQuery?: number, queryCount?: number, encoder?: GPUCommandEncoder): Promise<BigUint64Array | null>;
         readValue(firstQuery?: number, encoder?: GPUCommandEncoder): Promise<number | null>;
         readTwoValuesAndSubtract(firstQuery?: number, encoder?: GPUCommandEncoder): Promise<number | null>;
+        private _readbackWasAborted;
         dispose(): void;
     }
 
@@ -153417,6 +153759,7 @@ declare namespace BABYLON {
     /** @internal */
     export class WebGPUHardwareTexture implements IHardwareTextureWrapper {
         private _engine;
+        private readonly _ownsTexture;
         /**
          * Cache of RenderPassDescriptor and BindGroup used when generating mipmaps (see WebGPUTextureHelper.generateMipmaps)
          * @internal
@@ -153448,7 +153791,14 @@ declare namespace BABYLON {
         originalFormat: GPUTextureFormat;
         textureUsages: number;
         textureAdditionalUsages: number;
-        constructor(_engine: WebGPUEngine, existingTexture?: Nullable<GPUTexture>);
+        /**
+         * Creates a hardware texture wrapper
+         * @param _engine the WebGPU engine
+         * @param existingTexture the GPU texture to wrap, if any
+         * @param _ownsTexture whether the wrapper destroys the GPU texture when it is released. A texture owned by someone else,
+         * such as an XR compositor, must not be destroyed by Babylon.
+         */
+        constructor(_engine: WebGPUEngine, existingTexture?: Nullable<GPUTexture>, _ownsTexture?: boolean);
         set(hardwareTexture: GPUTexture): void;
         setUsage(_textureSource: number, generateMipMaps: boolean, is2DArray: boolean, isCube: boolean, is3D: boolean, width: number, height: number, depth: number): void;
         createView(descriptor?: GPUTextureViewDescriptor, createViewForWriting?: boolean): void;
@@ -153524,6 +153874,24 @@ declare namespace BABYLON {
          * Bundle used in fast mode (when compatibilityMode==false)
          */
         fastBundle?: GPURenderBundle;
+        /** Pipeline recorded in the color-writing fast bundle. @internal */
+        _fastBundlePipeline?: GPURenderPipeline;
+        /** Fast bundle recorded with color writes disabled. @internal */
+        _fastBundleWithoutColorWrite?: GPURenderBundle;
+        /** Pipeline recorded in the depth-only fast bundle. @internal */
+        _fastBundleWithoutColorWritePipeline?: GPURenderPipeline;
+        /** Previous color-writing fast bundle, for draws that alternate pipelines. @internal */
+        _previousFastBundle?: GPURenderBundle;
+        /** Pipeline recorded in the previous color-writing fast bundle. @internal */
+        _previousFastBundlePipeline?: GPURenderPipeline;
+        /** Previous fast bundle recorded with color writes disabled. @internal */
+        _previousFastBundleWithoutColorWrite?: GPURenderBundle;
+        /** Pipeline recorded in the previous depth-only fast bundle. @internal */
+        _previousFastBundleWithoutColorWritePipeline?: GPURenderPipeline;
+        /** Geometry and draw command shared by all cached pipeline variants. @internal */
+        _fastBundleDraw?: Pick<IWebGPURecordedDraw, "indexBuffer" | "indexFormat" | "vertexBuffers" | "vertexOffsets" | "indirectBuffer" | "indirectByteOffset" | "indexed" | "count" | "instances" | "start">;
+        /** Drops all fast bundles and their pipeline references. @internal */
+        _invalidateFastBundles(): void;
         /**
          * Cache of the bind groups. Will be reused for the next draw if isDirty==false (and materialContext.isDirty==false)
          */
@@ -154129,10 +154497,12 @@ declare namespace BABYLON {
         private _depthTextureFormat;
         private _bundleCache;
         private _keyTemp;
+        static LoadShadersAsync(): Promise<void>;
         setDepthStencilFormat(format: GPUTextureFormat | undefined): void;
         setColorFormat(format: GPUTextureFormat | null): void;
         setMRTAttachments(attachments: number[], textureArray: InternalTexture[], textureCount: number): void;
         constructor(device: GPUDevice, engine: WebGPUEngine, emptyVertexBuffer: VertexBuffer);
+        whenReadyAsync(): Promise<void>;
         clear(renderPass: Nullable<GPURenderPassEncoder>, clearColor?: Nullable<IColor4Like>, clearDepth?: boolean, clearStencil?: boolean, sampleCount?: number): Nullable<GPURenderBundle>;
     }
 

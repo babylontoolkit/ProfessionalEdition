@@ -1648,6 +1648,7 @@ declare namespace BABYLON.GLTF2 {
         /**
          * Sets the specular weight texture of the OpenPBR material.
          * If the same texture is used for specular color, optimizes by using alpha channel for weight.
+         * glTF stores the specular weight in the alpha channel, so a separate texture is read from alpha too.
          * @param value The specular weight texture or null
          */
         set specularWeightTexture(value: Nullable<BaseTexture>);
@@ -3759,6 +3760,8 @@ declare namespace BABYLON.GLTF2.Loader.Extensions {
          */
         updateOptions(options: Partial<ITransmissionHelperOptions>): void;
         /**
+         * When the camera renders both eyes at once (WebXR multiview), the target renders the view of each eye in a layer of a texture array
+         * that the transmissive materials sample, and keeps the image it rendered last.
          * @returns the opaque render target texture or null if not available.
          */
         getOpaqueTarget(): Nullable<Texture>;
