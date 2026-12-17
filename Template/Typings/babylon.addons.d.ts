@@ -2,6 +2,8 @@
 declare namespace ADDONS {
 
 
+
+
     /**
      * Recast injection type
      */
@@ -201,14 +203,201 @@ declare namespace ADDONS {
     export type GeneratorIntermediates = any | any | any | null;
 
 
-
-
     /**
      * Generates a navigation mesh in a web worker.
      */
     export function GenerateNavMeshWorker(): void;
 
 
+    /**
+     * Recast Detour crowd implementation
+     * This class provides methods to manage a crowd of agents, allowing them to navigate a navigation mesh.
+     * It supports adding agents, updating their parameters, moving them to destinations, and checking their states.
+     * The crowd is updated in the scene's animation loop, and it notifies observers when agents reach their destinations.
+     */
+    export class RecastJSCrowd implements BABYLON.ICrowd {
+        /**
+         * Recast plugin
+         */
+        get navigationPlugin(): RecastNavigationJSPluginV2;
+        /**
+         * Link to the detour crowd
+         */
+        get recastCrowd(): any;
+        /**
+         * One transform per agent
+         */
+        get transforms(): BABYLON.TransformNode[];
+        /**
+         * All agents created
+         */
+        get agents(): readonly number[];
+        /**
+         * Agents reach radius
+         */
+        get reachRadii(): readonly number[];
+        private _navigationPlugin;
+        private _recastCrowd;
+        private _transforms;
+        private _agents;
+        private _reachRadii;
+        /**
+         * true when a destination is active for an agent and notifier hasn't been notified of reach
+         */
+        private _agentDestinationArmed;
+        /**
+         * agent current target
+         */
+        private _agentDestination;
+        /**
+         * Link to the scene is kept to unregister the crowd from the scene
+         */
+        private _scene;
+        private _engine;
+        /**
+         * Observer for crowd updates
+         */
+        private _onBeforeAnimationsObserver;
+        /**
+         * Fires each time an agent is in reach radius of its destination
+         */
+        onReachTargetObservable: BABYLON.Observable<{
+            /**
+             * The index of the agent that reached its target
+             */
+            agentIndex: number;
+            /**
+             * The destination that the agent reached
+             */
+            destination: BABYLON.Vector3;
+        }>;
+        /**
+         * Constructor
+         * @param plugin recastJS plugin
+         * @param maxAgents the maximum agent count in the crowd
+         * @param maxAgentRadius the maximum radius an agent can have
+         * @param scene to attach the crowd to
+         * @returns the crowd you can add agents to
+         */
+        constructor(plugin: RecastNavigationJSPluginV2, maxAgents: number, maxAgentRadius: number, scene: BABYLON.Scene);
+        /**
+         * Add a new agent to the crowd with the specified parameter a corresponding transformNode.
+         * You can attach anything to that node. The node position is updated in the scene update tick.
+         * @param pos world position that will be constrained by the navigation mesh
+         * @param parameters agent parameters
+         * @param transform hooked to the agent that will be update by the scene
+         * @returns agent index
+         */
+        addAgent(pos: BABYLON.IVector3Like, parameters: IAgentParametersV2, transform: BABYLON.TransformNode): number;
+        /**
+         * Returns the agent position in world space
+         * @param index agent index returned by addAgent
+         * @returns world space position
+         */
+        getAgentPosition(index: number): BABYLON.Vector3;
+        /**
+         * Returns the agent position result in world space
+         * @param index agent index returned by addAgent
+         * @param result output world space position
+         */
+        getAgentPositionToRef(index: number, result: BABYLON.Vector3): void;
+        /**
+         * Returns the agent velocity in world space
+         * @param index agent index returned by addAgent
+         * @returns world space velocity
+         */
+        getAgentVelocity(index: number): BABYLON.Vector3;
+        /**
+         * Returns the agent velocity result in world space
+         * @param index agent index returned by addAgent
+         * @param result output world space velocity
+         */
+        getAgentVelocityToRef(index: number, result: BABYLON.Vector3): void;
+        /**
+         * Returns the agent next target point on the path
+         * @param index agent index returned by addAgent
+         * @returns world space position
+         */
+        getAgentNextTargetPath(index: number): BABYLON.Vector3;
+        /**
+         * Returns the agent next target point on the path
+         * @param index agent index returned by addAgent
+         * @param result output world space position
+         */
+        getAgentNextTargetPathToRef(index: number, result: BABYLON.Vector3): void;
+        /**
+         * Gets the agent state
+         * @param index agent index returned by addAgent
+         * @returns agent state, 0 = DT_CROWDAGENT_STATE_INVALID, 1 = DT_CROWDAGENT_STATE_WALKING, 2 = DT_CROWDAGENT_STATE_OFFMESH
+         */
+        getAgentState(index: number): number;
+        /**
+         * returns true if the agent in over an off mesh link connection
+         * @param index agent index returned by addAgent
+         * @returns true if over an off mesh link connection
+         */
+        overOffmeshConnection(index: number): boolean;
+        /**
+         * Asks a particular agent to go to a destination. That destination is constrained by the navigation mesh
+         * @param index agent index returned by addAgent
+         * @param destination targeted world position
+         */
+        agentGoto(index: number, destination: BABYLON.IVector3Like): void;
+        /**
+         * Teleport the agent to a new position
+         * @param index agent index returned by addAgent
+         * @param destination targeted world position
+         */
+        agentTeleport(index: number, destination: BABYLON.IVector3Like): void;
+        /**
+         * Update agent parameters
+         * @param index agent index returned by addAgent
+         * @param parameters agent parameters
+         */
+        updateAgentParameters(index: number, parameters: IAgentParametersV2): void;
+        /**
+         * remove a particular agent previously created
+         * @param index agent index returned by addAgent
+         */
+        removeAgent(index: number): void;
+        /**
+         * get the list of all agents attached to this crowd
+         * @returns list of agent indices
+         */
+        getAgents(): number[];
+        /**
+         * Tick update done by the BABYLON.Scene. Agent position/velocity/acceleration is updated by this function
+         * @param deltaTime in seconds
+         */
+        update(deltaTime: number): void;
+        /**
+         * Set the Bounding box extent for doing spatial queries (getClosestPoint, getRandomPointAround, ...)
+         * The queries will try to find a solution within those bounds
+         * default is (1,1,1)
+         * @param extent x,y,z value that define the extent around the queries point of reference
+         */
+        setDefaultQueryExtent(extent: BABYLON.IVector3Like): void;
+        /**
+         * Get the Bounding box extent specified by setDefaultQueryExtent
+         * @returns the box extent values
+         */
+        getDefaultQueryExtent(): BABYLON.Vector3;
+        /**
+         * Get the Bounding box extent result specified by setDefaultQueryExtent
+         * @param result output the box extent values
+         */
+        getDefaultQueryExtentToRef(result: BABYLON.Vector3): void;
+        /**
+         * Get the next corner points composing the path (max 4 points)
+         * @param index agent index returned by addAgent
+         * @returns array containing world position composing the path
+         */
+        getCorners(index: number): BABYLON.Vector3[];
+        /**
+         * Release all resources
+         */
+        dispose(): void;
+    }
 
 
     /**
@@ -625,204 +814,52 @@ declare namespace ADDONS {
     }
 
 
-    /**
-     * Recast Detour crowd implementation
-     * This class provides methods to manage a crowd of agents, allowing them to navigate a navigation mesh.
-     * It supports adding agents, updating their parameters, moving them to destinations, and checking their states.
-     * The crowd is updated in the scene's animation loop, and it notifies observers when agents reach their destinations.
-     */
-    export class RecastJSCrowd implements BABYLON.ICrowd {
-        /**
-         * Recast plugin
-         */
-        get navigationPlugin(): RecastNavigationJSPluginV2;
-        /**
-         * Link to the detour crowd
-         */
-        get recastCrowd(): any;
-        /**
-         * One transform per agent
-         */
-        get transforms(): BABYLON.TransformNode[];
-        /**
-         * All agents created
-         */
-        get agents(): readonly number[];
-        /**
-         * Agents reach radius
-         */
-        get reachRadii(): readonly number[];
-        private _navigationPlugin;
-        private _recastCrowd;
-        private _transforms;
-        private _agents;
-        private _reachRadii;
-        /**
-         * true when a destination is active for an agent and notifier hasn't been notified of reach
-         */
-        private _agentDestinationArmed;
-        /**
-         * agent current target
-         */
-        private _agentDestination;
-        /**
-         * Link to the scene is kept to unregister the crowd from the scene
-         */
-        private _scene;
-        private _engine;
-        /**
-         * Observer for crowd updates
-         */
-        private _onBeforeAnimationsObserver;
-        /**
-         * Fires each time an agent is in reach radius of its destination
-         */
-        onReachTargetObservable: BABYLON.Observable<{
-            /**
-             * The index of the agent that reached its target
-             */
-            agentIndex: number;
-            /**
-             * The destination that the agent reached
-             */
-            destination: BABYLON.Vector3;
-        }>;
-        /**
-         * Constructor
-         * @param plugin recastJS plugin
-         * @param maxAgents the maximum agent count in the crowd
-         * @param maxAgentRadius the maximum radius an agent can have
-         * @param scene to attach the crowd to
-         * @returns the crowd you can add agents to
-         */
-        constructor(plugin: RecastNavigationJSPluginV2, maxAgents: number, maxAgentRadius: number, scene: BABYLON.Scene);
-        /**
-         * Add a new agent to the crowd with the specified parameter a corresponding transformNode.
-         * You can attach anything to that node. The node position is updated in the scene update tick.
-         * @param pos world position that will be constrained by the navigation mesh
-         * @param parameters agent parameters
-         * @param transform hooked to the agent that will be update by the scene
-         * @returns agent index
-         */
-        addAgent(pos: BABYLON.IVector3Like, parameters: IAgentParametersV2, transform: BABYLON.TransformNode): number;
-        /**
-         * Returns the agent position in world space
-         * @param index agent index returned by addAgent
-         * @returns world space position
-         */
-        getAgentPosition(index: number): BABYLON.Vector3;
-        /**
-         * Returns the agent position result in world space
-         * @param index agent index returned by addAgent
-         * @param result output world space position
-         */
-        getAgentPositionToRef(index: number, result: BABYLON.Vector3): void;
-        /**
-         * Returns the agent velocity in world space
-         * @param index agent index returned by addAgent
-         * @returns world space velocity
-         */
-        getAgentVelocity(index: number): BABYLON.Vector3;
-        /**
-         * Returns the agent velocity result in world space
-         * @param index agent index returned by addAgent
-         * @param result output world space velocity
-         */
-        getAgentVelocityToRef(index: number, result: BABYLON.Vector3): void;
-        /**
-         * Returns the agent next target point on the path
-         * @param index agent index returned by addAgent
-         * @returns world space position
-         */
-        getAgentNextTargetPath(index: number): BABYLON.Vector3;
-        /**
-         * Returns the agent next target point on the path
-         * @param index agent index returned by addAgent
-         * @param result output world space position
-         */
-        getAgentNextTargetPathToRef(index: number, result: BABYLON.Vector3): void;
-        /**
-         * Gets the agent state
-         * @param index agent index returned by addAgent
-         * @returns agent state, 0 = DT_CROWDAGENT_STATE_INVALID, 1 = DT_CROWDAGENT_STATE_WALKING, 2 = DT_CROWDAGENT_STATE_OFFMESH
-         */
-        getAgentState(index: number): number;
-        /**
-         * returns true if the agent in over an off mesh link connection
-         * @param index agent index returned by addAgent
-         * @returns true if over an off mesh link connection
-         */
-        overOffmeshConnection(index: number): boolean;
-        /**
-         * Asks a particular agent to go to a destination. That destination is constrained by the navigation mesh
-         * @param index agent index returned by addAgent
-         * @param destination targeted world position
-         */
-        agentGoto(index: number, destination: BABYLON.IVector3Like): void;
-        /**
-         * Teleport the agent to a new position
-         * @param index agent index returned by addAgent
-         * @param destination targeted world position
-         */
-        agentTeleport(index: number, destination: BABYLON.IVector3Like): void;
-        /**
-         * Update agent parameters
-         * @param index agent index returned by addAgent
-         * @param parameters agent parameters
-         */
-        updateAgentParameters(index: number, parameters: IAgentParametersV2): void;
-        /**
-         * remove a particular agent previously created
-         * @param index agent index returned by addAgent
-         */
-        removeAgent(index: number): void;
-        /**
-         * get the list of all agents attached to this crowd
-         * @returns list of agent indices
-         */
-        getAgents(): number[];
-        /**
-         * Tick update done by the BABYLON.Scene. Agent position/velocity/acceleration is updated by this function
-         * @param deltaTime in seconds
-         */
-        update(deltaTime: number): void;
-        /**
-         * Set the Bounding box extent for doing spatial queries (getClosestPoint, getRandomPointAround, ...)
-         * The queries will try to find a solution within those bounds
-         * default is (1,1,1)
-         * @param extent x,y,z value that define the extent around the queries point of reference
-         */
-        setDefaultQueryExtent(extent: BABYLON.IVector3Like): void;
-        /**
-         * Get the Bounding box extent specified by setDefaultQueryExtent
-         * @returns the box extent values
-         */
-        getDefaultQueryExtent(): BABYLON.Vector3;
-        /**
-         * Get the Bounding box extent result specified by setDefaultQueryExtent
-         * @param result output the box extent values
-         */
-        getDefaultQueryExtentToRef(result: BABYLON.Vector3): void;
-        /**
-         * Get the next corner points composing the path (max 4 points)
-         * @param index agent index returned by addAgent
-         * @returns array containing world position composing the path
-         */
-        getCorners(index: number): BABYLON.Vector3[];
-        /**
-         * Release all resources
-         */
-        dispose(): void;
-    }
 
 
     /**
-     * Injects the navigation mesh generation methods into the navigation plugin.
-     * @param navigationPlugin The navigation plugin to inject the methods into.
+     *  Builds a NavMesh and NavMeshQuery from serialized data.
+     *  @param data The serialized NavMesh data.
+     *  @returns An object containing the NavMesh and NavMeshQuery.
+     *  @remarks This function deserializes the NavMesh data and creates a NavMeshQuery
+     *  instance for querying the NavMesh.
+     *  @throws Error if the NavMesh data is invalid or cannot be deserialized.
      */
-    export function InjectGenerators(navigationPlugin: RecastNavigationJSPluginV2): void;
+    export function BuildFromNavmeshData(data: Uint8Array): {
+        navMesh: any;
+        navMeshQuery: any;
+        tileCache: undefined;
+    };
+    /**
+     * Builds a TileCache and NavMeshQuery from serialized data.
+     * @param data The serialized TileCache data.
+     * @param tileCacheMeshProcess Optional function to process the TileCache mesh.
+     * @returns An object containing the TileCache, NavMesh, and NavMeshQuery.
+     */
+    export function BuildFromTileCacheData(data: Uint8Array, tileCacheMeshProcess: any): {
+        navMesh: any;
+        navMeshQuery: any;
+        tileCache: any;
+    };
 
 
+    /**
+     * Builds a NavMesh and NavMeshQuery from meshes using provided parameters.
+     * @param meshes The array of meshes used to create the NavMesh.
+     * @param parameters The parameters used to configure the NavMesh generation.
+     * @returns An object containing the NavMesh and NavMeshQuery.
+     * @remarks This function generates a NavMesh based on the provided meshes and parameters.
+     * It supports different configurations such as solo, tiled, and tile cache nav meshes.
+     * If you need obstacles, ensure that `maxObstacles` is set to a value greater than 0.
+     * Recommended values for `tileSize` are between 32 and 64 when using obstacles/tile cache.
+     * If you need a tiled nav mesh, ensure that `tileSize` is set to a value greater than 0.
+     * @throws Error if the NavMesh data is invalid or cannot be deserialized.
+     */
+    export function GenerateNavMesh(meshes: Array<BABYLON.Mesh>, parameters: INavMeshParametersV2): {
+        navMesh: any;
+        intermediates: any;
+        navMeshQuery: any;
+        tileCache: any;
+    };
 
 
     /**
@@ -853,74 +890,13 @@ declare namespace ADDONS {
     }): void;
 
 
-    /**
-     * Builds a NavMesh and NavMeshQuery from meshes using provided parameters.
-     * @param meshes The array of meshes used to create the NavMesh.
-     * @param parameters The parameters used to configure the NavMesh generation.
-     * @returns An object containing the NavMesh and NavMeshQuery.
-     * @remarks This function generates a NavMesh based on the provided meshes and parameters.
-     * It supports different configurations such as solo, tiled, and tile cache nav meshes.
-     * If you need obstacles, ensure that `maxObstacles` is set to a value greater than 0.
-     * Recommended values for `tileSize` are between 32 and 64 when using obstacles/tile cache.
-     * If you need a tiled nav mesh, ensure that `tileSize` is set to a value greater than 0.
-     * @throws Error if the NavMesh data is invalid or cannot be deserialized.
-     */
-    export function GenerateNavMesh(meshes: Array<BABYLON.Mesh>, parameters: INavMeshParametersV2): {
-        navMesh: any;
-        intermediates: any;
-        navMeshQuery: any;
-        tileCache: any;
-    };
 
 
     /**
-     *  Builds a NavMesh and NavMeshQuery from serialized data.
-     *  @param data The serialized NavMesh data.
-     *  @returns An object containing the NavMesh and NavMeshQuery.
-     *  @remarks This function deserializes the NavMesh data and creates a NavMeshQuery
-     *  instance for querying the NavMesh.
-     *  @throws Error if the NavMesh data is invalid or cannot be deserialized.
+     * Injects the navigation mesh generation methods into the navigation plugin.
+     * @param navigationPlugin The navigation plugin to inject the methods into.
      */
-    export function BuildFromNavmeshData(data: Uint8Array): {
-        navMesh: any;
-        navMeshQuery: any;
-        tileCache: undefined;
-    };
-    /**
-     * Builds a TileCache and NavMeshQuery from serialized data.
-     * @param data The serialized TileCache data.
-     * @param tileCacheMeshProcess Optional function to process the TileCache mesh.
-     * @returns An object containing the TileCache, NavMesh, and NavMeshQuery.
-     */
-    export function BuildFromTileCacheData(data: Uint8Array, tileCacheMeshProcess: any): {
-        navMesh: any;
-        navMeshQuery: any;
-        tileCache: any;
-    };
-
-
-
-
-    /**
-     * Creates a navigation plugin for the given scene using a worker.
-     * @returns A promise that resolves to the created navigation plugin.
-     * @remarks This function initializes the Recast module and sets up the navigation plugin to use a worker.
-     * The worker is used to handle the creation of the navigation mesh asynchronously.
-     * The `createNavMesh` method is not supported in worker mode, use `createNavMeshAsync` instead.
-     */
-    export function CreateNavigationPluginWorkerAsync(): Promise<RecastNavigationJSPluginV2>;
-
-
-    /**
-     * Creates a navigation plugin for the given scene.
-     * @returns A promise that resolves to the created navigation plugin.
-     * @param options Optional configuration. options.version: The version of Recast to use. options.instance: A custom Recast instance to inject instead of loading one.
-     * @remarks This function initializes the Recast module and sets up the navigation plugin.
-     */
-    export function CreateNavigationPluginAsync(options?: {
-        version?: string;
-        instance?: RecastInjection;
-    }): Promise<RecastNavigationJSPluginV2>;
+    export function InjectGenerators(navigationPlugin: RecastNavigationJSPluginV2): void;
 
 
     /**
@@ -947,14 +923,25 @@ declare namespace ADDONS {
 
 
     /**
-     * Creates a debug mesh for visualizing a any in the scene.
-     * @param navMesh The any to visualize.
-     * @param scene The scene in which to create the debug mesh.
-     * @param parent Optional parent node for the debug mesh.
-     * @param flags Poly flags to filter by, defaults to undefined to include all polys
-     * @returns The created debug mesh.
+     * Creates a navigation plugin for the given scene.
+     * @returns A promise that resolves to the created navigation plugin.
+     * @param options Optional configuration. options.version: The version of Recast to use. options.instance: A custom Recast instance to inject instead of loading one.
+     * @remarks This function initializes the Recast module and sets up the navigation plugin.
      */
-    export function CreateDebugNavMesh(navMesh: any, scene: BABYLON.Scene, parent?: BABYLON.Node, flags?: number): BABYLON.Mesh;
+    export function CreateNavigationPluginAsync(options?: {
+        version?: string;
+        instance?: RecastInjection;
+    }): Promise<RecastNavigationJSPluginV2>;
+
+
+    /**
+     * Creates a navigation plugin for the given scene using a worker.
+     * @returns A promise that resolves to the created navigation plugin.
+     * @remarks This function initializes the Recast module and sets up the navigation plugin to use a worker.
+     * The worker is used to handle the creation of the navigation mesh asynchronously.
+     * The `createNavMesh` method is not supported in worker mode, use `createNavMeshAsync` instead.
+     */
+    export function CreateNavigationPluginWorkerAsync(): Promise<RecastNavigationJSPluginV2>;
 
 
 
@@ -1202,96 +1189,17 @@ declare namespace ADDONS {
     }
 
 
-    /**
-     * Utility function based on Chaikin's alogrithm for navigation path smoothing and segment generation.
-     * @param points Array of points to be smoothed, where each point is an object with x, y, and z properties.
-     * @param iterations Number of smoothing iterations to apply. Default 1.
-     * @returns A new array of smoothed points after applying the Chaikin's algorithm.
-     */
-    export function GetChaikinSmoothPath(points: BABYLON.IVector3Like[], iterations?: number): BABYLON.IVector3Like[];
-    /**
-     *  Generates a series of points that create an L-shaped path between each pair of points in the input navigation segment.
-     *  The path consists of a horizontal segment followed by a vertical segment, or vice versa,
-     *  depending on the relative distances between the x and z coordinates of the points.
-     * @param navSegment An array of BABYLON.Vector3 points representing the navigation segment.
-     * @returns An array of BABYLON.Vector3 points representing the L-shaped path.
-     */
-    export function GetLShapedPath(navSegment: BABYLON.Vector3[]): BABYLON.Vector3[];
 
 
     /**
-     * Creates a default tile cache mesh process function
-     * @param offMeshConnections offMeshConnections
-     * @param area the area to be set for each poly
-     * @param flags the flags to be set for each poly
-     * @returns the tile cache mesh process function
+     * Creates a debug mesh for visualizing a any in the scene.
+     * @param navMesh The any to visualize.
+     * @param scene The scene in which to create the debug mesh.
+     * @param parent Optional parent node for the debug mesh.
+     * @param flags Poly flags to filter by, defaults to undefined to include all polys
+     * @returns The created debug mesh.
      */
-    export function CreateDefaultTileCacheMeshProcess(offMeshConnections?: any[], area?: number, flags?: number): any;
-    /**
-     * Waits until the tile cache is fully updated
-     * @param navMesh The any
-     * @param tileCache THe any
-     */
-    export function WaitForFullTileCacheUpdate(navMesh: any, tileCache: any): void;
-
-
-    /**
-     * Compute a smooth navigation path from start to end. Returns an empty array if no path can be computed
-     * @param navMesh the navigation mesh to use
-     * @param navmeshQuery the navigation mesh query to use
-     * @param start world position
-     * @param end world position
-     * @param options options object
-     * @returns array containing world position composing the path
-     */
-    export function ComputeSmoothPath(navMesh: any, navmeshQuery: any, start: BABYLON.IVector3Like, end: BABYLON.IVector3Like, options?: {
-        filter?: any;
-        halfExtents?: BABYLON.IVector3Like;
-        /**
-         * @default 256
-         */
-        maxPathPolys?: number;
-        /**
-         * @default 2048
-         */
-        maxSmoothPathPoints?: number;
-        /**
-         * @default 0.5
-         */
-        stepSize?: number;
-        /**
-         * @default 0.01
-         */
-        slop?: number;
-    }): BABYLON.Vector3[];
-
-
-
-
-    /**
-     *  Extracts positions and indices from an array of meshes.
-     *  @param meshes The array of meshes from which to extract positions and indices.
-     *  @returns A tuple containing a Float32Array of positions and a Uint32Array of
-     */
-    export function GetPositionsAndIndices(meshes: BABYLON.Mesh[], options?: {
-        doNotReverseIndices?: boolean;
-    }): [positions: Float32Array, indices: Uint32Array];
-    /**
-     * Reverses the order of vertices in each triangle (3 indices per face) to ensure
-     * that the winding order is consistent with the Recast Navigation requirements.
-     * This is necessary because Recast Navigation expects the indices to be in a specific winding order.
-     * @param meshOrIndices The mesh from which to extract indices or the indices themselves.
-     * @returns Array of indices with reversed winding order.
-     */
-    export function GetReversedIndices(meshOrIndices: BABYLON.Mesh | Uint32Array | number[]): Uint32Array<ArrayBufferLike> | number[] | Int32Array<ArrayBufferLike> | Uint16Array<ArrayBufferLike> | null;
-
-
-    /**
-     *  Converts navigation path points to a BABYLON.Vector3 array.
-     *  @param navPath The navigation path containing points and success status.
-     *  @returns An array of BABYLON.Vector3 points representing the navigation path.
-     */
-    export function ConvertNavPathPoints(navPath: ComputePathResult): BABYLON.Vector3[];
+    export function CreateDebugNavMesh(navMesh: any, scene: BABYLON.Scene, parent?: BABYLON.Node, flags?: number): BABYLON.Mesh;
 
 
     export const DefaultMaxObstacles = 128;
@@ -1326,6 +1234,100 @@ declare namespace ADDONS {
      * @returns Recast crowd agent parameters
      */
     export function ToCrowdAgentParams(agentParams: IAgentParametersV2): Partial<any>;
+
+
+    /**
+     *  Converts navigation path points to a BABYLON.Vector3 array.
+     *  @param navPath The navigation path containing points and success status.
+     *  @returns An array of BABYLON.Vector3 points representing the navigation path.
+     */
+    export function ConvertNavPathPoints(navPath: ComputePathResult): BABYLON.Vector3[];
+
+
+    /**
+     *  Extracts positions and indices from an array of meshes.
+     *  @param meshes The array of meshes from which to extract positions and indices.
+     *  @returns A tuple containing a Float32Array of positions and a Uint32Array of
+     */
+    export function GetPositionsAndIndices(meshes: BABYLON.Mesh[], options?: {
+        doNotReverseIndices?: boolean;
+    }): [positions: Float32Array, indices: Uint32Array];
+    /**
+     * Reverses the order of vertices in each triangle (3 indices per face) to ensure
+     * that the winding order is consistent with the Recast Navigation requirements.
+     * This is necessary because Recast Navigation expects the indices to be in a specific winding order.
+     * @param meshOrIndices The mesh from which to extract indices or the indices themselves.
+     * @returns Array of indices with reversed winding order.
+     */
+    export function GetReversedIndices(meshOrIndices: BABYLON.Mesh | Uint32Array | number[]): Uint32Array<ArrayBufferLike> | number[] | Int32Array<ArrayBufferLike> | Uint16Array<ArrayBufferLike> | null;
+
+
+
+
+    /**
+     * Compute a smooth navigation path from start to end. Returns an empty array if no path can be computed
+     * @param navMesh the navigation mesh to use
+     * @param navmeshQuery the navigation mesh query to use
+     * @param start world position
+     * @param end world position
+     * @param options options object
+     * @returns array containing world position composing the path
+     */
+    export function ComputeSmoothPath(navMesh: any, navmeshQuery: any, start: BABYLON.IVector3Like, end: BABYLON.IVector3Like, options?: {
+        filter?: any;
+        halfExtents?: BABYLON.IVector3Like;
+        /**
+         * @default 256
+         */
+        maxPathPolys?: number;
+        /**
+         * @default 2048
+         */
+        maxSmoothPathPoints?: number;
+        /**
+         * @default 0.5
+         */
+        stepSize?: number;
+        /**
+         * @default 0.01
+         */
+        slop?: number;
+    }): BABYLON.Vector3[];
+
+
+    /**
+     * Creates a default tile cache mesh process function
+     * @param offMeshConnections offMeshConnections
+     * @param area the area to be set for each poly
+     * @param flags the flags to be set for each poly
+     * @returns the tile cache mesh process function
+     */
+    export function CreateDefaultTileCacheMeshProcess(offMeshConnections?: any[], area?: number, flags?: number): any;
+    /**
+     * Waits until the tile cache is fully updated
+     * @param navMesh The any
+     * @param tileCache THe any
+     */
+    export function WaitForFullTileCacheUpdate(navMesh: any, tileCache: any): void;
+
+
+    /**
+     * Utility function based on Chaikin's alogrithm for navigation path smoothing and segment generation.
+     * @param points Array of points to be smoothed, where each point is an object with x, y, and z properties.
+     * @param iterations Number of smoothing iterations to apply. Default 1.
+     * @returns A new array of smoothed points after applying the Chaikin's algorithm.
+     */
+    export function GetChaikinSmoothPath(points: BABYLON.IVector3Like[], iterations?: number): BABYLON.IVector3Like[];
+    /**
+     *  Generates a series of points that create an L-shaped path between each pair of points in the input navigation segment.
+     *  The path consists of a horizontal segment followed by a vertical segment, or vice versa,
+     *  depending on the relative distances between the x and z coordinates of the points.
+     * @param navSegment An array of BABYLON.Vector3 points representing the navigation segment.
+     * @returns An array of BABYLON.Vector3 points representing the L-shaped path.
+     */
+    export function GetLShapedPath(navSegment: BABYLON.Vector3[]): BABYLON.Vector3[];
+
+
 
 
     /**
@@ -1668,31 +1670,8 @@ declare namespace ADDONS {
     }
 
 
-
-
     /** @internal */
-    export var multiTextureCompositeSubtractPixelShaderWGSL: {
-        name: string;
-        shader: string;
-    };
-
-
-    /** @internal */
-    export var multiTextureCompositeScreenPixelShaderWGSL: {
-        name: string;
-        shader: string;
-    };
-
-
-    /** @internal */
-    export var multiTextureCompositeMultiplyPixelShaderWGSL: {
-        name: string;
-        shader: string;
-    };
-
-
-    /** @internal */
-    export var multiTextureCompositeAlphaMaxPixelShaderWGSL: {
+    export var multiTextureCompositeAddPixelShaderWGSL: {
         name: string;
         shader: string;
     };
@@ -1706,35 +1685,35 @@ declare namespace ADDONS {
 
 
     /** @internal */
-    export var multiTextureCompositeAddPixelShaderWGSL: {
+    export var multiTextureCompositeAlphaMaxPixelShaderWGSL: {
         name: string;
         shader: string;
     };
 
 
     /** @internal */
-    export var multiTextureCompositeSubtractPixelShader: {
+    export var multiTextureCompositeMultiplyPixelShaderWGSL: {
         name: string;
         shader: string;
     };
 
 
     /** @internal */
-    export var multiTextureCompositeScreenPixelShader: {
+    export var multiTextureCompositeScreenPixelShaderWGSL: {
         name: string;
         shader: string;
     };
 
 
     /** @internal */
-    export var multiTextureCompositeMultiplyPixelShader: {
+    export var multiTextureCompositeSubtractPixelShaderWGSL: {
         name: string;
         shader: string;
     };
 
 
     /** @internal */
-    export var multiTextureCompositeAlphaMaxPixelShader: {
+    export var multiTextureCompositeAddPixelShader: {
         name: string;
         shader: string;
     };
@@ -1748,10 +1727,95 @@ declare namespace ADDONS {
 
 
     /** @internal */
-    export var multiTextureCompositeAddPixelShader: {
+    export var multiTextureCompositeAlphaMaxPixelShader: {
         name: string;
         shader: string;
     };
+
+
+    /** @internal */
+    export var multiTextureCompositeMultiplyPixelShader: {
+        name: string;
+        shader: string;
+    };
+
+
+    /** @internal */
+    export var multiTextureCompositeScreenPixelShader: {
+        name: string;
+        shader: string;
+    };
+
+
+    /** @internal */
+    export var multiTextureCompositeSubtractPixelShader: {
+        name: string;
+        shader: string;
+    };
+
+
+    /**
+     * Class representing a font asset for SDF (Signed Distance Field) rendering.
+     */
+    export class FontAsset implements BABYLON.IDisposable {
+        private readonly _chars;
+        private readonly _charsRegex;
+        private readonly _kernings;
+        /** @internal */
+        readonly _font: SdfFont;
+        /**
+         * Gets the font scale value
+         */
+        readonly scale: number;
+        /**
+         * Gets the list of used textures
+         */
+        readonly textures: BABYLON.Texture[];
+        /**
+         * Creates a new FontAsset instance.
+         * @param definitionData defines the font data in JSON format.
+         * @param textureUrl defines the url of the texture to use for the font.
+         * @param scene defines the hosting scene.
+         */
+        constructor(definitionData: string, textureUrl: string, scene?: BABYLON.Scene);
+        dispose(): void;
+        private _updateFallbacks;
+        /** @internal */
+        _getChar(charCode: number): BMFontChar;
+        /** @internal */
+        _getKerning(first: number, second: number): number;
+        /** @internal */
+        _unsupportedChars(text: string): string;
+    }
+
+
+
+
+    export interface ISdfTextParagraphMetrics {
+        /** @internal */
+        readonly paragraph: string;
+        /** @internal */
+        readonly lines: SdfTextLine[];
+        /** @internal */
+        readonly width: number;
+        /** @internal */
+        readonly height: number;
+        /** @internal */
+        readonly glyphs: SdfGlyph[];
+    }
+    /** @internal */
+    export type ParagraphOptions = {
+        maxWidth: number;
+        lineHeight: number;
+        letterSpacing: number;
+        tabSize: number;
+        whiteSpace: "pre-line";
+        textAlign: "left" | "right" | "center";
+        translate: BABYLON.IVector2Like | undefined;
+        customLayoutEngine?: (text: string, options: ParagraphOptions) => ISdfTextParagraphMetrics;
+    };
+    /** @internal */
+    export var DefaultParagraphOptions: ParagraphOptions;
 
 
     /**
@@ -1890,77 +1954,6 @@ declare namespace ADDONS {
     }
 
 
-    export interface ISdfTextParagraphMetrics {
-        /** @internal */
-        readonly paragraph: string;
-        /** @internal */
-        readonly lines: SdfTextLine[];
-        /** @internal */
-        readonly width: number;
-        /** @internal */
-        readonly height: number;
-        /** @internal */
-        readonly glyphs: SdfGlyph[];
-    }
-    /** @internal */
-    export type ParagraphOptions = {
-        maxWidth: number;
-        lineHeight: number;
-        letterSpacing: number;
-        tabSize: number;
-        whiteSpace: "pre-line";
-        textAlign: "left" | "right" | "center";
-        translate: BABYLON.IVector2Like | undefined;
-        customLayoutEngine?: (text: string, options: ParagraphOptions) => ISdfTextParagraphMetrics;
-    };
-    /** @internal */
-    export var DefaultParagraphOptions: ParagraphOptions;
-
-
-
-
-    /**
-     * Class representing a font asset for SDF (Signed Distance Field) rendering.
-     */
-    export class FontAsset implements BABYLON.IDisposable {
-        private readonly _chars;
-        private readonly _charsRegex;
-        private readonly _kernings;
-        /** @internal */
-        readonly _font: SdfFont;
-        /**
-         * Gets the font scale value
-         */
-        readonly scale: number;
-        /**
-         * Gets the list of used textures
-         */
-        readonly textures: BABYLON.Texture[];
-        /**
-         * Creates a new FontAsset instance.
-         * @param definitionData defines the font data in JSON format.
-         * @param textureUrl defines the url of the texture to use for the font.
-         * @param scene defines the hosting scene.
-         */
-        constructor(definitionData: string, textureUrl: string, scene?: BABYLON.Scene);
-        dispose(): void;
-        private _updateFallbacks;
-        /** @internal */
-        _getChar(charCode: number): BMFontChar;
-        /** @internal */
-        _getKerning(first: number, second: number): number;
-        /** @internal */
-        _unsupportedChars(text: string): string;
-    }
-
-
-    /** @internal */
-    export var msdfVertexShaderWGSL: {
-        name: string;
-        shader: string;
-    };
-
-
     /** @internal */
     export var msdfPixelShaderWGSL: {
         name: string;
@@ -1969,7 +1962,7 @@ declare namespace ADDONS {
 
 
     /** @internal */
-    export var msdfVertexShader: {
+    export var msdfVertexShaderWGSL: {
         name: string;
         shader: string;
     };
@@ -1983,54 +1976,9 @@ declare namespace ADDONS {
 
 
     /** @internal */
-    export class SdfTextParagraph {
-        readonly text: string;
-        readonly fontAsset: FontAsset;
-        readonly options: ParagraphOptions;
-        get lineHeight(): number;
-        readonly paragraph: string;
-        readonly lines: SdfTextLine[];
-        readonly width: number;
-        readonly height: number;
-        readonly glyphs: SdfGlyph[];
-        constructor(text: string, fontAsset: FontAsset, options?: Partial<ParagraphOptions>);
-        private _computeMetrics;
-        private _breakLines;
-        private _collapse;
-        private _wrap;
-    }
-
-
-    /** @internal */
-    export type SdfTextLine = {
-        text: string;
-        glyphs: SdfGlyph[];
-        start: number;
-        end: number;
-        width: number;
-    };
-
-
-
-
-    /** @internal */
-    export type SdfGlyph = {
-        char: BMFontChar;
-        /** index of the line */
-        line: number;
-        /** position within the line */
-        position: number;
-        x: number;
-        y: number;
-    };
-
-
-    export type SdfFontDistanceField = {
-        fieldType: "sdf" | "msdf";
-        distanceRange: number;
-    };
-    export type SdfFont = BMFont & {
-        distanceField: SdfFontDistanceField;
+    export var msdfVertexShader: {
+        name: string;
+        shader: string;
     };
 
 
@@ -2165,6 +2113,306 @@ declare namespace ADDONS {
     };
 
 
+    export type SdfFontDistanceField = {
+        fieldType: "sdf" | "msdf";
+        distanceRange: number;
+    };
+    export type SdfFont = BMFont & {
+        distanceField: SdfFontDistanceField;
+    };
+
+
+    /** @internal */
+    export type SdfGlyph = {
+        char: BMFontChar;
+        /** index of the line */
+        line: number;
+        /** position within the line */
+        position: number;
+        x: number;
+        y: number;
+    };
+
+
+
+
+    /** @internal */
+    export type SdfTextLine = {
+        text: string;
+        glyphs: SdfGlyph[];
+        start: number;
+        end: number;
+        width: number;
+    };
+
+
+    /** @internal */
+    export class SdfTextParagraph {
+        readonly text: string;
+        readonly fontAsset: FontAsset;
+        readonly options: ParagraphOptions;
+        get lineHeight(): number;
+        readonly paragraph: string;
+        readonly lines: SdfTextLine[];
+        readonly width: number;
+        readonly height: number;
+        readonly glyphs: SdfGlyph[];
+        constructor(text: string, fontAsset: FontAsset, options?: Partial<ParagraphOptions>);
+        private _computeMetrics;
+        private _breakLines;
+        private _collapse;
+        private _wrap;
+    }
+
+
+    export type FitStrategyType = {
+        wrapElement(element: HTMLElement): HTMLElement;
+        updateSize(sizingElement: HTMLElement, width: number, height: number): void;
+    };
+    export var FitStrategy: {
+        CONTAIN: FitStrategyType;
+        COVER: FitStrategyType;
+        STRETCH: FitStrategyType;
+        NONE: FitStrategyType;
+    };
+
+
+    /**
+     * This class represents HTML content that we want to render as though it is part of the scene.  The HTML content is actually
+     * rendered below the canvas, but a depth mask is created by this class that writes to the depth buffer but does not
+     * write to the color buffer, effectively punching a hole in the canvas.  CSS transforms are used to scale, translate, and rotate
+     * the HTML content so that it matches the camera and mesh orientation.  The class supports interactions in editable and non-editable mode.
+     * In non-editable mode (the default), events are passed to the HTML content when the pointer is over the mask (and not occluded by other meshes
+     * in the scene).
+     * @see https://playground.babylonjs.com/#HVHYJC#5
+     * @see https://playground.babylonjs.com/#B17TC7#112
+     */
+    export class HtmlMesh extends BABYLON.Mesh {
+        /**
+         * Helps identifying a html mesh from a regular mesh
+         */
+        get isHtmlMesh(): boolean;
+        private _enabled;
+        private _ready;
+        /**
+         * @internal
+         */
+        _isCanvasOverlay: boolean;
+        private _requiresUpdate;
+        private _element?;
+        private _width?;
+        private _height?;
+        private _inverseScaleMatrix;
+        private _captureOnPointerEnter;
+        private _pointerEventCaptureBehavior;
+        private _sourceWidth;
+        private _sourceHeight;
+        /**
+         * Return the source width of the content in pixels
+         */
+        get sourceWidth(): number | null;
+        /**
+         * Return the source height of the content in pixels
+         */
+        get sourceHeight(): number | null;
+        private _worldMatrixUpdateObserver;
+        private _fitStrategy;
+        /**
+         * Construct an instance of HtmlMesh
+         * @param scene
+         * @param id The id of the mesh.  Will be used as the id of the HTML element as well.
+         * @param options object with optional parameters
+         */
+        constructor(scene: BABYLON.Scene, id: string, { captureOnPointerEnter, isCanvasOverlay, fitStrategy }?: {
+            captureOnPointerEnter?: boolean | undefined;
+            isCanvasOverlay?: boolean | undefined;
+            fitStrategy?: FitStrategyType | undefined;
+        });
+        /**
+         * The width of the content in pixels
+         */
+        get width(): number | undefined;
+        /**
+         * The height of the content in pixels
+         */
+        get height(): number | undefined;
+        /**
+         * The HTML element that is being rendered as a mesh
+         */
+        get element(): HTMLElement | undefined;
+        /**
+         * True if the mesh has been moved, rotated, or scaled since the last time this
+         * property was read.  This property is reset to false after reading.
+         */
+        get requiresUpdate(): boolean;
+        /**
+         * Enable capture for the pointer when entering the mesh area
+         */
+        set captureOnPointerEnter(captureOnPointerEnter: boolean);
+        /**
+         * Disposes of the mesh and the HTML element
+         */
+        dispose(): void;
+        /**
+         * @internal
+         */
+        _markAsUpdated(): void;
+        /**
+         * Sets the content of the element to the specified content adjusting the mesh scale to match and making it visible.
+         * If the specified content is undefined, then it will make the mesh invisible.  In either case it will clear the
+         * element content first.
+         * @param element The element to render as a mesh
+         * @param width The width of the mesh in Babylon units
+         * @param height The height of the mesh in Babylon units
+         */
+        setContent(element: HTMLElement, width: number, height: number): void;
+        setEnabled(enabled: boolean): void;
+        /**
+         * Sets the content size in pixels
+         * @param width width of the source
+         * @param height height of the source
+         */
+        setContentSizePx(width: number, height: number): void;
+        protected _setAsReady(ready: boolean): void;
+        protected _doSetEnabled(enabled: boolean): void;
+        protected _updateScaleIfNecessary(): void;
+        protected _createMask(): void;
+        protected _setElementzIndex(zIndex: number): void;
+        /**
+         * Callback used by the PointerEventsCaptureBehavior to capture pointer events
+         */
+        capturePointerEvents(): void;
+        /**
+         * Callback used by the PointerEventsCaptureBehavior to release pointer events
+         */
+        releasePointerEvents(): void;
+        protected _createElement(): HTMLDivElement | undefined;
+    }
+
+
+    /**
+     * A function that compares two submeshes and returns a number indicating which
+     * should be rendered first.
+     */
+    type RenderOrderFunction = (subMeshA: BABYLON.SubMesh, subMeshB: BABYLON.SubMesh) => number;
+    /**
+     * An instance of this is required to render HtmlMeshes in the scene.
+     * if using HtmlMeshes, you must not set render order for group 0 using
+     * scene.setRenderingOrder.  You must instead pass the compare functions
+     * to the HtmlMeshRenderer constructor.  If you do not, then your render
+     * order will be overwritten if the HtmlMeshRenderer is created after and
+     * the HtmlMeshes will not render correctly (they will appear in front of
+     * meshes that are actually in front of them) if the HtmlMeshRenderer is
+     * created before.
+     */
+    export class HtmlMeshRenderer {
+        /**
+         * Global scale factor applied to the homogeneous `w` component (m[15]) of the
+         * transformation matrix when projecting 3D objects into pixel space.
+         *
+         * This value is used to balance Babylon units against screen pixels, ensuring
+         * that HTML-mapped or screen-space objects appear with the correct relative
+         * size. Adjust with care, as changing it affects the projection scale of all
+         * transformed objects.
+         *
+         *  The default value is `0.00001`, which works well when 1 Babylon unit
+         *  corresponds to 1 meter, and the typical screen resolution is around
+         * 100 pixels per meter (i.e., 1 pixel per centimeter).
+         */
+        static PROJECTION_SCALE_FACTOR: number;
+        private _containerId?;
+        private _inSceneElements?;
+        private _overlayElements?;
+        private _engine;
+        private _cache;
+        private _width;
+        private _height;
+        private _heightHalf;
+        private _cameraWorldMatrix?;
+        private _temp;
+        private _lastDevicePixelRatio;
+        private _cameraMatrixUpdated;
+        private _previousCanvasDocumentPosition;
+        private _renderObserver;
+        /**
+         * Construct an instance of HtmlMeshRenderer
+         * @param scene
+         * @param options object containing the following optional properties:
+         * @returns
+         */
+        constructor(scene: BABYLON.Scene, { parentContainerId, _containerId, enableOverlayRender, defaultOpaqueRenderOrder, defaultAlphaTestRenderOrder, defaultTransparentRenderOrder, }?: {
+            parentContainerId?: string | null;
+            _containerId?: string;
+            defaultOpaqueRenderOrder?: RenderOrderFunction;
+            defaultAlphaTestRenderOrder?: RenderOrderFunction;
+            defaultTransparentRenderOrder?: RenderOrderFunction;
+            enableOverlayRender?: boolean;
+        });
+        /**
+         * Dispose of the HtmlMeshRenderer
+         */
+        dispose(): void;
+        protected _init(scene: BABYLON.Scene, parentContainerId: string | null, enableOverlayRender: boolean, defaultOpaqueRenderOrder: RenderOrderFunction, defaultAlphaTestRenderOrder: RenderOrderFunction, defaultTransparentRenderOrder: RenderOrderFunction): void;
+        private _createRenderLayerElements;
+        protected _getSize(): {
+            width: number;
+            height: number;
+        };
+        protected _setSize(width: number, height: number): void;
+        protected _getCameraCssMatrix(matrix: BABYLON.Matrix): string;
+        protected _getHtmlContentCssMatrix(matrix: BABYLON.Matrix, useRightHandedSystem: boolean): string;
+        protected _getTransformationMatrix(htmlMesh: HtmlMesh, useRightHandedSystem: boolean): BABYLON.Matrix;
+        protected _renderHtmlMesh(htmlMesh: HtmlMesh, useRightHandedSystem: boolean): void;
+        protected _render(scene: BABYLON.Scene, camera: BABYLON.Camera): void;
+        protected _updateBaseScaleFactor(htmlMesh: HtmlMesh): void;
+        protected _updateContainerPositionIfNeeded(): void;
+        protected _onCameraMatrixChanged: (camera: BABYLON.Camera) => void;
+        private _epsilon;
+        private _getAncestorMarginsAndPadding;
+    }
+
+
+
+
+    type CaptureReleaseCallback = () => void;
+    /**
+     * Get the id of the object currently capturing pointer events
+     * @returns The id of the object currently capturing pointer events
+     * or null if no object is capturing pointer events
+     */
+    export const getCapturingId: () => string | null;
+    /**
+     * Request that the object with the given id capture pointer events.  If there is no current
+     * owner, then the request is granted immediately.  If there is a current owner, then the request
+     * is queued until the current owner releases pointer events.
+     * @param requestId An id to identify the request.  This id will be used to match the capture
+     * request with the release request.
+     * @param captureCallback The callback to call when the request is granted and the object is capturing
+     * @param releaseCallback The callback to call when the object is no longer capturing pointer events
+     */
+    export const requestCapture: (requestId: string, captureCallback: CaptureReleaseCallback, releaseCallback: CaptureReleaseCallback) => void;
+    /**
+     * Release pointer events from the object with the given id.  If the object is the current owner
+     * then pointer events are released immediately.  If the object is not the current owner, then the
+     * associated capture request is removed from the queue.  If there is no matching capture request
+     * in the queue, then the release request is added to a list of unmatched release requests and will
+     * negate the next capture request with the same id.  This is to guard against the possibility that
+     * the release request arrived before the capture request.
+     * @param requestId The id which should match the id of the capture request
+     */
+    export const requestRelease: (requestId: string | null) => void;
+    /**
+     * Release pointer events from the current owner
+     */
+    export const releaseCurrent: () => void;
+   }
+
+        interface Window {
+            "pointer-events-capture-debug": boolean | null;
+        }
+    declare namespace ADDONS {
+    
+
     /**
      * BABYLON.Behavior for any content that can capture pointer events, i.e. bypass the Babylon pointer event handling
      * and receive pointer events directly.  It will register the capture triggers and negotiate the capture and
@@ -2213,959 +2461,6 @@ declare namespace ADDONS {
         dispose(): void;
         releasePointerEvents(): void;
         capturePointerEvents(): void;
-    }
-
-
-    type CaptureReleaseCallback = () => void;
-    /**
-     * Get the id of the object currently capturing pointer events
-     * @returns The id of the object currently capturing pointer events
-     * or null if no object is capturing pointer events
-     */
-    export const getCapturingId: () => string | null;
-    /**
-     * Request that the object with the given id capture pointer events.  If there is no current
-     * owner, then the request is granted immediately.  If there is a current owner, then the request
-     * is queued until the current owner releases pointer events.
-     * @param requestId An id to identify the request.  This id will be used to match the capture
-     * request with the release request.
-     * @param captureCallback The callback to call when the request is granted and the object is capturing
-     * @param releaseCallback The callback to call when the object is no longer capturing pointer events
-     */
-    export const requestCapture: (requestId: string, captureCallback: CaptureReleaseCallback, releaseCallback: CaptureReleaseCallback) => void;
-    /**
-     * Release pointer events from the object with the given id.  If the object is the current owner
-     * then pointer events are released immediately.  If the object is not the current owner, then the
-     * associated capture request is removed from the queue.  If there is no matching capture request
-     * in the queue, then the release request is added to a list of unmatched release requests and will
-     * negate the next capture request with the same id.  This is to guard against the possibility that
-     * the release request arrived before the capture request.
-     * @param requestId The id which should match the id of the capture request
-     */
-    export const requestRelease: (requestId: string | null) => void;
-    /**
-     * Release pointer events from the current owner
-     */
-    export const releaseCurrent: () => void;
-   }
-
-        interface Window {
-            "pointer-events-capture-debug": boolean | null;
-        }
-    declare namespace ADDONS {
-    
-
-
-
-    /**
-     * A function that compares two submeshes and returns a number indicating which
-     * should be rendered first.
-     */
-    type RenderOrderFunction = (subMeshA: BABYLON.SubMesh, subMeshB: BABYLON.SubMesh) => number;
-    /**
-     * An instance of this is required to render HtmlMeshes in the scene.
-     * if using HtmlMeshes, you must not set render order for group 0 using
-     * scene.setRenderingOrder.  You must instead pass the compare functions
-     * to the HtmlMeshRenderer constructor.  If you do not, then your render
-     * order will be overwritten if the HtmlMeshRenderer is created after and
-     * the HtmlMeshes will not render correctly (they will appear in front of
-     * meshes that are actually in front of them) if the HtmlMeshRenderer is
-     * created before.
-     */
-    export class HtmlMeshRenderer {
-        /**
-         * Global scale factor applied to the homogeneous `w` component (m[15]) of the
-         * transformation matrix when projecting 3D objects into pixel space.
-         *
-         * This value is used to balance Babylon units against screen pixels, ensuring
-         * that HTML-mapped or screen-space objects appear with the correct relative
-         * size. Adjust with care, as changing it affects the projection scale of all
-         * transformed objects.
-         *
-         *  The default value is `0.00001`, which works well when 1 Babylon unit
-         *  corresponds to 1 meter, and the typical screen resolution is around
-         * 100 pixels per meter (i.e., 1 pixel per centimeter).
-         */
-        static PROJECTION_SCALE_FACTOR: number;
-        private _containerId?;
-        private _inSceneElements?;
-        private _overlayElements?;
-        private _engine;
-        private _cache;
-        private _width;
-        private _height;
-        private _heightHalf;
-        private _cameraWorldMatrix?;
-        private _temp;
-        private _lastDevicePixelRatio;
-        private _cameraMatrixUpdated;
-        private _previousCanvasDocumentPosition;
-        private _renderObserver;
-        /**
-         * Contruct an instance of HtmlMeshRenderer
-         * @param scene
-         * @param options object containing the following optional properties:
-         * @returns
-         */
-        constructor(scene: BABYLON.Scene, { parentContainerId, _containerId, enableOverlayRender, defaultOpaqueRenderOrder, defaultAlphaTestRenderOrder, defaultTransparentRenderOrder, }?: {
-            parentContainerId?: string | null;
-            _containerId?: string;
-            defaultOpaqueRenderOrder?: RenderOrderFunction;
-            defaultAlphaTestRenderOrder?: RenderOrderFunction;
-            defaultTransparentRenderOrder?: RenderOrderFunction;
-            enableOverlayRender?: boolean;
-        });
-        /**
-         * Dispose of the HtmlMeshRenderer
-         */
-        dispose(): void;
-        protected _init(scene: BABYLON.Scene, parentContainerId: string | null, enableOverlayRender: boolean, defaultOpaqueRenderOrder: RenderOrderFunction, defaultAlphaTestRenderOrder: RenderOrderFunction, defaultTransparentRenderOrder: RenderOrderFunction): void;
-        private _createRenderLayerElements;
-        protected _getSize(): {
-            width: number;
-            height: number;
-        };
-        protected _setSize(width: number, height: number): void;
-        protected _getCameraCssMatrix(matrix: BABYLON.Matrix): string;
-        protected _getHtmlContentCssMatrix(matrix: BABYLON.Matrix, useRightHandedSystem: boolean): string;
-        protected _getTransformationMatrix(htmlMesh: HtmlMesh, useRightHandedSystem: boolean): BABYLON.Matrix;
-        protected _renderHtmlMesh(htmlMesh: HtmlMesh, useRightHandedSystem: boolean): void;
-        protected _render(scene: BABYLON.Scene, camera: BABYLON.Camera): void;
-        protected _updateBaseScaleFactor(htmlMesh: HtmlMesh): void;
-        protected _updateContainerPositionIfNeeded(): void;
-        protected _onCameraMatrixChanged: (camera: BABYLON.Camera) => void;
-        private _epsilon;
-        private _getAncestorMarginsAndPadding;
-    }
-
-
-    /**
-     * This class represents HTML content that we want to render as though it is part of the scene.  The HTML content is actually
-     * rendered below the canvas, but a depth mask is created by this class that writes to the depth buffer but does not
-     * write to the color buffer, effectively punching a hole in the canvas.  CSS transforms are used to scale, translate, and rotate
-     * the HTML content so that it matches the camera and mesh orientation.  The class supports interactions in editable and non-editable mode.
-     * In non-editable mode (the default), events are passed to the HTML content when the pointer is over the mask (and not occluded by other meshes
-     * in the scene).
-     * @see https://playground.babylonjs.com/#HVHYJC#5
-     * @see https://playground.babylonjs.com/#B17TC7#112
-     */
-    export class HtmlMesh extends BABYLON.Mesh {
-        /**
-         * Helps identifying a html mesh from a regular mesh
-         */
-        get isHtmlMesh(): boolean;
-        private _enabled;
-        private _ready;
-        /**
-         * @internal
-         */
-        _isCanvasOverlay: boolean;
-        private _requiresUpdate;
-        private _element?;
-        private _width?;
-        private _height?;
-        private _inverseScaleMatrix;
-        private _captureOnPointerEnter;
-        private _pointerEventCaptureBehavior;
-        private _sourceWidth;
-        private _sourceHeight;
-        /**
-         * Return the source width of the content in pixels
-         */
-        get sourceWidth(): number | null;
-        /**
-         * Return the source height of the content in pixels
-         */
-        get sourceHeight(): number | null;
-        private _worldMatrixUpdateObserver;
-        private _fitStrategy;
-        /**
-         * Contruct an instance of HtmlMesh
-         * @param scene
-         * @param id The id of the mesh.  Will be used as the id of the HTML element as well.
-         * @param options object with optional parameters
-         */
-        constructor(scene: BABYLON.Scene, id: string, { captureOnPointerEnter, isCanvasOverlay, fitStrategy }?: {
-            captureOnPointerEnter?: boolean | undefined;
-            isCanvasOverlay?: boolean | undefined;
-            fitStrategy?: FitStrategyType | undefined;
-        });
-        /**
-         * The width of the content in pixels
-         */
-        get width(): number | undefined;
-        /**
-         * The height of the content in pixels
-         */
-        get height(): number | undefined;
-        /**
-         * The HTML element that is being rendered as a mesh
-         */
-        get element(): HTMLElement | undefined;
-        /**
-         * True if the mesh has been moved, rotated, or scaled since the last time this
-         * property was read.  This property is reset to false after reading.
-         */
-        get requiresUpdate(): boolean;
-        /**
-         * Enable capture for the pointer when entering the mesh area
-         */
-        set captureOnPointerEnter(captureOnPointerEnter: boolean);
-        /**
-         * Disposes of the mesh and the HTML element
-         */
-        dispose(): void;
-        /**
-         * @internal
-         */
-        _markAsUpdated(): void;
-        /**
-         * Sets the content of the element to the specified content adjusting the mesh scale to match and making it visible.
-         * If the the specified content is undefined, then it will make the mesh invisible.  In either case it will clear the
-         * element content first.
-         * @param element The element to render as a mesh
-         * @param width The width of the mesh in Babylon units
-         * @param height The height of the mesh in Babylon units
-         */
-        setContent(element: HTMLElement, width: number, height: number): void;
-        setEnabled(enabled: boolean): void;
-        /**
-         * Sets the content size in pixels
-         * @param width width of the source
-         * @param height height of the source
-         */
-        setContentSizePx(width: number, height: number): void;
-        protected _setAsReady(ready: boolean): void;
-        protected _doSetEnabled(enabled: boolean): void;
-        protected _updateScaleIfNecessary(): void;
-        protected _createMask(): void;
-        protected _setElementzIndex(zIndex: number): void;
-        /**
-         * Callback used by the PointerEventsCaptureBehavior to capture pointer events
-         */
-        capturePointerEvents(): void;
-        /**
-         * Callback used by the PointerEventsCaptureBehavior to release pointer events
-         */
-        releasePointerEvents(): void;
-        protected _createElement(): HTMLDivElement | undefined;
-    }
-
-
-    export type FitStrategyType = {
-        wrapElement(element: HTMLElement): HTMLElement;
-        updateSize(sizingElement: HTMLElement, width: number, height: number): void;
-    };
-    export var FitStrategy: {
-        CONTAIN: FitStrategyType;
-        COVER: FitStrategyType;
-        STRETCH: FitStrategyType;
-        NONE: FitStrategyType;
-    };
-
-
-    /**
-     * The transmittance LUT can be used to get the radiance from an external light source arriving a given point, accounting for atmospheric scattering.
-     */
-    export class TransmittanceLut {
-        /**
-         * Listen to this observer to know when the LUT data has been updated.
-         * This is typically infrequent (once at startup), but also happens whenever the atmosphere's properties change.
-         */
-        readonly onUpdatedObservable: BABYLON.Observable<void>;
-        private readonly _atmosphere;
-        private _lutData;
-        private _renderTarget;
-        private _effectWrapper;
-        private _effectRenderer;
-        private _isDirty;
-        private _isDisposed;
-        private _needsReadPixels;
-        /**
-         * True if the LUT has been rendered.
-         */
-        get isDirty(): boolean;
-        /**
-         * The render target that contains the transmittance LUT.
-         * @throws if the LUT has been disposed.
-         */
-        get renderTarget(): BABYLON.RenderTargetTexture;
-        /**
-         * True if the LUT data has been read back from the GPU.
-         */
-        get hasLutData(): boolean;
-        /**
-         * Constructs the {@link TransmittanceLut}.
-         * @param atmosphere - The atmosphere that owns this LUT.
-         */
-        constructor(atmosphere: Atmosphere);
-        /**
-         * Gets the transmittance of an external light through the atmosphere to a point specified by its distance to the planet center and its geocentric normal.
-         * The result is always a linear space color.
-         * @param directionToLight - The direction to the light source.
-         * @param pointRadius - The distance from the origin to the point.
-         * @param pointGeocentricNormal - The normal of the point.
-         * @param result - The color to write the result to.
-         * @returns The result color.
-         */
-        getTransmittedColorToRef<T extends BABYLON.IColor3Like>(directionToLight: BABYLON.IVector3Like, pointRadius: number, pointGeocentricNormal: BABYLON.IVector3Like, result: T): T;
-        /**
-         * Derives light color from the transmittance at a point specified by its distance to the planet center and its geocentric normal.
-         * @param light - The light to update.
-         * @param pointRadius - The distance from the origin to the point.
-         * @param pointGeocentricNormal - The normal of the point.
-         */
-        updateLightParameters(light: BABYLON.DirectionalLight, pointRadius: number, pointGeocentricNormal: BABYLON.IVector3Like): void;
-        /**
-         * Renders the LUT if needed.
-         * @returns true if the LUT was rendered.
-         */
-        render(): boolean;
-        /**
-         * Reads back the LUT data from the GPU if a readback is pending.
-         * @internal
-         */
-        readPixelsAsync(): Promise<void>;
-        /**
-         * Marks the LUT as needing to be rendered.
-         */
-        markDirty(): void;
-        /**
-         * Disposes the LUT and its resources.
-         */
-        dispose(): void;
-    }
-
-
-    /**
-     * Samples the texture data at the given uv coordinate using bilinear interpolation.
-     * Note this will not match GPU sampling behavior exactly.
-     * Currently assumes clamping behavior.
-     * @param u - The u coordinate to sample.
-     * @param v - The v coordinate to sample.
-     * @param widthPx - The width of the texture in texels.
-     * @param heightPx - The height of the texture in texels.
-     * @param data - The texture data to sample.
-     * @param result - The color to store the sample.
-     * @param normalizeFunc - The function to normalize the texel values. Default is to divide by 255. Pass null for no normalization.
-     * @returns The result color.
-     */
-    export function Sample2DRgbaToRef<T extends BABYLON.IColor4Like>(u: number, v: number, widthPx: number, heightPx: number, data: Uint8Array | Uint16Array | Float32Array, result: T, normalizeFunc?: ((value: number) => number) | null): T;
-
-
-
-
-    /**
-     * The diffuse sky irradiance LUT is used to query the diffuse irradiance at a specified position.
-     */
-    export class DiffuseSkyIrradianceLut {
-        private readonly _atmosphere;
-        private _renderTarget;
-        private _effectWrapper;
-        private _effectRenderer;
-        private _isDirty;
-        private _isDisposed;
-        private _needsReadPixels;
-        private _lutData;
-        /**
-         * True if the LUT needs to be rendered.
-         */
-        get isDirty(): boolean;
-        /**
-         * True if the LUT has been disposed.
-         */
-        get isDisposed(): boolean;
-        /**
-         * The render target used for this LUT.
-         * @throws if the LUT has been disposed.
-         */
-        get renderTarget(): BABYLON.RenderTargetTexture;
-        /**
-         * True if the LUT data has been read back from the GPU.
-         */
-        get hasLutData(): boolean;
-        /**
-         * Constructs the {@link DiffuseSkyIrradianceLut}.
-         * @param atmosphere - The atmosphere to use.
-         */
-        constructor(atmosphere: Atmosphere);
-        /**
-         * Gets the diffuse sky irradiance for a surface oriented along the geocentric normal.
-         * Resulting color is always in linear space.
-         * @param directionToLight - The direction to the light in world space.
-         * @param radius - The position's distance to the planet origin.
-         * @param cameraGeocentricNormal - The geocentric normal of the camera.
-         * @param lightIrradiance - The irradiance of the light.
-         * @param result - The color to store the result in.
-         * @returns The result color.
-         */
-        getDiffuseSkyIrradianceToRef<T extends BABYLON.IColor3Like>(directionToLight: BABYLON.IVector3Like, radius: number, cameraGeocentricNormal: BABYLON.IVector3Like, lightIrradiance: number, result: T): T;
-        /**
-         * Renders the LUT.
-         * @returns True if the LUT was rendered.
-         */
-        render(): boolean;
-        /**
-         * Reads back the LUT data from the GPU if a readback is pending.
-         * @internal
-         */
-        readPixelsAsync(): Promise<void>;
-        /**
-         * Marks the LUT as needing to be rendered.
-         */
-        markDirty(): void;
-        /**
-         * Disposes the LUT.
-         */
-        dispose(): void;
-    }
-
-
-    /**
-     * The options for the {@link AtmospherePhysicalProperties} that describe the planet, the atmosphere, and scattering.
-     */
-    export interface IAtmospherePhysicalPropertiesOptions {
-        /**
-         * The radius of the planet in kilometers.
-         */
-        planetRadius?: number;
-        /**
-         * The minimum camera radius (distance from the planet's center) allowed when rendering the atmosphere.
-         * This should be greater than 0.
-         * It prevents rendering issues close to the planet's surface.
-         */
-        planetRadiusOffset?: number;
-        /**
-         * The thickness of the atmosphere measured in kilometers from the planet's surface to the outer edge of the atmosphere.
-         */
-        atmosphereThickness?: number;
-        /**
-         * The scale applied to the Rayleigh scattering.
-         */
-        rayleighScatteringScale?: number;
-        /**
-         * The Rayleigh scattering per kilometer at sea level for red, green, and blue wavelengths.
-         */
-        peakRayleighScattering?: BABYLON.Vector3;
-        /**
-         * The scale applied to the Mie scattering.
-         */
-        mieScatteringScale?: number;
-        /**
-         * The Mie scattering per kilometer at sea level for red, green, and blue wavelengths.
-         */
-        peakMieScattering?: BABYLON.Vector3;
-        /**
-         * The scale applied to the Mie absorption.
-         */
-        mieAbsorptionScale?: number;
-        /**
-         * The Mie absorption per kilometer at sea level for red, green, and blue wavelengths.
-         */
-        peakMieAbsorption?: BABYLON.Vector3;
-        /**
-         * The scale applied to the ozone absorption.
-         */
-        ozoneAbsorptionScale?: number;
-        /**
-         * The ozone absorption per kilometer at sea level for red, green, and blue wavelengths.
-         */
-        peakOzoneAbsorption?: BABYLON.Vector3;
-    }
-
-
-    /**
-     * Describes the physical properties of the atmosphere. Assumes a spherical planet.
-     * - "radius" values describe a distance from the planet's center.
-     * - "height" values describe a distance from the planet's surface.
-     * - Distances are in kilometers unless otherwise specified. Angles are in radians.
-     */
-    export class AtmospherePhysicalProperties {
-        /**
-         * Notification for when properties of the {@link AtmospherePhysicalProperties} are changed.
-         */
-        readonly onChangedObservable: BABYLON.Observable<AtmospherePhysicalProperties>;
-        private _planetRadius;
-        private _planetRadiusOffset;
-        private _atmosphereThickness;
-        private _rayleighScatteringScale;
-        private _peakRayleighScattering;
-        private _mieScatteringScale;
-        private _peakMieScattering;
-        private _mieAbsorptionScale;
-        private _peakMieAbsorption;
-        private _ozoneAbsorptionScale;
-        private _peakOzoneAbsorption;
-        private _planetRadiusWithOffset;
-        private _planetRadiusSquared;
-        private _atmosphereRadius;
-        private _atmosphereRadiusSquared;
-        private _horizonDistanceToAtmosphereEdge;
-        private _horizonDistanceToAtmosphereEdgeSquared;
-        private _rayleighScattering;
-        private _mieScattering;
-        private _mieAbsorption;
-        private _mieExtinction;
-        private _ozoneAbsorption;
-        /**
-         * The radius of the planet in kilometers.
-         */
-        get planetRadius(): number;
-        set planetRadius(value: number);
-        /**
-         * The squared radius of the planet in kilometers.
-         */
-        get planetRadiusSquared(): number;
-        /**
-         * Offset applied to view points near the planet's surface. This should be greater than 0.
-         * It prevents rendering issues close to the planet's surface.
-         */
-        get planetRadiusOffset(): number;
-        set planetRadiusOffset(value: number);
-        /**
-         * This is the {@link planetRadius} with the additional {@link planetRadiusOffset}, in kilometers.
-         */
-        get planetRadiusWithOffset(): number;
-        /**
-         * The thickness of the atmosphere measured in kilometers.
-         */
-        get atmosphereThickness(): number;
-        set atmosphereThickness(value: number);
-        /**
-         * The combined planet radius and atmosphere thickness in kilometers.
-         */
-        get atmosphereRadius(): number;
-        /**
-         * The atmosphere radius squared in kilometers.
-         */
-        get atmosphereRadiusSquared(): number;
-        /**
-         * Horizon distance from the planet's surface to the outer edge of the atmosphere in kilometers.
-         */
-        get horizonDistanceToAtmosphereEdge(): number;
-        /**
-         * Horizon distance from the planet's surface to the outer edge of the atmosphere, squared, in kilometers.
-         */
-        get horizonDistanceToAtmosphereEdgeSquared(): number;
-        /**
-         * The scale applied to {@link peakRayleighScattering}.
-         */
-        get rayleighScatteringScale(): number;
-        set rayleighScatteringScale(value: number);
-        /**
-         * The Rayleigh scattering per kilometer at sea level for red, green, and blue wavelengths.
-         */
-        get peakRayleighScattering(): BABYLON.Vector3;
-        set peakRayleighScattering(value: BABYLON.Vector3);
-        /**
-         * The Rayleigh scattering per kilometer at sea level for red, green, and blue wavelengths.
-         * This value cannot be set directly. It is inferred by scaling {@link peakRayleighScattering} by {@link rayleighScatteringScale}.
-         */
-        get rayleighScattering(): BABYLON.Vector3;
-        /**
-         * The scale applied to {@link peakMieScattering}.
-         */
-        get mieScatteringScale(): number;
-        set mieScatteringScale(value: number);
-        /**
-         * The Mie scattering per kilometer at sea level for red, green, and blue wavelengths.
-         */
-        get peakMieScattering(): BABYLON.Vector3;
-        set peakMieScattering(value: BABYLON.Vector3);
-        /**
-         * The Mie scattering per kilometer at sea level for red, green, and blue wavelengths.
-         * This value cannot be set directly. It is inferred by scaling {@link mieScatteringScale} by {@link peakMieScattering}.
-         */
-        get mieScattering(): BABYLON.Vector3;
-        /**
-         * The scale applied to {@link peakMieAbsorption}.
-         */
-        get mieAbsorptionScale(): number;
-        set mieAbsorptionScale(value: number);
-        /**
-         * The Mie absorption per kilometer at sea level for red, green, and blue wavelengths.
-         */
-        get peakMieAbsorption(): BABYLON.Vector3;
-        set peakMieAbsorption(value: BABYLON.Vector3);
-        /**
-         * The Mie absorption per kilometer at sea level for red, green, and blue wavelengths.
-         * This value cannot be set directly. It is inferred by scaling {@link mieAbsorptionScale} by {@link peakMieAbsorption}.
-         */
-        get mieAbsorption(): BABYLON.Vector3;
-        /**
-         * The Mie extinction per kilometer at sea level for red, green, and blue wavelengths.
-         * This value cannot be set directly. It is inferred by adding the {@link mieAbsorption} to the {@link mieScattering}.
-         */
-        get mieExtinction(): BABYLON.Vector3;
-        /**
-         * The scale applied to {@link peakOzoneAbsorption}.
-         */
-        get ozoneAbsorptionScale(): number;
-        set ozoneAbsorptionScale(value: number);
-        /**
-         * The ozone absorption per kilometer measured at a height corresponding to it's peak concentration,
-         * for red, green, and blue wavelengths.
-         */
-        get peakOzoneAbsorption(): BABYLON.Vector3;
-        set peakOzoneAbsorption(value: BABYLON.Vector3);
-        /**
-         * The ozone absorption per kilometer at sea level for red, green, and blue wavelengths.
-         * This value cannot be set directly. It is inferred by scaling {@link peakOzoneAbsorption} by {@link ozoneAbsorptionScale}.
-         */
-        get ozoneAbsorption(): BABYLON.Vector3;
-        /**
-         * Constructs the {@link AtmospherePhysicalProperties}.
-         * @param options - The options for the {@link AtmospherePhysicalProperties}.
-         */
-        constructor(options?: IAtmospherePhysicalPropertiesOptions);
-        private _recomputeDimensionalParameters;
-        private _recomputeRayleighScattering;
-        private _recomputeMieScattering;
-        private _recomputeMieAbsorption;
-        private _recomputeMieExtinction;
-        private _recomputeOzoneAbsorption;
-    }
-
-
-    /**
-     * Variables that are used to render the atmosphere and are computed per-camera.
-     */
-    export class AtmospherePerCameraVariables {
-        private _inverseViewProjectionMatrixWithoutTranslation;
-        private _directionToLightRelativeToCameraGeocentricNormal;
-        private _cosAngleLightToZenith;
-        private _cameraRadius;
-        private _clampedCameraRadius;
-        private _cameraHeight;
-        private _clampedCameraHeight;
-        private _cameraPositionGlobal;
-        private _clampedCameraPositionGlobal;
-        private _cosCameraHorizonAngleFromZenith;
-        private _sinCameraAtmosphereHorizonAngleFromNadir;
-        private _cameraGeocentricNormal;
-        private _cameraForward;
-        private _cameraNearPlane;
-        private _cameraPosition;
-        private _viewport;
-        private _lastViewMatrix;
-        private _lastProjectionMatrix;
-        private _inverseViewMatrixWithoutTranslation;
-        private _inverseProjectionMatrix;
-        /**
-         * The inverse view projection matrix is used to unproject rays.
-         * To avoid precision issues, the translation part of the matrix has been removed.
-         */
-        get inverseViewProjectionMatrixWithoutTranslation(): BABYLON.IMatrixLike;
-        /**
-         * The direction to the light relative to the geocentric normal under the camera.
-         */
-        get directionToLightRelativeToCameraGeocentricNormal(): BABYLON.IVector3Like;
-        /**
-         * The cosine of the angle between the light direction and zenith.
-         */
-        get cosAngleLightToZenith(): number;
-        /**
-         * The distance from the camera to the planet origin in kilometers.
-         */
-        get cameraRadius(): number;
-        /**
-         * The distance from the camera to the planet origin, clamped to the planet radius offset, in kilometers.
-         */
-        get clampedCameraRadius(): number;
-        /**
-         * The height of the camera above the planet surface in kilometers.
-         */
-        get cameraHeight(): number;
-        /**
-         * The height of the camera above the planet surface, clamped to the planet radius offset, in kilometers.
-         */
-        get clampedCameraHeight(): number;
-        /**
-         * The camera position in global space kilometers.
-         *
-         * The behavior of this value depends on whether floating origin mode is enabled:
-         * - If floating origin mode is enabled, this is simply the camera's global position scaled to kilometers. The atmosphere's origin height is used to offset the camera position along its geocentric normal.
-         * - If floating origin mode is disabled, the camera's y position is offset by the planet radius plus any origin height.
-         */
-        get cameraPositionGlobal(): BABYLON.IVector3Like;
-        /**
-         * The camera position, clamped to the planet radius offset, in global space kilometers.
-         * See {@link cameraPositionGlobal} for details on how the value is computed.
-         */
-        get clampedCameraPositionGlobal(): BABYLON.IVector3Like;
-        /**
-         * The cosine of the angle from the zenith to the horizon of the planet, measured from the camera position.
-         */
-        get cosCameraHorizonAngleFromZenith(): number;
-        /**
-         * The sine of the angle from the nadir to the horizon of the atmosphere, measured from the camera position.
-         */
-        get sinCameraAtmosphereHorizonAngleFromNadir(): number;
-        /**
-         * The geocentric normal of the camera in global space i.e., the normalization of {@link cameraPositionGlobal}.
-         * Note the behavior of this value depends on whether floating origin mode is enabled. See {@link cameraPositionGlobal} for details.
-         */
-        get cameraGeocentricNormal(): BABYLON.IVector3Like;
-        /**
-         * The camera's forward direction in world space.
-         */
-        get cameraForward(): BABYLON.IVector3Like;
-        /**
-         * The distance to the near plane of the camera.
-         */
-        get cameraNearPlane(): number;
-        /**
-         * The camera's position in world space.
-         */
-        get cameraPosition(): BABYLON.IVector3Like;
-        /**
-         * The viewport for the camera.
-         */
-        get viewport(): BABYLON.IVector4Like;
-        /**
-         * Updates the variables.
-         * @param camera - The camera to update the variables for.
-         * @param planetRadius - The radius of the planet in kilometers.
-         * @param planetRadiusWithOffset - The radius of the planet with the offset in kilometers.
-         * @param atmosphereRadius - The radius of the atmosphere in kilometers.
-         * @param directionToLight - The direction to the light in world space.
-         * @param originHeight - The height of the origin (distance from planet's surface) in kilometers.
-         */
-        update(camera: BABYLON.Camera, planetRadius: number, planetRadiusWithOffset: number, atmosphereRadius: number, directionToLight: BABYLON.IVector3Like, originHeight: number): void;
-    }
-
-
-    class AtmospherePBRMaterialDefines extends BABYLON.MaterialDefines {
-        USE_CUSTOM_REFLECTION: boolean;
-        USE_AERIAL_PERSPECTIVE_LUT: boolean;
-        APPLY_AERIAL_PERSPECTIVE_INTENSITY: boolean;
-        APPLY_AERIAL_PERSPECTIVE_RADIANCE_BIAS: boolean;
-        SAMPLE_TRANSMITTANCE_LUT: boolean;
-        EXCLUDE_RAY_MARCHING_FUNCTIONS: boolean;
-        /**
-         * Constructs the {@link AtmospherePBRMaterialDefines}.
-         * @param useAerialPerspectiveLut - Whether to use the aerial perspective LUT.
-         */
-        constructor(useAerialPerspectiveLut: boolean);
-    }
-    /**
-     * Adds shading logic to a PBRMaterial that provides radiance, diffuse sky irradiance, and aerial perspective from the atmosphere.
-     */
-    export class AtmospherePBRMaterialPlugin extends BABYLON.MaterialPluginBase {
-        private readonly _atmosphere;
-        private readonly _isAerialPerspectiveEnabled;
-        /**
-         * Constructs the {@link AtmospherePBRMaterialPlugin}.
-         * @param material - The material to apply the plugin to.
-         * @param _atmosphere - The atmosphere to use for shading.
-         * @param _isAerialPerspectiveEnabled - Whether to apply aerial perspective.
-         */
-        constructor(material: BABYLON.Material, _atmosphere: Atmosphere, _isAerialPerspectiveEnabled?: boolean);
-        /**
-         * @override
-         */
-        isCompatible(): boolean;
-        /**
-         * @override
-         */
-        getUniformBuffersNames(_ubos: string[]): void;
-        /**
-         * @override
-         */
-        getUniforms(): {
-            ubo: {
-                name: string;
-                size: number;
-                type: string;
-            }[];
-            fragment: string;
-            externalUniforms: string[];
-        };
-        /**
-         * @override
-         */
-        isReadyForSubMesh(): boolean;
-        /**
-         * Ensures the shader includes for this material's shader language are registered, kicking off a lazy
-         * load if needed. Registration from a previously created material (or an explicit preload) is detected
-         * synchronously via the ShaderStore, so only the very first atmosphere material can incur a load delay.
-         * @returns True when the includes are registered and the plugin can proceed.
-         */
-        private _ensureShaderIncludesLoaded;
-        /**
-         * Fire-and-forget load of the shader includes used from isReadyForSubMesh. Backs off after a failure and
-         * logs so a missing registration doesn't silently stall rendering forever; a retry still recovers from
-         * transient failures such as a dropped network request.
-         * @param shaderLanguage - The shader language whose includes to load.
-         * @param state - The shared load state for that language.
-         */
-        private _tryLoadShaderIncludesAsync;
-        /**
-         * Preloads (and registers into the ShaderStore) the atmosphere shader includes for the given shader
-         * language, ahead of creating any atmosphere-enabled material. Await this before creating meshes when
-         * they must render in their creation frame with zero delay. Safe to call multiple times; concurrent
-         * calls coalesce onto a single load.
-         *
-         * As an alternative, `Material.forceCompilationAsync(mesh)` (or `Scene.whenReadyAsync`) also awaits the
-         * includes, because readiness is gated through `isReadyForSubMesh`.
-         * @param shaderLanguage - The shader language to preload includes for (defaults to GLSL). Pass `ShaderLanguage.WGSL` for WebGPU.
-         * @returns A promise that resolves once the includes are registered.
-         */
-        static PreloadShaderIncludesAsync(shaderLanguage?: BABYLON.ShaderLanguage): Promise<void>;
-        /**
-         * @override
-         */
-        getActiveTextures(_activeTextures: BABYLON.BaseTexture[]): void;
-        /**
-         * @override
-         */
-        bindForSubMesh(uniformBuffer: BABYLON.UniformBuffer): void;
-        /**
-         * @override
-         */
-        prepareDefines(defines: AtmospherePBRMaterialDefines): void;
-        /**
-         * @override
-         */
-        getSamplers(samplers: string[]): void;
-        /**
-         * @override
-         */
-        getCustomCode(shaderType: string, shaderLanguage: BABYLON.ShaderLanguage): BABYLON.Nullable<Record<string, string>>;
-    }
-
-
-    /**
-     * Creation options for the {@link Atmosphere}.
-     */
-    export interface IAtmosphereOptions {
-        /**
-         * The properties that define the atmosphere's composition and size.
-         */
-        physicalProperties?: AtmospherePhysicalProperties;
-        /**
-         * An optional depth texture that will be used by the fullscreen passes that render the sky, aerial perspective, or globe atmosphere.
-         * This enables deferred rendering scenarios, where atmospheric effects need to be composited onto geometry buffers.
-         * Expects infinite far plane on the camera (camera.maxZ = 0) and a non-linear depth to be stored in the red channel.
-         */
-        depthTexture?: BABYLON.BaseTexture;
-        /**
-         * Controls the overall brightness of the atmosphere rendering.
-         * A value of 1.0 is physically correct.
-         */
-        exposure?: number;
-        /**
-         * Whether the light values should be specified in linear space.
-         * Set to true when using PBRMaterials, which expect linear light values.
-         */
-        isLinearSpaceLight?: boolean;
-        /**
-         * Whether the composition of the sky should be in linear space.
-         * Set to true for HDR rendering or when using image post-processes.
-         */
-        isLinearSpaceComposition?: boolean;
-        /**
-         * Whether to apply approximate transmittance to dim surfaces behind the atmosphere.
-         * When true, distant surfaces are dimmed using a grayscale approximation of transmittance.
-         */
-        applyApproximateTransmittance?: boolean;
-        /**
-         * Whether to use the sky view LUT for compositing the sky.
-         * When false, full ray marching is required (slower).
-         */
-        isSkyViewLutEnabled?: boolean;
-        /**
-         * Whether to use the aerial perspective LUT.
-         * When false, full ray marching is required for aerial perspective (slower).
-         */
-        isAerialPerspectiveLutEnabled?: boolean;
-        /**
-         * Radiance bias applied to the aerial perspective.
-         * Positive values brighten the aerial perspective, negative values darken it.
-         * The default is 0 (no change).
-         */
-        aerialPerspectiveRadianceBias?: number;
-        /**
-         * Scale factor for the amount of light transmitted into aerial perspective from the light source.
-         * The default is 1 (no scaling).
-         */
-        aerialPerspectiveTransmittanceScale?: number;
-        /**
-         * Amount of saturation applied to the aerial perspective.
-         * Lower values make the aerial perspective more gray.
-         * The default is 1 (no saturation change).
-         */
-        aerialPerspectiveSaturation?: number;
-        /**
-         * Overall intensity multiplier for the aerial perspective effect.
-         * Higher values increase haziness.
-         * The default is 1 (no intensity change).
-         */
-        aerialPerspectiveIntensity?: number;
-        /**
-         * Whether to use the diffuse sky irradiance LUT.
-         */
-        isDiffuseSkyIrradianceLutEnabled?: boolean;
-        /**
-         * Higher values result in more desaturated diffuse irradiance.
-         * The default is 0 (no desaturation).
-         */
-        diffuseSkyIrradianceDesaturationFactor?: number;
-        /**
-         * Overall intensity multiplier for the diffuse irradiance.
-         * The default is 1 (no intensity change).
-         */
-        diffuseSkyIrradianceIntensity?: number;
-        /**
-         * Controls the intensity of the additional diffuse irradiance amount.
-         */
-        additionalDiffuseSkyIrradianceIntensity?: number;
-        /**
-         * Controls the color of the additional diffuse irradiance amount.
-         */
-        additionalDiffuseSkyIrradianceColor?: BABYLON.IColor3Like;
-        /**
-         * Higher values increase the contribution of multiple scattering to the overall atmosphere.
-         * Default is 1 (no intensity change).
-         */
-        multiScatteringIntensity?: number;
-        /**
-         * Average color of light reflected off the ground.
-         * Affects the multiply scattered light contribution in the atmosphere.
-         */
-        groundAlbedo?: BABYLON.IColor3Like;
-        /**
-         * Minimum color for multiple scattering.
-         * Useful for creating a quick, but not physically accurate, night sky.
-         */
-        minimumMultiScatteringColor?: BABYLON.IColor3Like;
-        /**
-         * Controls the intensity of the {@link minimumMultiScatteringColor}.
-         * Useful for creating a quick, but not physically accurate, night sky.
-         */
-        minimumMultiScatteringIntensity?: number;
-        /**
-         * Height in kilometers of the scene's origin relative to the planet surface.
-         */
-        originHeight?: number;
-        /**
-         * The rendering group ID for the sky compositor.
-         * When specified, the sky will only be rendered for this group.
-         * If not specified, defaults to group 0.
-         */
-        skyRenderingGroup?: number;
-        /**
-         * The rendering group ID for the aerial perspective compositor.
-         * When specified, aerial perspective will only be rendered for this group.
-         * If not specified, defaults to group 0.
-         */
-        aerialPerspectiveRenderingGroup?: number;
-        /**
-         * The rendering group ID for the globe atmosphere compositor.
-         * When specified, the globe atmosphere will only be rendered for this group.
-         * If not specified, defaults to group 0.
-         */
-        globeAtmosphereRenderingGroup?: number;
     }
 
 
@@ -3560,50 +2855,713 @@ declare namespace ADDONS {
     }
 
 
-    /** @internal */
-    export var transmittancePixelShaderWGSL: {
-        name: string;
-        shader: string;
-    };
+    /**
+     * Creation options for the {@link Atmosphere}.
+     */
+    export interface IAtmosphereOptions {
+        /**
+         * The properties that define the atmosphere's composition and size.
+         */
+        physicalProperties?: AtmospherePhysicalProperties;
+        /**
+         * An optional depth texture that will be used by the fullscreen passes that render the sky, aerial perspective, or globe atmosphere.
+         * This enables deferred rendering scenarios, where atmospheric effects need to be composited onto geometry buffers.
+         * Expects infinite far plane on the camera (camera.maxZ = 0) and a non-linear depth to be stored in the red channel.
+         */
+        depthTexture?: BABYLON.BaseTexture;
+        /**
+         * Controls the overall brightness of the atmosphere rendering.
+         * A value of 1.0 is physically correct.
+         */
+        exposure?: number;
+        /**
+         * Whether the light values should be specified in linear space.
+         * Set to true when using PBRMaterials, which expect linear light values.
+         */
+        isLinearSpaceLight?: boolean;
+        /**
+         * Whether the composition of the sky should be in linear space.
+         * Set to true for HDR rendering or when using image post-processes.
+         */
+        isLinearSpaceComposition?: boolean;
+        /**
+         * Whether to apply approximate transmittance to dim surfaces behind the atmosphere.
+         * When true, distant surfaces are dimmed using a grayscale approximation of transmittance.
+         */
+        applyApproximateTransmittance?: boolean;
+        /**
+         * Whether to use the sky view LUT for compositing the sky.
+         * When false, full ray marching is required (slower).
+         */
+        isSkyViewLutEnabled?: boolean;
+        /**
+         * Whether to use the aerial perspective LUT.
+         * When false, full ray marching is required for aerial perspective (slower).
+         */
+        isAerialPerspectiveLutEnabled?: boolean;
+        /**
+         * Radiance bias applied to the aerial perspective.
+         * Positive values brighten the aerial perspective, negative values darken it.
+         * The default is 0 (no change).
+         */
+        aerialPerspectiveRadianceBias?: number;
+        /**
+         * Scale factor for the amount of light transmitted into aerial perspective from the light source.
+         * The default is 1 (no scaling).
+         */
+        aerialPerspectiveTransmittanceScale?: number;
+        /**
+         * Amount of saturation applied to the aerial perspective.
+         * Lower values make the aerial perspective more gray.
+         * The default is 1 (no saturation change).
+         */
+        aerialPerspectiveSaturation?: number;
+        /**
+         * Overall intensity multiplier for the aerial perspective effect.
+         * Higher values increase haziness.
+         * The default is 1 (no intensity change).
+         */
+        aerialPerspectiveIntensity?: number;
+        /**
+         * Whether to use the diffuse sky irradiance LUT.
+         */
+        isDiffuseSkyIrradianceLutEnabled?: boolean;
+        /**
+         * Higher values result in more desaturated diffuse irradiance.
+         * The default is 0 (no desaturation).
+         */
+        diffuseSkyIrradianceDesaturationFactor?: number;
+        /**
+         * Overall intensity multiplier for the diffuse irradiance.
+         * The default is 1 (no intensity change).
+         */
+        diffuseSkyIrradianceIntensity?: number;
+        /**
+         * Controls the intensity of the additional diffuse irradiance amount.
+         */
+        additionalDiffuseSkyIrradianceIntensity?: number;
+        /**
+         * Controls the color of the additional diffuse irradiance amount.
+         */
+        additionalDiffuseSkyIrradianceColor?: BABYLON.IColor3Like;
+        /**
+         * Higher values increase the contribution of multiple scattering to the overall atmosphere.
+         * Default is 1 (no intensity change).
+         */
+        multiScatteringIntensity?: number;
+        /**
+         * Average color of light reflected off the ground.
+         * Affects the multiply scattered light contribution in the atmosphere.
+         */
+        groundAlbedo?: BABYLON.IColor3Like;
+        /**
+         * Minimum color for multiple scattering.
+         * Useful for creating a quick, but not physically accurate, night sky.
+         */
+        minimumMultiScatteringColor?: BABYLON.IColor3Like;
+        /**
+         * Controls the intensity of the {@link minimumMultiScatteringColor}.
+         * Useful for creating a quick, but not physically accurate, night sky.
+         */
+        minimumMultiScatteringIntensity?: number;
+        /**
+         * Height in kilometers of the scene's origin relative to the planet surface.
+         */
+        originHeight?: number;
+        /**
+         * The rendering group ID for the sky compositor.
+         * When specified, the sky will only be rendered for this group.
+         * If not specified, defaults to group 0.
+         */
+        skyRenderingGroup?: number;
+        /**
+         * The rendering group ID for the aerial perspective compositor.
+         * When specified, aerial perspective will only be rendered for this group.
+         * If not specified, defaults to group 0.
+         */
+        aerialPerspectiveRenderingGroup?: number;
+        /**
+         * The rendering group ID for the globe atmosphere compositor.
+         * When specified, the globe atmosphere will only be rendered for this group.
+         * If not specified, defaults to group 0.
+         */
+        globeAtmosphereRenderingGroup?: number;
+    }
+
+
+    class AtmospherePBRMaterialDefines extends BABYLON.MaterialDefines {
+        USE_CUSTOM_REFLECTION: boolean;
+        USE_AERIAL_PERSPECTIVE_LUT: boolean;
+        APPLY_AERIAL_PERSPECTIVE_INTENSITY: boolean;
+        APPLY_AERIAL_PERSPECTIVE_RADIANCE_BIAS: boolean;
+        SAMPLE_TRANSMITTANCE_LUT: boolean;
+        EXCLUDE_RAY_MARCHING_FUNCTIONS: boolean;
+        /**
+         * Constructs the {@link AtmospherePBRMaterialDefines}.
+         * @param useAerialPerspectiveLut - Whether to use the aerial perspective LUT.
+         */
+        constructor(useAerialPerspectiveLut: boolean);
+    }
+    /**
+     * Adds shading logic to a PBRMaterial that provides radiance, diffuse sky irradiance, and aerial perspective from the atmosphere.
+     */
+    export class AtmospherePBRMaterialPlugin extends BABYLON.MaterialPluginBase {
+        private readonly _atmosphere;
+        private readonly _isAerialPerspectiveEnabled;
+        /**
+         * Constructs the {@link AtmospherePBRMaterialPlugin}.
+         * @param material - The material to apply the plugin to.
+         * @param _atmosphere - The atmosphere to use for shading.
+         * @param _isAerialPerspectiveEnabled - Whether to apply aerial perspective.
+         */
+        constructor(material: BABYLON.Material, _atmosphere: Atmosphere, _isAerialPerspectiveEnabled?: boolean);
+        /**
+         * @override
+         */
+        isCompatible(): boolean;
+        /**
+         * @override
+         */
+        getUniformBuffersNames(_ubos: string[]): void;
+        /**
+         * @override
+         */
+        getUniforms(): {
+            ubo: {
+                name: string;
+                size: number;
+                type: string;
+            }[];
+            fragment: string;
+            externalUniforms: string[];
+        };
+        /**
+         * @override
+         */
+        isReadyForSubMesh(): boolean;
+        /**
+         * Ensures the shader includes for this material's shader language are registered, kicking off a lazy
+         * load if needed. Registration from a previously created material (or an explicit preload) is detected
+         * synchronously via the ShaderStore, so only the very first atmosphere material can incur a load delay.
+         * @returns True when the includes are registered and the plugin can proceed.
+         */
+        private _ensureShaderIncludesLoaded;
+        /**
+         * Fire-and-forget load of the shader includes used from isReadyForSubMesh. Backs off after a failure and
+         * logs so a missing registration doesn't silently stall rendering forever; a retry still recovers from
+         * transient failures such as a dropped network request.
+         * @param shaderLanguage - The shader language whose includes to load.
+         * @param state - The shared load state for that language.
+         */
+        private _tryLoadShaderIncludesAsync;
+        /**
+         * Preloads (and registers into the ShaderStore) the atmosphere shader includes for the given shader
+         * language, ahead of creating any atmosphere-enabled material. Await this before creating meshes when
+         * they must render in their creation frame with zero delay. Safe to call multiple times; concurrent
+         * calls coalesce onto a single load.
+         *
+         * As an alternative, `Material.forceCompilationAsync(mesh)` (or `Scene.whenReadyAsync`) also awaits the
+         * includes, because readiness is gated through `isReadyForSubMesh`.
+         * @param shaderLanguage - The shader language to preload includes for (defaults to GLSL). Pass `ShaderLanguage.WGSL` for WebGPU.
+         * @returns A promise that resolves once the includes are registered.
+         */
+        static PreloadShaderIncludesAsync(shaderLanguage?: BABYLON.ShaderLanguage): Promise<void>;
+        /**
+         * @override
+         */
+        getActiveTextures(_activeTextures: BABYLON.BaseTexture[]): void;
+        /**
+         * @override
+         */
+        bindForSubMesh(uniformBuffer: BABYLON.UniformBuffer): void;
+        /**
+         * @override
+         */
+        prepareDefines(defines: AtmospherePBRMaterialDefines): void;
+        /**
+         * @override
+         */
+        getSamplers(samplers: string[]): void;
+        /**
+         * @override
+         */
+        getCustomCode(shaderType: string, shaderLanguage: BABYLON.ShaderLanguage): BABYLON.Nullable<Record<string, string>>;
+    }
+
+
+    /**
+     * Variables that are used to render the atmosphere and are computed per-camera.
+     */
+    export class AtmospherePerCameraVariables {
+        private _inverseViewProjectionMatrixWithoutTranslation;
+        private _directionToLightRelativeToCameraGeocentricNormal;
+        private _cosAngleLightToZenith;
+        private _cameraRadius;
+        private _clampedCameraRadius;
+        private _cameraHeight;
+        private _clampedCameraHeight;
+        private _cameraPositionGlobal;
+        private _clampedCameraPositionGlobal;
+        private _cosCameraHorizonAngleFromZenith;
+        private _sinCameraAtmosphereHorizonAngleFromNadir;
+        private _cameraGeocentricNormal;
+        private _cameraForward;
+        private _cameraNearPlane;
+        private _cameraPosition;
+        private _viewport;
+        private _lastViewMatrix;
+        private _lastProjectionMatrix;
+        private _inverseViewMatrixWithoutTranslation;
+        private _inverseProjectionMatrix;
+        /**
+         * The inverse view projection matrix is used to unproject rays.
+         * To avoid precision issues, the translation part of the matrix has been removed.
+         */
+        get inverseViewProjectionMatrixWithoutTranslation(): BABYLON.IMatrixLike;
+        /**
+         * The direction to the light relative to the geocentric normal under the camera.
+         */
+        get directionToLightRelativeToCameraGeocentricNormal(): BABYLON.IVector3Like;
+        /**
+         * The cosine of the angle between the light direction and zenith.
+         */
+        get cosAngleLightToZenith(): number;
+        /**
+         * The distance from the camera to the planet origin in kilometers.
+         */
+        get cameraRadius(): number;
+        /**
+         * The distance from the camera to the planet origin, clamped to the planet radius offset, in kilometers.
+         */
+        get clampedCameraRadius(): number;
+        /**
+         * The height of the camera above the planet surface in kilometers.
+         */
+        get cameraHeight(): number;
+        /**
+         * The height of the camera above the planet surface, clamped to the planet radius offset, in kilometers.
+         */
+        get clampedCameraHeight(): number;
+        /**
+         * The camera position in global space kilometers.
+         *
+         * The behavior of this value depends on whether floating origin mode is enabled:
+         * - If floating origin mode is enabled, this is simply the camera's global position scaled to kilometers. The atmosphere's origin height is used to offset the camera position along its geocentric normal.
+         * - If floating origin mode is disabled, the camera's y position is offset by the planet radius plus any origin height.
+         */
+        get cameraPositionGlobal(): BABYLON.IVector3Like;
+        /**
+         * The camera position, clamped to the planet radius offset, in global space kilometers.
+         * See {@link cameraPositionGlobal} for details on how the value is computed.
+         */
+        get clampedCameraPositionGlobal(): BABYLON.IVector3Like;
+        /**
+         * The cosine of the angle from the zenith to the horizon of the planet, measured from the camera position.
+         */
+        get cosCameraHorizonAngleFromZenith(): number;
+        /**
+         * The sine of the angle from the nadir to the horizon of the atmosphere, measured from the camera position.
+         */
+        get sinCameraAtmosphereHorizonAngleFromNadir(): number;
+        /**
+         * The geocentric normal of the camera in global space i.e., the normalization of {@link cameraPositionGlobal}.
+         * Note the behavior of this value depends on whether floating origin mode is enabled. See {@link cameraPositionGlobal} for details.
+         */
+        get cameraGeocentricNormal(): BABYLON.IVector3Like;
+        /**
+         * The camera's forward direction in world space.
+         */
+        get cameraForward(): BABYLON.IVector3Like;
+        /**
+         * The distance to the near plane of the camera.
+         */
+        get cameraNearPlane(): number;
+        /**
+         * The camera's position in world space.
+         */
+        get cameraPosition(): BABYLON.IVector3Like;
+        /**
+         * The viewport for the camera.
+         */
+        get viewport(): BABYLON.IVector4Like;
+        /**
+         * Updates the variables.
+         * @param camera - The camera to update the variables for.
+         * @param planetRadius - The radius of the planet in kilometers.
+         * @param planetRadiusWithOffset - The radius of the planet with the offset in kilometers.
+         * @param atmosphereRadius - The radius of the atmosphere in kilometers.
+         * @param directionToLight - The direction to the light in world space.
+         * @param originHeight - The height of the origin (distance from planet's surface) in kilometers.
+         */
+        update(camera: BABYLON.Camera, planetRadius: number, planetRadiusWithOffset: number, atmosphereRadius: number, directionToLight: BABYLON.IVector3Like, originHeight: number): void;
+    }
+
+
+    /**
+     * Describes the physical properties of the atmosphere. Assumes a spherical planet.
+     * - "radius" values describe a distance from the planet's center.
+     * - "height" values describe a distance from the planet's surface.
+     * - Distances are in kilometers unless otherwise specified. Angles are in radians.
+     */
+    export class AtmospherePhysicalProperties {
+        /**
+         * Notification for when properties of the {@link AtmospherePhysicalProperties} are changed.
+         */
+        readonly onChangedObservable: BABYLON.Observable<AtmospherePhysicalProperties>;
+        private _planetRadius;
+        private _planetRadiusOffset;
+        private _atmosphereThickness;
+        private _rayleighScatteringScale;
+        private _peakRayleighScattering;
+        private _mieScatteringScale;
+        private _peakMieScattering;
+        private _mieAbsorptionScale;
+        private _peakMieAbsorption;
+        private _ozoneAbsorptionScale;
+        private _peakOzoneAbsorption;
+        private _planetRadiusWithOffset;
+        private _planetRadiusSquared;
+        private _atmosphereRadius;
+        private _atmosphereRadiusSquared;
+        private _horizonDistanceToAtmosphereEdge;
+        private _horizonDistanceToAtmosphereEdgeSquared;
+        private _rayleighScattering;
+        private _mieScattering;
+        private _mieAbsorption;
+        private _mieExtinction;
+        private _ozoneAbsorption;
+        /**
+         * The radius of the planet in kilometers.
+         */
+        get planetRadius(): number;
+        set planetRadius(value: number);
+        /**
+         * The squared radius of the planet in kilometers.
+         */
+        get planetRadiusSquared(): number;
+        /**
+         * Offset applied to view points near the planet's surface. This should be greater than 0.
+         * It prevents rendering issues close to the planet's surface.
+         */
+        get planetRadiusOffset(): number;
+        set planetRadiusOffset(value: number);
+        /**
+         * This is the {@link planetRadius} with the additional {@link planetRadiusOffset}, in kilometers.
+         */
+        get planetRadiusWithOffset(): number;
+        /**
+         * The thickness of the atmosphere measured in kilometers.
+         */
+        get atmosphereThickness(): number;
+        set atmosphereThickness(value: number);
+        /**
+         * The combined planet radius and atmosphere thickness in kilometers.
+         */
+        get atmosphereRadius(): number;
+        /**
+         * The atmosphere radius squared in kilometers.
+         */
+        get atmosphereRadiusSquared(): number;
+        /**
+         * Horizon distance from the planet's surface to the outer edge of the atmosphere in kilometers.
+         */
+        get horizonDistanceToAtmosphereEdge(): number;
+        /**
+         * Horizon distance from the planet's surface to the outer edge of the atmosphere, squared, in kilometers.
+         */
+        get horizonDistanceToAtmosphereEdgeSquared(): number;
+        /**
+         * The scale applied to {@link peakRayleighScattering}.
+         */
+        get rayleighScatteringScale(): number;
+        set rayleighScatteringScale(value: number);
+        /**
+         * The Rayleigh scattering per kilometer at sea level for red, green, and blue wavelengths.
+         */
+        get peakRayleighScattering(): BABYLON.Vector3;
+        set peakRayleighScattering(value: BABYLON.Vector3);
+        /**
+         * The Rayleigh scattering per kilometer at sea level for red, green, and blue wavelengths.
+         * This value cannot be set directly. It is inferred by scaling {@link peakRayleighScattering} by {@link rayleighScatteringScale}.
+         */
+        get rayleighScattering(): BABYLON.Vector3;
+        /**
+         * The scale applied to {@link peakMieScattering}.
+         */
+        get mieScatteringScale(): number;
+        set mieScatteringScale(value: number);
+        /**
+         * The Mie scattering per kilometer at sea level for red, green, and blue wavelengths.
+         */
+        get peakMieScattering(): BABYLON.Vector3;
+        set peakMieScattering(value: BABYLON.Vector3);
+        /**
+         * The Mie scattering per kilometer at sea level for red, green, and blue wavelengths.
+         * This value cannot be set directly. It is inferred by scaling {@link mieScatteringScale} by {@link peakMieScattering}.
+         */
+        get mieScattering(): BABYLON.Vector3;
+        /**
+         * The scale applied to {@link peakMieAbsorption}.
+         */
+        get mieAbsorptionScale(): number;
+        set mieAbsorptionScale(value: number);
+        /**
+         * The Mie absorption per kilometer at sea level for red, green, and blue wavelengths.
+         */
+        get peakMieAbsorption(): BABYLON.Vector3;
+        set peakMieAbsorption(value: BABYLON.Vector3);
+        /**
+         * The Mie absorption per kilometer at sea level for red, green, and blue wavelengths.
+         * This value cannot be set directly. It is inferred by scaling {@link mieAbsorptionScale} by {@link peakMieAbsorption}.
+         */
+        get mieAbsorption(): BABYLON.Vector3;
+        /**
+         * The Mie extinction per kilometer at sea level for red, green, and blue wavelengths.
+         * This value cannot be set directly. It is inferred by adding the {@link mieAbsorption} to the {@link mieScattering}.
+         */
+        get mieExtinction(): BABYLON.Vector3;
+        /**
+         * The scale applied to {@link peakOzoneAbsorption}.
+         */
+        get ozoneAbsorptionScale(): number;
+        set ozoneAbsorptionScale(value: number);
+        /**
+         * The ozone absorption per kilometer measured at a height corresponding to it's peak concentration,
+         * for red, green, and blue wavelengths.
+         */
+        get peakOzoneAbsorption(): BABYLON.Vector3;
+        set peakOzoneAbsorption(value: BABYLON.Vector3);
+        /**
+         * The ozone absorption per kilometer at sea level for red, green, and blue wavelengths.
+         * This value cannot be set directly. It is inferred by scaling {@link peakOzoneAbsorption} by {@link ozoneAbsorptionScale}.
+         */
+        get ozoneAbsorption(): BABYLON.Vector3;
+        /**
+         * Constructs the {@link AtmospherePhysicalProperties}.
+         * @param options - The options for the {@link AtmospherePhysicalProperties}.
+         */
+        constructor(options?: IAtmospherePhysicalPropertiesOptions);
+        private _recomputeDimensionalParameters;
+        private _recomputeRayleighScattering;
+        private _recomputeMieScattering;
+        private _recomputeMieAbsorption;
+        private _recomputeMieExtinction;
+        private _recomputeOzoneAbsorption;
+    }
+
+
+    /**
+     * The options for the {@link AtmospherePhysicalProperties} that describe the planet, the atmosphere, and scattering.
+     */
+    export interface IAtmospherePhysicalPropertiesOptions {
+        /**
+         * The radius of the planet in kilometers.
+         */
+        planetRadius?: number;
+        /**
+         * The minimum camera radius (distance from the planet's center) allowed when rendering the atmosphere.
+         * This should be greater than 0.
+         * It prevents rendering issues close to the planet's surface.
+         */
+        planetRadiusOffset?: number;
+        /**
+         * The thickness of the atmosphere measured in kilometers from the planet's surface to the outer edge of the atmosphere.
+         */
+        atmosphereThickness?: number;
+        /**
+         * The scale applied to the Rayleigh scattering.
+         */
+        rayleighScatteringScale?: number;
+        /**
+         * The Rayleigh scattering per kilometer at sea level for red, green, and blue wavelengths.
+         */
+        peakRayleighScattering?: BABYLON.Vector3;
+        /**
+         * The scale applied to the Mie scattering.
+         */
+        mieScatteringScale?: number;
+        /**
+         * The Mie scattering per kilometer at sea level for red, green, and blue wavelengths.
+         */
+        peakMieScattering?: BABYLON.Vector3;
+        /**
+         * The scale applied to the Mie absorption.
+         */
+        mieAbsorptionScale?: number;
+        /**
+         * The Mie absorption per kilometer at sea level for red, green, and blue wavelengths.
+         */
+        peakMieAbsorption?: BABYLON.Vector3;
+        /**
+         * The scale applied to the ozone absorption.
+         */
+        ozoneAbsorptionScale?: number;
+        /**
+         * The ozone absorption per kilometer at sea level for red, green, and blue wavelengths.
+         */
+        peakOzoneAbsorption?: BABYLON.Vector3;
+    }
+
+
+    /**
+     * The diffuse sky irradiance LUT is used to query the diffuse irradiance at a specified position.
+     */
+    export class DiffuseSkyIrradianceLut {
+        private readonly _atmosphere;
+        private _renderTarget;
+        private _effectWrapper;
+        private _effectRenderer;
+        private _isDirty;
+        private _isDisposed;
+        private _needsReadPixels;
+        private _lutData;
+        /**
+         * True if the LUT needs to be rendered.
+         */
+        get isDirty(): boolean;
+        /**
+         * True if the LUT has been disposed.
+         */
+        get isDisposed(): boolean;
+        /**
+         * The render target used for this LUT.
+         * @throws if the LUT has been disposed.
+         */
+        get renderTarget(): BABYLON.RenderTargetTexture;
+        /**
+         * True if the LUT data has been read back from the GPU.
+         */
+        get hasLutData(): boolean;
+        /**
+         * Constructs the {@link DiffuseSkyIrradianceLut}.
+         * @param atmosphere - The atmosphere to use.
+         */
+        constructor(atmosphere: Atmosphere);
+        /**
+         * Gets the diffuse sky irradiance for a surface oriented along the geocentric normal.
+         * Resulting color is always in linear space.
+         * @param directionToLight - The direction to the light in world space.
+         * @param radius - The position's distance to the planet origin.
+         * @param cameraGeocentricNormal - The geocentric normal of the camera.
+         * @param lightIrradiance - The irradiance of the light.
+         * @param result - The color to store the result in.
+         * @returns The result color.
+         */
+        getDiffuseSkyIrradianceToRef<T extends BABYLON.IColor3Like>(directionToLight: BABYLON.IVector3Like, radius: number, cameraGeocentricNormal: BABYLON.IVector3Like, lightIrradiance: number, result: T): T;
+        /**
+         * Renders the LUT.
+         * @returns True if the LUT was rendered.
+         */
+        render(): boolean;
+        /**
+         * Reads back the LUT data from the GPU if a readback is pending.
+         * @internal
+         */
+        readPixelsAsync(): Promise<void>;
+        /**
+         * Marks the LUT as needing to be rendered.
+         */
+        markDirty(): void;
+        /**
+         * Disposes the LUT.
+         */
+        dispose(): void;
+    }
+
+
+
+
+    /**
+     * Samples the texture data at the given uv coordinate using bilinear interpolation.
+     * Note this will not match GPU sampling behavior exactly.
+     * Currently assumes clamping behavior.
+     * @param u - The u coordinate to sample.
+     * @param v - The v coordinate to sample.
+     * @param widthPx - The width of the texture in texels.
+     * @param heightPx - The height of the texture in texels.
+     * @param data - The texture data to sample.
+     * @param result - The color to store the sample.
+     * @param normalizeFunc - The function to normalize the texel values. Default is to divide by 255. Pass null for no normalization.
+     * @returns The result color.
+     */
+    export function Sample2DRgbaToRef<T extends BABYLON.IColor4Like>(u: number, v: number, widthPx: number, heightPx: number, data: Uint8Array | Uint16Array | Float32Array, result: T, normalizeFunc?: ((value: number) => number) | null): T;
+
+
+    /**
+     * The transmittance LUT can be used to get the radiance from an external light source arriving a given point, accounting for atmospheric scattering.
+     */
+    export class TransmittanceLut {
+        /**
+         * Listen to this observer to know when the LUT data has been updated.
+         * This is typically infrequent (once at startup), but also happens whenever the atmosphere's properties change.
+         */
+        readonly onUpdatedObservable: BABYLON.Observable<void>;
+        private readonly _atmosphere;
+        private _lutData;
+        private _renderTarget;
+        private _effectWrapper;
+        private _effectRenderer;
+        private _isDirty;
+        private _isDisposed;
+        private _needsReadPixels;
+        /**
+         * True if the LUT has been rendered.
+         */
+        get isDirty(): boolean;
+        /**
+         * The render target that contains the transmittance LUT.
+         * @throws if the LUT has been disposed.
+         */
+        get renderTarget(): BABYLON.RenderTargetTexture;
+        /**
+         * True if the LUT data has been read back from the GPU.
+         */
+        get hasLutData(): boolean;
+        /**
+         * Constructs the {@link TransmittanceLut}.
+         * @param atmosphere - The atmosphere that owns this LUT.
+         */
+        constructor(atmosphere: Atmosphere);
+        /**
+         * Gets the transmittance of an external light through the atmosphere to a point specified by its distance to the planet center and its geocentric normal.
+         * The result is always a linear space color.
+         * @param directionToLight - The direction to the light source.
+         * @param pointRadius - The distance from the origin to the point.
+         * @param pointGeocentricNormal - The normal of the point.
+         * @param result - The color to write the result to.
+         * @returns The result color.
+         */
+        getTransmittedColorToRef<T extends BABYLON.IColor3Like>(directionToLight: BABYLON.IVector3Like, pointRadius: number, pointGeocentricNormal: BABYLON.IVector3Like, result: T): T;
+        /**
+         * Derives light color from the transmittance at a point specified by its distance to the planet center and its geocentric normal.
+         * @param light - The light to update.
+         * @param pointRadius - The distance from the origin to the point.
+         * @param pointGeocentricNormal - The normal of the point.
+         */
+        updateLightParameters(light: BABYLON.DirectionalLight, pointRadius: number, pointGeocentricNormal: BABYLON.IVector3Like): void;
+        /**
+         * Renders the LUT if needed.
+         * @returns true if the LUT was rendered.
+         */
+        render(): boolean;
+        /**
+         * Reads back the LUT data from the GPU if a readback is pending.
+         * @internal
+         */
+        readPixelsAsync(): Promise<void>;
+        /**
+         * Marks the LUT as needing to be rendered.
+         */
+        markDirty(): void;
+        /**
+         * Disposes the LUT and its resources.
+         */
+        dispose(): void;
+    }
 
 
     /** @internal */
-    export var skyViewPixelShaderWGSL: {
-        name: string;
-        shader: string;
-    };
-
-
-    /** @internal */
-    export var multiScatteringPixelShaderWGSL: {
-        name: string;
-        shader: string;
-    };
-
-
-    /** @internal */
-    export var fullscreenTriangleVertexShaderWGSL: {
-        name: string;
-        shader: string;
-    };
-
-
-    /** @internal */
-    export var diffuseSkyIrradiancePixelShaderWGSL: {
-        name: string;
-        shader: string;
-    };
-
-
-    /** @internal */
-    export var compositeSkyPixelShaderWGSL: {
-        name: string;
-        shader: string;
-    };
-
-
-    /** @internal */
-    export var compositeGlobeAtmospherePixelShaderWGSL: {
+    export var aerialPerspectivePixelShaderWGSL: {
         name: string;
         shader: string;
     };
@@ -3617,21 +3575,49 @@ declare namespace ADDONS {
 
 
     /** @internal */
-    export var aerialPerspectivePixelShaderWGSL: {
+    export var compositeGlobeAtmospherePixelShaderWGSL: {
         name: string;
         shader: string;
     };
 
 
     /** @internal */
-    export var depthFunctionsWGSL: {
+    export var compositeSkyPixelShaderWGSL: {
         name: string;
         shader: string;
     };
 
 
     /** @internal */
-    export var atmosphereUboDeclarationWGSL: {
+    export var diffuseSkyIrradiancePixelShaderWGSL: {
+        name: string;
+        shader: string;
+    };
+
+
+    /** @internal */
+    export var fullscreenTriangleVertexShaderWGSL: {
+        name: string;
+        shader: string;
+    };
+
+
+    /** @internal */
+    export var multiScatteringPixelShaderWGSL: {
+        name: string;
+        shader: string;
+    };
+
+
+    /** @internal */
+    export var skyViewPixelShaderWGSL: {
+        name: string;
+        shader: string;
+    };
+
+
+    /** @internal */
+    export var transmittancePixelShaderWGSL: {
         name: string;
         shader: string;
     };
@@ -3645,56 +3631,14 @@ declare namespace ADDONS {
 
 
     /** @internal */
-    export var transmittancePixelShader: {
+    export var atmosphereUboDeclarationWGSL: {
         name: string;
         shader: string;
     };
 
 
     /** @internal */
-    export var skyViewPixelShader: {
-        name: string;
-        shader: string;
-    };
-
-
-    /** @internal */
-    export var multiScatteringPixelShader: {
-        name: string;
-        shader: string;
-    };
-
-
-    /** @internal */
-    export var fullscreenTriangleVertexShader: {
-        name: string;
-        shader: string;
-    };
-
-
-    /** @internal */
-    export var diffuseSkyIrradiancePixelShader: {
-        name: string;
-        shader: string;
-    };
-
-
-    /** @internal */
-    export var compositeSkyPixelShader: {
-        name: string;
-        shader: string;
-    };
-
-
-    /** @internal */
-    export var compositeGlobeAtmospherePixelShader: {
-        name: string;
-        shader: string;
-    };
-
-
-    /** @internal */
-    export var compositeAerialPerspectivePixelShader: {
+    export var depthFunctionsWGSL: {
         name: string;
         shader: string;
     };
@@ -3708,21 +3652,63 @@ declare namespace ADDONS {
 
 
     /** @internal */
-    export var depthFunctions: {
+    export var compositeAerialPerspectivePixelShader: {
         name: string;
         shader: string;
     };
 
 
     /** @internal */
-    export var atmosphereVertexDeclaration: {
+    export var compositeGlobeAtmospherePixelShader: {
         name: string;
         shader: string;
     };
 
 
     /** @internal */
-    export var atmosphereUboDeclaration: {
+    export var compositeSkyPixelShader: {
+        name: string;
+        shader: string;
+    };
+
+
+    /** @internal */
+    export var diffuseSkyIrradiancePixelShader: {
+        name: string;
+        shader: string;
+    };
+
+
+    /** @internal */
+    export var fullscreenTriangleVertexShader: {
+        name: string;
+        shader: string;
+    };
+
+
+    /** @internal */
+    export var multiScatteringPixelShader: {
+        name: string;
+        shader: string;
+    };
+
+
+    /** @internal */
+    export var skyViewPixelShader: {
+        name: string;
+        shader: string;
+    };
+
+
+    /** @internal */
+    export var transmittancePixelShader: {
+        name: string;
+        shader: string;
+    };
+
+
+    /** @internal */
+    export var atmosphereFragmentDeclaration: {
         name: string;
         shader: string;
     };
@@ -3736,7 +3722,21 @@ declare namespace ADDONS {
 
 
     /** @internal */
-    export var atmosphereFragmentDeclaration: {
+    export var atmosphereUboDeclaration: {
+        name: string;
+        shader: string;
+    };
+
+
+    /** @internal */
+    export var atmosphereVertexDeclaration: {
+        name: string;
+        shader: string;
+    };
+
+
+    /** @internal */
+    export var depthFunctions: {
         name: string;
         shader: string;
     };

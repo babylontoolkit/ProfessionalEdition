@@ -1,30 +1,8 @@
 
 declare namespace BABYLON.GUI {
-    /** Pure barrel — re-exports only side-effect-free modules */
-
-
-
-
-    /**
-     * Class used to transport BABYLON.Vector3 information for pointer events
-     */
-    export class Vector3WithInfo extends BABYLON.Vector3 {
-        /** defines the current mouse button index */
-        buttonIndex: number;
-        /**
-         * Creates a new Vector3WithInfo
-         * @param source defines the vector3 data to transport
-         * @param buttonIndex defines the current mouse button index
-         */
-        constructor(source: BABYLON.Vector3, 
-        /** defines the current mouse button index */
-        buttonIndex?: number);
-    }
 
 
     /** Pure barrel — re-exports only side-effect-free modules */
-
-
 
 
     /**
@@ -114,9 +92,26 @@ declare namespace BABYLON.GUI {
     }
 
 
+
+
     /** Pure barrel — re-exports only side-effect-free modules */
 
 
+    /**
+     * Class used to transport BABYLON.Vector3 information for pointer events
+     */
+    export class Vector3WithInfo extends BABYLON.Vector3 {
+        /** defines the current mouse button index */
+        buttonIndex: number;
+        /**
+         * Creates a new Vector3WithInfo
+         * @param source defines the vector3 data to transport
+         * @param buttonIndex defines the current mouse button index
+         */
+        constructor(source: BABYLON.Vector3, 
+        /** defines the current mouse button index */
+        buttonIndex?: number);
+    }
 
 
     /**
@@ -124,41 +119,139 @@ declare namespace BABYLON.GUI {
      */
 
 
+
+
     /** Pure barrel — re-exports only side-effect-free modules */
 
 
+
+
     /**
-     * Class used to render Slider Thumb material with MRDL
+     * Re-exports the pure implementation and applies the runtime registration side effect.
+     * Import "./mrdlBackglowMaterial.pure" for tree-shakeable, side-effect-free usage.
      */
-    export class MRDLSliderThumbMaterial extends BABYLON.PushMaterial {
+
+
+    export class MRDLBackglowMaterial extends BABYLON.PushMaterial {
+        /**
+         * Gets or sets the bevel radius on the backglow. If this value is changed, update the lineWidth to match.
+         */
+        bevelRadius: number;
+        /**
+         * Gets or sets the line width of the backglow.
+         */
+        lineWidth: number;
+        /**
+         * Gets or sets whether to use absolute sizes when calculating effects on the backglow.
+         * Since desktop and VR/AR have different relative sizes, it's usually best to keep this false.
+         */
+        absoluteSizes: boolean;
+        /**
+         * Gets or sets the tuning motion of the backglow.
+         */
+        tuningMotion: number;
+        /**
+         * Gets or sets the motion of the backglow.
+         */
+        motion: number;
+        /**
+         * Gets or sets the maximum intensity of the backglow.
+         */
+        maxIntensity: number;
+        /**
+         * Gets or sets the fade-in exponent of the intensity of the backglow.
+         */
+        intensityFadeInExponent: number;
+        /**
+         * Gets or sets the start of the outer fuzz effect on the backglow.
+         */
+        outerFuzzStart: number;
+        /**
+         * Gets or sets the end of the outer fuzz effect on the backglow.
+         */
+        outerFuzzEnd: number;
+        /**
+         * Gets or sets the color of the backglow.
+         */
+        color: BABYLON.Color4;
+        /**
+         * Gets or sets the inner color of the backglow.
+         */
+        innerColor: BABYLON.Color4;
+        /**
+         * Gets or sets the blend exponent of the backglow.
+         */
+        blendExponent: number;
+        /**
+         * Gets or sets the falloff of the backglow.
+         */
+        falloff: number;
+        /**
+         * Gets or sets the bias of the backglow.
+         */
+        bias: number;
+        constructor(name: string, scene: BABYLON.Scene);
+        needAlphaBlending(): boolean;
+        needAlphaTesting(): boolean;
+        getAlphaTestTexture(): BABYLON.Nullable<BABYLON.BaseTexture>;
+        isReadyForSubMesh(mesh: BABYLON.AbstractMesh, subMesh: BABYLON.SubMesh): boolean;
+        bindForSubMesh(world: BABYLON.Matrix, mesh: BABYLON.Mesh, subMesh: BABYLON.SubMesh): void;
+        /**
+         * Get the list of animatables in the material.
+         * @returns the list of animatables object used in the material
+         */
+        getAnimatables(): BABYLON.IAnimatable[];
+        dispose(forceDisposeEffect?: boolean): void;
+        clone(name: string): MRDLBackglowMaterial;
+        serialize(): unknown;
+        getClassName(): string;
+        static Parse(source: any, scene: BABYLON.Scene, rootUrl: string): MRDLBackglowMaterial;
+    }
+    /**
+     * Registers the MRDLBackglowMaterial class with the type store for serialization support.
+     * Safe to call multiple times; only the first call has an effect.
+     */
+    export function RegisterMRDLBackglowMaterial(): void;
+
+
+    /**
+     * Re-exports the pure implementation and applies the runtime registration side effect.
+     * Import "./mrdlBackplateMaterial.pure" for tree-shakeable, side-effect-free usage.
+     */
+
+
+    /**
+     * Class used to render backplate material with MRDL
+     */
+    export class MRDLBackplateMaterial extends BABYLON.PushMaterial {
         /**
          * URL pointing to the texture used to define the coloring for the Iridescent Map effect.
          */
-        static BLUE_GRADIENT_TEXTURE_URL: string;
-        private _blueGradientTexture;
-        private _decalTexture;
-        private _reflectionMapTexture;
-        private _indirectEnvTexture;
+        static IRIDESCENT_MAP_TEXTURE_URL: string;
+        private _iridescentMapTexture;
         /**
-         * Gets or sets the corner Radius on the slider thumb.
+         * Gets or sets the corner radius on the backplate. If this value is changed, update the lineWidth to match.
          */
         radius: number;
         /**
-         * Gets or sets the Bevel Front on the slider thumb.
+         * Gets or sets the line width of the backplate.
          */
-        bevelFront: number;
+        lineWidth: number;
         /**
-         * Gets or sets the Bevel Front Stretch on the slider thumb.
+         * Gets or sets whether to use absolute sizes when calculating effects on the backplate.
+         * Since desktop and VR/AR have different relative sizes, it's usually best to keep this false.
          */
-        bevelFrontStretch: number;
+        absoluteSizes: boolean;
+        /** @internal */
+        _filterWidth: number;
         /**
-         * Gets or sets the Bevel Back on the slider thumb.
+         * Gets or sets the base color of the backplate.
          */
-        bevelBack: number;
+        baseColor: BABYLON.Color4;
         /**
-         * Gets or sets the Bevel Back Stretch on the slider thumb.
+         * Gets or sets the line color of the backplate.
          */
-        bevelBackStretch: number;
+        lineColor: BABYLON.Color4;
         /**
          * Gets or sets the top left Radii Multiplier.
          */
@@ -175,264 +268,76 @@ declare namespace BABYLON.GUI {
          * Gets or sets the top left Radii Multiplier.
          */
         radiusBottomRight: number;
+        /** @internal */
+        _rate: number;
         /**
-         * Gets or sets whether Bulge is enabled.
-         * Default is false.
+         * Gets or sets the color of the highlights on the backplate line.
          */
-        bulgeEnabled: boolean;
+        highlightColor: BABYLON.Color4;
         /**
-         * Gets or sets the Bulge Height.
+         * Gets or sets the width of the highlights on the backplate line.
          */
-        bulgeHeight: number;
-        /**
-         * Gets or sets the Bulge Radius.
-         */
-        bulgeRadius: number;
-        /**
-         * Gets or sets the Sun Intensity.
-         */
-        sunIntensity: number;
-        /**
-         * Gets or sets the Sun Theta.
-         */
-        sunTheta: number;
-        /**
-         * Gets or sets the Sun Phi.
-         */
-        sunPhi: number;
-        /**
-         * Gets or sets the Indirect Diffuse.
-         */
-        indirectDiffuse: number;
-        /**
-         * Gets or sets the base albedo.
-         */
-        albedo: BABYLON.Color4;
-        /**
-         * Gets or sets the Specular value.
-         */
-        specular: number;
-        /**
-         * Gets or sets the Shininess value.
-         */
-        shininess: number;
-        /**
-         * Gets or sets the Sharpness value.
-         */
-        sharpness: number;
-        /**
-         * Gets or sets the Subsurface value.
-         */
-        subsurface: number;
-        /**
-         * Gets or sets the left gradient color.
-         */
-        leftGradientColor: BABYLON.Color4;
-        /**
-         * Gets or sets the right gradient color.
-         */
-        rightGradientColor: BABYLON.Color4;
-        /**
-         * Gets or sets the reflection value.
-         */
-        reflection: number;
-        /**
-         * Gets or sets the front reflect value.
-         */
-        frontReflect: number;
-        /**
-         * Gets or sets the edge reflect value.
-         */
-        edgeReflect: number;
-        /**
-         * Gets or sets the power value.
-         */
-        power: number;
-        /**
-         * Gets or sets the sky color.
-         */
-        skyColor: BABYLON.Color4;
-        /**
-         * Gets or sets the horizon color.
-         */
-        horizonColor: BABYLON.Color4;
-        /**
-         * Gets or sets the ground color.
-         */
-        groundColor: BABYLON.Color4;
-        /**
-         * Gets or sets the horizon power value.
-         */
-        horizonPower: number;
-        /**
-         * Gets or sets the finger occlusion width value.
-         */
-        width: number;
-        /**
-         * Gets or sets the finger occlusion fuzz value.
-         */
-        fuzz: number;
-        /**
-         * Gets or sets the minimum finger occlusion fuzz value.
-         */
-        minFuzz: number;
-        /**
-         * Gets or sets the finger occlusion clip fade value.
-         */
-        clipFade: number;
-        /**
-         * Gets or sets the hue shift value.
-         */
-        hueShift: number;
-        /**
-         * Gets or sets the saturation shift value.
-         */
-        saturationShift: number;
-        /**
-         * Gets or sets the value shift.
-         */
-        valueShift: number;
-        /**
-         * Gets or sets the position of the hover glow effect.
-         */
-        blobPosition: BABYLON.Vector3;
-        /**
-         * Gets or sets the intensity of the hover glow effect.
-         */
-        blobIntensity: number;
-        /**
-         * Gets or sets the near size of the hover glow effect.
-         */
-        blobNearSize: number;
-        /**
-         * Gets or sets the far size of the hover glow effect.
-         */
-        blobFarSize: number;
-        /**
-         * Gets or sets the distance considered "near" to the mesh, which controls the size of the hover glow effect (see blobNearSize).
-         */
-        blobNearDistance: number;
-        /**
-         * Gets or sets the distance considered "far" from the mesh, which controls the size of the hover glow effect (see blobFarSize).
-         */
-        blobFarDistance: number;
-        /**
-         * Gets or sets the length of the hover glow effect fade.
-         */
-        blobFadeLength: number;
-        /**
-         * Gets or sets the progress of the hover glow effect selection animation corresponding to the left pointer (0.0 - 1.0).
-         */
-        blobPulse: number;
-        /**
-         * Gets or sets the opacity of the hover glow effect corresponding to the left pointer (0.0 - 1.0). Default is 0.
-         */
-        blobFade: number;
-        /**
-         * Gets or sets the position of the hover glow effect.
-         */
-        blobPosition2: BABYLON.Vector3;
-        /**
-         * Gets or sets the size of the hover glow effect when the right pointer is considered "near" to the mesh (see blobNearDistance).
-         */
-        blobNearSize2: number;
-        /**
-         * Gets or sets the progress of the hover glow effect selection animation corresponding to the right pointer (0.0 - 1.0).
-         */
-        blobPulse2: number;
-        /**
-         * Gets or sets the opacity of the hover glow effect corresponding to the right pointer (0.0 - 1.0). Default is 1.
-         */
-        blobFade2: number;
-        /**
-         * Gets or sets the texture of the hover glow effect.
-         */
-        blobTexture: BABYLON.Texture;
-        /**
-         * Gets or sets the finger position for left index.
-         */
-        leftIndexPosition: BABYLON.Vector3;
-        /**
-         * Gets or sets the finger position for right index.
-         */
-        rightIndexPosition: BABYLON.Vector3;
-        /**
-         * Gets or sets the finger position for left index middle position.
-         */
-        leftIndexMiddlePosition: BABYLON.Vector3;
-        /**
-         * Gets or sets the finger position for right index middle position.
-         */
-        rightIndexMiddlePosition: BABYLON.Vector3;
-        /**
-         * Gets or sets the Decal Scale for XY.
-         */
-        decalScaleXY: BABYLON.Vector2;
-        /**
-         * Gets or sets decalFrontOnly
-         * Default is true
-         */
-        decalFrontOnly: boolean;
-        /**
-         * Gets or sets the Rim Light intensity.
-         */
-        rimIntensity: number;
-        /**
-         * Gets or sets the Rim Light hue shift value.
-         */
-        rimHueShift: number;
-        /**
-         * Gets or sets the Rim Light saturation shift value.
-         */
-        rimSaturationShift: number;
-        /**
-         * Gets or sets the Rim Light value shift.
-         */
-        rimValueShift: number;
+        highlightWidth: number;
+        /** @internal */
+        _highlightTransform: BABYLON.Vector4;
+        /** @internal */
+        _highlight: number;
         /**
          * Gets or sets the intensity of the iridescence effect.
          */
         iridescenceIntensity: number;
         /**
-         * @internal
+         * Gets or sets the intensity of the iridescence effect on the backplate edges.
          */
-        useGlobalLeftIndex: number;
+        iridescenceEdgeIntensity: number;
         /**
-         * @internal
+         * Gets or sets the Tint of the iridescence effect on the backplate.
          */
-        useGlobalRightIndex: number;
+        iridescenceTint: BABYLON.Color4;
+        /** @internal */
+        _angle: number;
         /**
-         * @internal
+         * Gets or sets the opacity of the backplate (0.0 - 1.0).
          */
-        globalLeftIndexTipProximity: number;
+        fadeOut: number;
+        /** @internal */
+        _reflected: boolean;
+        /** @internal */
+        _frequency: number;
+        /** @internal */
+        _verticalOffset: number;
         /**
-         * @internal
+         * Gets or sets the gradient color effect on the backplate.
          */
-        globalRightIndexTipProximity: number;
+        gradientColor: BABYLON.Color4;
         /**
-         * @internal
+         * Gets or sets the top left gradient color effect on the backplate.
          */
-        globalLeftIndexTipPosition: BABYLON.Vector4;
+        topLeftGradientColor: BABYLON.Color4;
         /**
-         * @internal
+         * Gets or sets the top right gradient color effect on the backplate.
          */
-        globaRightIndexTipPosition: BABYLON.Vector4;
+        topRightGradientColor: BABYLON.Color4;
         /**
-         * @internal
+         * Gets or sets the bottom left gradient color effect on the backplate.
          */
-        globalLeftThumbTipPosition: BABYLON.Vector4;
+        bottomLeftGradientColor: BABYLON.Color4;
         /**
-         * @internal
+         * Gets or sets the bottom right gradient color effect on the backplate.
          */
-        globalRightThumbTipPosition: BABYLON.Vector4;
+        bottomRightGradientColor: BABYLON.Color4;
         /**
-         * @internal
+         * Gets or sets the edge width of the backplate.
          */
-        globalLeftIndexMiddlePosition: BABYLON.Vector4;
+        edgeWidth: number;
         /**
-         * @internal
+         * Gets or sets the edge width of the backplate.
          */
-        globalRightIndexMiddlePosition: BABYLON.Vector4;
+        edgePower: number;
+        /**
+         * Gets or sets the edge width of the backplate.
+         */
+        edgeLineGradientBlend: number;
         constructor(name: string, scene?: BABYLON.Scene);
         needAlphaBlending(): boolean;
         needAlphaTesting(): boolean;
@@ -445,28 +350,271 @@ declare namespace BABYLON.GUI {
          */
         getAnimatables(): BABYLON.IAnimatable[];
         dispose(forceDisposeEffect?: boolean): void;
-        clone(name: string): MRDLSliderThumbMaterial;
+        clone(name: string): MRDLBackplateMaterial;
         serialize(): any;
         getClassName(): string;
         /**
-         * Parses a serialized MRDLSliderThumbMaterial and returns a new instance.
+         * Parses a serialized MRDLBackplateMaterial and returns a new instance.
          * @param source - the serialized object
          * @param scene - defines the hosting scene
          * @param rootUrl - the root URL used to load any associated textures
-         * @returns a new MRDLSliderThumbMaterial
+         * @returns a new MRDLBackplateMaterial
          */
-        static Parse(source: any, scene: BABYLON.Scene, rootUrl: string): MRDLSliderThumbMaterial;
+        static Parse(source: any, scene: BABYLON.Scene, rootUrl: string): MRDLBackplateMaterial;
     }
     /**
-     * Registers the MRDLSliderThumbMaterial class with the type store for serialization support.
+     * Registers the MRDLBackplateMaterial class with the type store for serialization support.
      * Safe to call multiple times; only the first call has an effect.
      */
-    export function RegisterMRDLSliderThumbMaterial(): void;
+    export function RegisterMRDLBackplateMaterial(): void;
 
 
     /**
      * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./mrdlSliderThumbMaterial.pure" for tree-shakeable, side-effect-free usage.
+     * Import "./mrdlFrontplateMaterial.pure" for tree-shakeable, side-effect-free usage.
+     */
+
+
+    export class MRDLFrontplateMaterial extends BABYLON.PushMaterial {
+        /**
+         * Gets or sets the corner radius on the frontplate. If this value is changed, update the lineWidth to match.
+         */
+        radius: number;
+        /**
+         * Gets or sets the line width of the frontplate.
+         */
+        lineWidth: number;
+        /**
+         * Gets or sets whether the scale is relative to the frontplate height.
+         */
+        relativeToHeight: boolean;
+        /** @hidden */
+        _filterWidth: number;
+        /**
+         * Gets or sets the edge color of the frontplate.
+         */
+        edgeColor: BABYLON.Color4;
+        /**
+         * Gets or sets whether to enable blob effects on the frontplate.
+         */
+        blobEnable: boolean;
+        /**
+         * Gets or sets the blob position on the frontplate.
+         */
+        blobPosition: BABYLON.Vector3;
+        /**
+         * Gets or sets the blob intensity of the frontplate.
+         */
+        blobIntensity: number;
+        /**
+         * Gets or sets the blob near size of the frontplate.
+         */
+        blobNearSize: number;
+        /**
+         * Gets or sets the blob far size of the frontplate.
+         */
+        blobFarSize: number;
+        /**
+         * Gets or sets the blob near distance of the frontplate.
+         */
+        blobNearDistance: number;
+        /**
+         * Gets or sets the blob far distance of the frontplate.
+         */
+        blobFarDistance: number;
+        /**
+         * Gets or sets the blob fade length of the frontplate.
+         */
+        blobFadeLength: number;
+        /**
+         * Gets or sets the blob inner fade of the frontplate.
+         */
+        blobInnerFade: number;
+        /**
+         * Gets or sets the blob pulse of the frontplate.
+         */
+        blobPulse: number;
+        /**
+         * Gets or sets the blob fade effect on the frontplate.
+         */
+        blobFade: number;
+        /**
+         * Gets or sets the maximum size of the blob pulse on the frontplate.
+         */
+        blobPulseMaxSize: number;
+        /**
+         * Gets or sets whether to enable extra blob effects of the frontplate.
+         */
+        blobEnable2: boolean;
+        /**
+         * Gets or sets blob2 position of the frontplate.
+         */
+        blobPosition2: BABYLON.Vector3;
+        /**
+         * Gets or sets the blob2 near size of the frontplate.
+         */
+        blobNearSize2: number;
+        /**
+         * Gets or sets the blob2 inner fade of the frontplate.
+         */
+        blobInnerFade2: number;
+        /**
+         * Gets or sets the blob2 pulse of the frontplate.
+         */
+        blobPulse2: number;
+        /**
+         * Gets or sets the blob2 fade effect on the frontplate.
+         */
+        blobFade2: number;
+        /**
+         * Gets or sets the gaze intensity of the frontplate.
+         */
+        gazeIntensity: number;
+        /**
+         * Gets or sets the gaze focus of the frontplate.
+         */
+        gazeFocus: number;
+        /**
+         * Gets or sets the selection fuzz of the frontplate.
+         */
+        selectionFuzz: number;
+        /**
+         * Gets or sets the fade intensity of the frontplate.
+         */
+        selected: number;
+        /**
+         * Gets or sets the selection fade intensity of the frontplate.
+         */
+        selectionFade: number;
+        /**
+         * Gets or sets the selection fade size of the frontplate.
+         */
+        selectionFadeSize: number;
+        /**
+         * Gets or sets the selected distance of the frontplate.
+         */
+        selectedDistance: number;
+        /**
+         * Gets or sets the selected fade length of the frontplate.
+         */
+        selectedFadeLength: number;
+        /**
+         * Gets or sets the proximity maximum intensity of the frontplate.
+         */
+        proximityMaxIntensity: number;
+        /**
+         * Gets or sets the proximity far distance of the frontplate.
+         */
+        proximityFarDistance: number;
+        /**
+         * Gets or sets the proximity near radius of the frontplate.
+         */
+        proximityNearRadius: number;
+        /**
+         * Gets or sets the proximity anisotropy of the frontplate.
+         */
+        proximityAnisotropy: number;
+        /**
+         * Gets or sets whether to use global left index on the frontplate.
+         */
+        useGlobalLeftIndex: boolean;
+        /**
+         * Gets or sets  whether to use global right index of the frontplate.
+         */
+        useGlobalRightIndex: boolean;
+        /**
+         * URL pointing to the texture used to define the coloring for the BLOB.
+         */
+        static BLOB_TEXTURE_URL: string;
+        /**
+         * Gets or sets the opacity of the frontplate (0.0 - 1.0).
+         */
+        fadeOut: number;
+        private _blobTexture;
+        constructor(name: string, scene: BABYLON.Scene);
+        needAlphaBlending(): boolean;
+        needAlphaTesting(): boolean;
+        getAlphaTestTexture(): BABYLON.Nullable<BABYLON.BaseTexture>;
+        isReadyForSubMesh(mesh: BABYLON.AbstractMesh, subMesh: BABYLON.SubMesh): boolean;
+        bindForSubMesh(world: BABYLON.Matrix, mesh: BABYLON.Mesh, subMesh: BABYLON.SubMesh): void;
+        /**
+         * Get the list of animatables in the material.
+         * @returns the list of animatables object used in the material
+         */
+        getAnimatables(): BABYLON.IAnimatable[];
+        dispose(forceDisposeEffect?: boolean): void;
+        clone(name: string): MRDLFrontplateMaterial;
+        serialize(): unknown;
+        getClassName(): string;
+        static Parse(source: any, scene: BABYLON.Scene, rootUrl: string): MRDLFrontplateMaterial;
+    }
+    /**
+     * Registers the MRDLFrontplateMaterial class with the type store for serialization support.
+     * Safe to call multiple times; only the first call has an effect.
+     */
+    export function RegisterMRDLFrontplateMaterial(): void;
+
+
+    /**
+     * Re-exports the pure implementation and applies the runtime registration side effect.
+     * Import "./mrdlInnerquadMaterial.pure" for tree-shakeable, side-effect-free usage.
+     */
+
+
+    export class MRDLInnerquadMaterial extends BABYLON.PushMaterial {
+        /**
+         * Gets or sets the color of the innerquad.
+         */
+        color: BABYLON.Color4;
+        /**
+         * Gets or sets the corner radius on the innerquad. If this value is changed, update the lineWidth to match.
+         */
+        radius: number;
+        /**
+         * Gets or sets whether the radius of the innerquad should be fixed.
+         */
+        fixedRadius: boolean;
+        /** @hidden */
+        _filterWidth: number;
+        /**
+         * Gets or sets the glow fraction of the innerquad.
+         */
+        glowFraction: number;
+        /**
+         * Gets or sets the maximum glow intensity of the innerquad.
+         */
+        glowMax: number;
+        /**
+         * Gets or sets the glow falloff effect of the innerquad.
+         */
+        glowFalloff: number;
+        constructor(name: string, scene: BABYLON.Scene);
+        needAlphaBlending(): boolean;
+        needAlphaTesting(): boolean;
+        getAlphaTestTexture(): BABYLON.Nullable<BABYLON.BaseTexture>;
+        isReadyForSubMesh(mesh: BABYLON.AbstractMesh, subMesh: BABYLON.SubMesh): boolean;
+        bindForSubMesh(world: BABYLON.Matrix, mesh: BABYLON.Mesh, subMesh: BABYLON.SubMesh): void;
+        /**
+         * Get the list of animatables in the material.
+         * @returns the list of animatables object used in the material
+         */
+        getAnimatables(): BABYLON.IAnimatable[];
+        dispose(forceDisposeEffect?: boolean): void;
+        clone(name: string): MRDLInnerquadMaterial;
+        serialize(): unknown;
+        getClassName(): string;
+        static Parse(source: any, scene: BABYLON.Scene, rootUrl: string): MRDLInnerquadMaterial;
+    }
+    /**
+     * Registers the MRDLInnerquadMaterial class with the type store for serialization support.
+     * Safe to call multiple times; only the first call has an effect.
+     */
+    export function RegisterMRDLInnerquadMaterial(): void;
+
+
+    /**
+     * Re-exports the pure implementation and applies the runtime registration side effect.
+     * Import "./mrdlSliderBarMaterial.pure" for tree-shakeable, side-effect-free usage.
      */
 
 
@@ -809,285 +957,42 @@ declare namespace BABYLON.GUI {
 
     /**
      * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./mrdlSliderBarMaterial.pure" for tree-shakeable, side-effect-free usage.
-     */
-
-
-    export class MRDLInnerquadMaterial extends BABYLON.PushMaterial {
-        /**
-         * Gets or sets the color of the innerquad.
-         */
-        color: BABYLON.Color4;
-        /**
-         * Gets or sets the corner radius on the innerquad. If this value is changed, update the lineWidth to match.
-         */
-        radius: number;
-        /**
-         * Gets or sets whether the radius of the innerquad should be fixed.
-         */
-        fixedRadius: boolean;
-        /** @hidden */
-        _filterWidth: number;
-        /**
-         * Gets or sets the glow fraction of the innerquad.
-         */
-        glowFraction: number;
-        /**
-         * Gets or sets the maximum glow intensity of the innerquad.
-         */
-        glowMax: number;
-        /**
-         * Gets or sets the glow falloff effect of the innerquad.
-         */
-        glowFalloff: number;
-        constructor(name: string, scene: BABYLON.Scene);
-        needAlphaBlending(): boolean;
-        needAlphaTesting(): boolean;
-        getAlphaTestTexture(): BABYLON.Nullable<BABYLON.BaseTexture>;
-        isReadyForSubMesh(mesh: BABYLON.AbstractMesh, subMesh: BABYLON.SubMesh): boolean;
-        bindForSubMesh(world: BABYLON.Matrix, mesh: BABYLON.Mesh, subMesh: BABYLON.SubMesh): void;
-        /**
-         * Get the list of animatables in the material.
-         * @returns the list of animatables object used in the material
-         */
-        getAnimatables(): BABYLON.IAnimatable[];
-        dispose(forceDisposeEffect?: boolean): void;
-        clone(name: string): MRDLInnerquadMaterial;
-        serialize(): unknown;
-        getClassName(): string;
-        static Parse(source: any, scene: BABYLON.Scene, rootUrl: string): MRDLInnerquadMaterial;
-    }
-    /**
-     * Registers the MRDLInnerquadMaterial class with the type store for serialization support.
-     * Safe to call multiple times; only the first call has an effect.
-     */
-    export function RegisterMRDLInnerquadMaterial(): void;
-
-
-    /**
-     * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./mrdlInnerquadMaterial.pure" for tree-shakeable, side-effect-free usage.
-     */
-
-
-    export class MRDLFrontplateMaterial extends BABYLON.PushMaterial {
-        /**
-         * Gets or sets the corner radius on the frontplate. If this value is changed, update the lineWidth to match.
-         */
-        radius: number;
-        /**
-         * Gets or sets the line width of the frontplate.
-         */
-        lineWidth: number;
-        /**
-         * Gets or sets whether the scale is relative to the frontplate height.
-         */
-        relativeToHeight: boolean;
-        /** @hidden */
-        _filterWidth: number;
-        /**
-         * Gets or sets the edge color of the frontplate.
-         */
-        edgeColor: BABYLON.Color4;
-        /**
-         * Gets or sets whether to enable blob effects on the frontplate.
-         */
-        blobEnable: boolean;
-        /**
-         * Gets or sets the blob position on the frontplate.
-         */
-        blobPosition: BABYLON.Vector3;
-        /**
-         * Gets or sets the blob intensity of the frontplate.
-         */
-        blobIntensity: number;
-        /**
-         * Gets or sets the blob near size of the frontplate.
-         */
-        blobNearSize: number;
-        /**
-         * Gets or sets the blob far size of the frontplate.
-         */
-        blobFarSize: number;
-        /**
-         * Gets or sets the blob near distance of the frontplate.
-         */
-        blobNearDistance: number;
-        /**
-         * Gets or sets the blob far distance of the frontplate.
-         */
-        blobFarDistance: number;
-        /**
-         * Gets or sets the blob fade length of the frontplate.
-         */
-        blobFadeLength: number;
-        /**
-         * Gets or sets the blob inner fade of the frontplate.
-         */
-        blobInnerFade: number;
-        /**
-         * Gets or sets the blob pulse of the frontplate.
-         */
-        blobPulse: number;
-        /**
-         * Gets or sets the blob fade effect on the frontplate.
-         */
-        blobFade: number;
-        /**
-         * Gets or sets the maximum size of the blob pulse on the frontplate.
-         */
-        blobPulseMaxSize: number;
-        /**
-         * Gets or sets whether to enable extra blob effects of the frontplate.
-         */
-        blobEnable2: boolean;
-        /**
-         * Gets or sets blob2 position of the frontplate.
-         */
-        blobPosition2: BABYLON.Vector3;
-        /**
-         * Gets or sets the blob2 near size of the frontplate.
-         */
-        blobNearSize2: number;
-        /**
-         * Gets or sets the blob2 inner fade of the frontplate.
-         */
-        blobInnerFade2: number;
-        /**
-         * Gets or sets the blob2 pulse of the frontplate.
-         */
-        blobPulse2: number;
-        /**
-         * Gets or sets the blob2 fade effect on the frontplate.
-         */
-        blobFade2: number;
-        /**
-         * Gets or sets the gaze intensity of the frontplate.
-         */
-        gazeIntensity: number;
-        /**
-         * Gets or sets the gaze focus of the frontplate.
-         */
-        gazeFocus: number;
-        /**
-         * Gets or sets the selection fuzz of the frontplate.
-         */
-        selectionFuzz: number;
-        /**
-         * Gets or sets the fade intensity of the frontplate.
-         */
-        selected: number;
-        /**
-         * Gets or sets the selection fade intensity of the frontplate.
-         */
-        selectionFade: number;
-        /**
-         * Gets or sets the selection fade size of the frontplate.
-         */
-        selectionFadeSize: number;
-        /**
-         * Gets or sets the selected distance of the frontplate.
-         */
-        selectedDistance: number;
-        /**
-         * Gets or sets the selected fade length of the frontplate.
-         */
-        selectedFadeLength: number;
-        /**
-         * Gets or sets the proximity maximum intensity of the frontplate.
-         */
-        proximityMaxIntensity: number;
-        /**
-         * Gets or sets the proximity far distance of the frontplate.
-         */
-        proximityFarDistance: number;
-        /**
-         * Gets or sets the proximity near radius of the frontplate.
-         */
-        proximityNearRadius: number;
-        /**
-         * Gets or sets the proximity anisotropy of the frontplate.
-         */
-        proximityAnisotropy: number;
-        /**
-         * Gets or sets whether to use global left index on the frontplate.
-         */
-        useGlobalLeftIndex: boolean;
-        /**
-         * Gets or sets  whether to use global right index of the frontplate.
-         */
-        useGlobalRightIndex: boolean;
-        /**
-         * URL pointing to the texture used to define the coloring for the BLOB.
-         */
-        static BLOB_TEXTURE_URL: string;
-        /**
-         * Gets or sets the opacity of the frontplate (0.0 - 1.0).
-         */
-        fadeOut: number;
-        private _blobTexture;
-        constructor(name: string, scene: BABYLON.Scene);
-        needAlphaBlending(): boolean;
-        needAlphaTesting(): boolean;
-        getAlphaTestTexture(): BABYLON.Nullable<BABYLON.BaseTexture>;
-        isReadyForSubMesh(mesh: BABYLON.AbstractMesh, subMesh: BABYLON.SubMesh): boolean;
-        bindForSubMesh(world: BABYLON.Matrix, mesh: BABYLON.Mesh, subMesh: BABYLON.SubMesh): void;
-        /**
-         * Get the list of animatables in the material.
-         * @returns the list of animatables object used in the material
-         */
-        getAnimatables(): BABYLON.IAnimatable[];
-        dispose(forceDisposeEffect?: boolean): void;
-        clone(name: string): MRDLFrontplateMaterial;
-        serialize(): unknown;
-        getClassName(): string;
-        static Parse(source: any, scene: BABYLON.Scene, rootUrl: string): MRDLFrontplateMaterial;
-    }
-    /**
-     * Registers the MRDLFrontplateMaterial class with the type store for serialization support.
-     * Safe to call multiple times; only the first call has an effect.
-     */
-    export function RegisterMRDLFrontplateMaterial(): void;
-
-
-    /**
-     * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./mrdlFrontplateMaterial.pure" for tree-shakeable, side-effect-free usage.
+     * Import "./mrdlSliderThumbMaterial.pure" for tree-shakeable, side-effect-free usage.
      */
 
 
     /**
-     * Class used to render backplate material with MRDL
+     * Class used to render Slider Thumb material with MRDL
      */
-    export class MRDLBackplateMaterial extends BABYLON.PushMaterial {
+    export class MRDLSliderThumbMaterial extends BABYLON.PushMaterial {
         /**
          * URL pointing to the texture used to define the coloring for the Iridescent Map effect.
          */
-        static IRIDESCENT_MAP_TEXTURE_URL: string;
-        private _iridescentMapTexture;
+        static BLUE_GRADIENT_TEXTURE_URL: string;
+        private _blueGradientTexture;
+        private _decalTexture;
+        private _reflectionMapTexture;
+        private _indirectEnvTexture;
         /**
-         * Gets or sets the corner radius on the backplate. If this value is changed, update the lineWidth to match.
+         * Gets or sets the corner Radius on the slider thumb.
          */
         radius: number;
         /**
-         * Gets or sets the line width of the backplate.
+         * Gets or sets the Bevel Front on the slider thumb.
          */
-        lineWidth: number;
+        bevelFront: number;
         /**
-         * Gets or sets whether to use absolute sizes when calculating effects on the backplate.
-         * Since desktop and VR/AR have different relative sizes, it's usually best to keep this false.
+         * Gets or sets the Bevel Front Stretch on the slider thumb.
          */
-        absoluteSizes: boolean;
-        /** @internal */
-        _filterWidth: number;
+        bevelFrontStretch: number;
         /**
-         * Gets or sets the base color of the backplate.
+         * Gets or sets the Bevel Back on the slider thumb.
          */
-        baseColor: BABYLON.Color4;
+        bevelBack: number;
         /**
-         * Gets or sets the line color of the backplate.
+         * Gets or sets the Bevel Back Stretch on the slider thumb.
          */
-        lineColor: BABYLON.Color4;
+        bevelBackStretch: number;
         /**
          * Gets or sets the top left Radii Multiplier.
          */
@@ -1104,76 +1009,264 @@ declare namespace BABYLON.GUI {
          * Gets or sets the top left Radii Multiplier.
          */
         radiusBottomRight: number;
-        /** @internal */
-        _rate: number;
         /**
-         * Gets or sets the color of the highlights on the backplate line.
+         * Gets or sets whether Bulge is enabled.
+         * Default is false.
          */
-        highlightColor: BABYLON.Color4;
+        bulgeEnabled: boolean;
         /**
-         * Gets or sets the width of the highlights on the backplate line.
+         * Gets or sets the Bulge Height.
          */
-        highlightWidth: number;
-        /** @internal */
-        _highlightTransform: BABYLON.Vector4;
-        /** @internal */
-        _highlight: number;
+        bulgeHeight: number;
+        /**
+         * Gets or sets the Bulge Radius.
+         */
+        bulgeRadius: number;
+        /**
+         * Gets or sets the Sun Intensity.
+         */
+        sunIntensity: number;
+        /**
+         * Gets or sets the Sun Theta.
+         */
+        sunTheta: number;
+        /**
+         * Gets or sets the Sun Phi.
+         */
+        sunPhi: number;
+        /**
+         * Gets or sets the Indirect Diffuse.
+         */
+        indirectDiffuse: number;
+        /**
+         * Gets or sets the base albedo.
+         */
+        albedo: BABYLON.Color4;
+        /**
+         * Gets or sets the Specular value.
+         */
+        specular: number;
+        /**
+         * Gets or sets the Shininess value.
+         */
+        shininess: number;
+        /**
+         * Gets or sets the Sharpness value.
+         */
+        sharpness: number;
+        /**
+         * Gets or sets the Subsurface value.
+         */
+        subsurface: number;
+        /**
+         * Gets or sets the left gradient color.
+         */
+        leftGradientColor: BABYLON.Color4;
+        /**
+         * Gets or sets the right gradient color.
+         */
+        rightGradientColor: BABYLON.Color4;
+        /**
+         * Gets or sets the reflection value.
+         */
+        reflection: number;
+        /**
+         * Gets or sets the front reflect value.
+         */
+        frontReflect: number;
+        /**
+         * Gets or sets the edge reflect value.
+         */
+        edgeReflect: number;
+        /**
+         * Gets or sets the power value.
+         */
+        power: number;
+        /**
+         * Gets or sets the sky color.
+         */
+        skyColor: BABYLON.Color4;
+        /**
+         * Gets or sets the horizon color.
+         */
+        horizonColor: BABYLON.Color4;
+        /**
+         * Gets or sets the ground color.
+         */
+        groundColor: BABYLON.Color4;
+        /**
+         * Gets or sets the horizon power value.
+         */
+        horizonPower: number;
+        /**
+         * Gets or sets the finger occlusion width value.
+         */
+        width: number;
+        /**
+         * Gets or sets the finger occlusion fuzz value.
+         */
+        fuzz: number;
+        /**
+         * Gets or sets the minimum finger occlusion fuzz value.
+         */
+        minFuzz: number;
+        /**
+         * Gets or sets the finger occlusion clip fade value.
+         */
+        clipFade: number;
+        /**
+         * Gets or sets the hue shift value.
+         */
+        hueShift: number;
+        /**
+         * Gets or sets the saturation shift value.
+         */
+        saturationShift: number;
+        /**
+         * Gets or sets the value shift.
+         */
+        valueShift: number;
+        /**
+         * Gets or sets the position of the hover glow effect.
+         */
+        blobPosition: BABYLON.Vector3;
+        /**
+         * Gets or sets the intensity of the hover glow effect.
+         */
+        blobIntensity: number;
+        /**
+         * Gets or sets the near size of the hover glow effect.
+         */
+        blobNearSize: number;
+        /**
+         * Gets or sets the far size of the hover glow effect.
+         */
+        blobFarSize: number;
+        /**
+         * Gets or sets the distance considered "near" to the mesh, which controls the size of the hover glow effect (see blobNearSize).
+         */
+        blobNearDistance: number;
+        /**
+         * Gets or sets the distance considered "far" from the mesh, which controls the size of the hover glow effect (see blobFarSize).
+         */
+        blobFarDistance: number;
+        /**
+         * Gets or sets the length of the hover glow effect fade.
+         */
+        blobFadeLength: number;
+        /**
+         * Gets or sets the progress of the hover glow effect selection animation corresponding to the left pointer (0.0 - 1.0).
+         */
+        blobPulse: number;
+        /**
+         * Gets or sets the opacity of the hover glow effect corresponding to the left pointer (0.0 - 1.0). Default is 0.
+         */
+        blobFade: number;
+        /**
+         * Gets or sets the position of the hover glow effect.
+         */
+        blobPosition2: BABYLON.Vector3;
+        /**
+         * Gets or sets the size of the hover glow effect when the right pointer is considered "near" to the mesh (see blobNearDistance).
+         */
+        blobNearSize2: number;
+        /**
+         * Gets or sets the progress of the hover glow effect selection animation corresponding to the right pointer (0.0 - 1.0).
+         */
+        blobPulse2: number;
+        /**
+         * Gets or sets the opacity of the hover glow effect corresponding to the right pointer (0.0 - 1.0). Default is 1.
+         */
+        blobFade2: number;
+        /**
+         * Gets or sets the texture of the hover glow effect.
+         */
+        blobTexture: BABYLON.Texture;
+        /**
+         * Gets or sets the finger position for left index.
+         */
+        leftIndexPosition: BABYLON.Vector3;
+        /**
+         * Gets or sets the finger position for right index.
+         */
+        rightIndexPosition: BABYLON.Vector3;
+        /**
+         * Gets or sets the finger position for left index middle position.
+         */
+        leftIndexMiddlePosition: BABYLON.Vector3;
+        /**
+         * Gets or sets the finger position for right index middle position.
+         */
+        rightIndexMiddlePosition: BABYLON.Vector3;
+        /**
+         * Gets or sets the Decal Scale for XY.
+         */
+        decalScaleXY: BABYLON.Vector2;
+        /**
+         * Gets or sets decalFrontOnly
+         * Default is true
+         */
+        decalFrontOnly: boolean;
+        /**
+         * Gets or sets the Rim Light intensity.
+         */
+        rimIntensity: number;
+        /**
+         * Gets or sets the Rim Light hue shift value.
+         */
+        rimHueShift: number;
+        /**
+         * Gets or sets the Rim Light saturation shift value.
+         */
+        rimSaturationShift: number;
+        /**
+         * Gets or sets the Rim Light value shift.
+         */
+        rimValueShift: number;
         /**
          * Gets or sets the intensity of the iridescence effect.
          */
         iridescenceIntensity: number;
         /**
-         * Gets or sets the intensity of the iridescence effect on the backplate edges.
+         * @internal
          */
-        iridescenceEdgeIntensity: number;
+        useGlobalLeftIndex: number;
         /**
-         * Gets or sets the Tint of the iridescence effect on the backplate.
+         * @internal
          */
-        iridescenceTint: BABYLON.Color4;
-        /** @internal */
-        _angle: number;
+        useGlobalRightIndex: number;
         /**
-         * Gets or sets the opacity of the backplate (0.0 - 1.0).
+         * @internal
          */
-        fadeOut: number;
-        /** @internal */
-        _reflected: boolean;
-        /** @internal */
-        _frequency: number;
-        /** @internal */
-        _verticalOffset: number;
+        globalLeftIndexTipProximity: number;
         /**
-         * Gets or sets the gradient color effect on the backplate.
+         * @internal
          */
-        gradientColor: BABYLON.Color4;
+        globalRightIndexTipProximity: number;
         /**
-         * Gets or sets the top left gradient color effect on the backplate.
+         * @internal
          */
-        topLeftGradientColor: BABYLON.Color4;
+        globalLeftIndexTipPosition: BABYLON.Vector4;
         /**
-         * Gets or sets the top right gradient color effect on the backplate.
+         * @internal
          */
-        topRightGradientColor: BABYLON.Color4;
+        globaRightIndexTipPosition: BABYLON.Vector4;
         /**
-         * Gets or sets the bottom left gradient color effect on the backplate.
+         * @internal
          */
-        bottomLeftGradientColor: BABYLON.Color4;
+        globalLeftThumbTipPosition: BABYLON.Vector4;
         /**
-         * Gets or sets the bottom right gradient color effect on the backplate.
+         * @internal
          */
-        bottomRightGradientColor: BABYLON.Color4;
+        globalRightThumbTipPosition: BABYLON.Vector4;
         /**
-         * Gets or sets the edge width of the backplate.
+         * @internal
          */
-        edgeWidth: number;
+        globalLeftIndexMiddlePosition: BABYLON.Vector4;
         /**
-         * Gets or sets the edge width of the backplate.
+         * @internal
          */
-        edgePower: number;
-        /**
-         * Gets or sets the edge width of the backplate.
-         */
-        edgeLineGradientBlend: number;
+        globalRightIndexMiddlePosition: BABYLON.Vector4;
         constructor(name: string, scene?: BABYLON.Scene);
         needAlphaBlending(): boolean;
         needAlphaTesting(): boolean;
@@ -1186,186 +1279,30 @@ declare namespace BABYLON.GUI {
          */
         getAnimatables(): BABYLON.IAnimatable[];
         dispose(forceDisposeEffect?: boolean): void;
-        clone(name: string): MRDLBackplateMaterial;
+        clone(name: string): MRDLSliderThumbMaterial;
         serialize(): any;
         getClassName(): string;
         /**
-         * Parses a serialized MRDLBackplateMaterial and returns a new instance.
+         * Parses a serialized MRDLSliderThumbMaterial and returns a new instance.
          * @param source - the serialized object
          * @param scene - defines the hosting scene
          * @param rootUrl - the root URL used to load any associated textures
-         * @returns a new MRDLBackplateMaterial
+         * @returns a new MRDLSliderThumbMaterial
          */
-        static Parse(source: any, scene: BABYLON.Scene, rootUrl: string): MRDLBackplateMaterial;
+        static Parse(source: any, scene: BABYLON.Scene, rootUrl: string): MRDLSliderThumbMaterial;
     }
     /**
-     * Registers the MRDLBackplateMaterial class with the type store for serialization support.
+     * Registers the MRDLSliderThumbMaterial class with the type store for serialization support.
      * Safe to call multiple times; only the first call has an effect.
      */
-    export function RegisterMRDLBackplateMaterial(): void;
+    export function RegisterMRDLSliderThumbMaterial(): void;
 
 
-    /**
-     * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./mrdlBackplateMaterial.pure" for tree-shakeable, side-effect-free usage.
-     */
-
-
-    export class MRDLBackglowMaterial extends BABYLON.PushMaterial {
-        /**
-         * Gets or sets the bevel radius on the backglow. If this value is changed, update the lineWidth to match.
-         */
-        bevelRadius: number;
-        /**
-         * Gets or sets the line width of the backglow.
-         */
-        lineWidth: number;
-        /**
-         * Gets or sets whether to use absolute sizes when calculating effects on the backglow.
-         * Since desktop and VR/AR have different relative sizes, it's usually best to keep this false.
-         */
-        absoluteSizes: boolean;
-        /**
-         * Gets or sets the tuning motion of the backglow.
-         */
-        tuningMotion: number;
-        /**
-         * Gets or sets the motion of the backglow.
-         */
-        motion: number;
-        /**
-         * Gets or sets the maximum intensity of the backglow.
-         */
-        maxIntensity: number;
-        /**
-         * Gets or sets the fade-in exponent of the intensity of the backglow.
-         */
-        intensityFadeInExponent: number;
-        /**
-         * Gets or sets the start of the outer fuzz effect on the backglow.
-         */
-        outerFuzzStart: number;
-        /**
-         * Gets or sets the end of the outer fuzz effect on the backglow.
-         */
-        outerFuzzEnd: number;
-        /**
-         * Gets or sets the color of the backglow.
-         */
-        color: BABYLON.Color4;
-        /**
-         * Gets or sets the inner color of the backglow.
-         */
-        innerColor: BABYLON.Color4;
-        /**
-         * Gets or sets the blend exponent of the backglow.
-         */
-        blendExponent: number;
-        /**
-         * Gets or sets the falloff of the backglow.
-         */
-        falloff: number;
-        /**
-         * Gets or sets the bias of the backglow.
-         */
-        bias: number;
-        constructor(name: string, scene: BABYLON.Scene);
-        needAlphaBlending(): boolean;
-        needAlphaTesting(): boolean;
-        getAlphaTestTexture(): BABYLON.Nullable<BABYLON.BaseTexture>;
-        isReadyForSubMesh(mesh: BABYLON.AbstractMesh, subMesh: BABYLON.SubMesh): boolean;
-        bindForSubMesh(world: BABYLON.Matrix, mesh: BABYLON.Mesh, subMesh: BABYLON.SubMesh): void;
-        /**
-         * Get the list of animatables in the material.
-         * @returns the list of animatables object used in the material
-         */
-        getAnimatables(): BABYLON.IAnimatable[];
-        dispose(forceDisposeEffect?: boolean): void;
-        clone(name: string): MRDLBackglowMaterial;
-        serialize(): unknown;
-        getClassName(): string;
-        static Parse(source: any, scene: BABYLON.Scene, rootUrl: string): MRDLBackglowMaterial;
-    }
-    /**
-     * Registers the MRDLBackglowMaterial class with the type store for serialization support.
-     * Safe to call multiple times; only the first call has an effect.
-     */
-    export function RegisterMRDLBackglowMaterial(): void;
-
-
-    /**
-     * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./mrdlBackglowMaterial.pure" for tree-shakeable, side-effect-free usage.
-     */
-
-
+    /** Pure barrel — re-exports only side-effect-free modules */
 
 
     /** @internal */
-    export var mrdlSliderThumbVertexShader: {
-        name: string;
-        shader: string;
-    };
-
-
-    /** @internal */
-    export var mrdlSliderThumbPixelShader: {
-        name: string;
-        shader: string;
-    };
-
-
-    /** @internal */
-    export var mrdlSliderBarVertexShader: {
-        name: string;
-        shader: string;
-    };
-
-
-    /** @internal */
-    export var mrdlSliderBarPixelShader: {
-        name: string;
-        shader: string;
-    };
-
-
-    /** @internal */
-    export var mrdlInnerquadVertexShader: {
-        name: string;
-        shader: string;
-    };
-
-
-    /** @internal */
-    export var mrdlInnerquadPixelShader: {
-        name: string;
-        shader: string;
-    };
-
-
-    /** @internal */
-    export var mrdlFrontplateVertexShader: {
-        name: string;
-        shader: string;
-    };
-
-
-    /** @internal */
-    export var mrdlFrontplatePixelShader: {
-        name: string;
-        shader: string;
-    };
-
-
-    /** @internal */
-    export var mrdlBackplateVertexShader: {
-        name: string;
-        shader: string;
-    };
-
-
-    /** @internal */
-    export var mrdlBackplatePixelShader: {
+    export var mrdlBackglowPixelShader: {
         name: string;
         shader: string;
     };
@@ -1379,15 +1316,79 @@ declare namespace BABYLON.GUI {
 
 
     /** @internal */
-    export var mrdlBackglowPixelShader: {
+    export var mrdlBackplatePixelShader: {
         name: string;
         shader: string;
     };
 
 
-    /** Pure barrel — re-exports only side-effect-free modules */
+    /** @internal */
+    export var mrdlBackplateVertexShader: {
+        name: string;
+        shader: string;
+    };
 
 
+    /** @internal */
+    export var mrdlFrontplatePixelShader: {
+        name: string;
+        shader: string;
+    };
+
+
+    /** @internal */
+    export var mrdlFrontplateVertexShader: {
+        name: string;
+        shader: string;
+    };
+
+
+    /** @internal */
+    export var mrdlInnerquadPixelShader: {
+        name: string;
+        shader: string;
+    };
+
+
+    /** @internal */
+    export var mrdlInnerquadVertexShader: {
+        name: string;
+        shader: string;
+    };
+
+
+    /** @internal */
+    export var mrdlSliderBarPixelShader: {
+        name: string;
+        shader: string;
+    };
+
+
+    /** @internal */
+    export var mrdlSliderBarVertexShader: {
+        name: string;
+        shader: string;
+    };
+
+
+    /** @internal */
+    export var mrdlSliderThumbPixelShader: {
+        name: string;
+        shader: string;
+    };
+
+
+    /** @internal */
+    export var mrdlSliderThumbVertexShader: {
+        name: string;
+        shader: string;
+    };
+
+
+    /**
+     * Re-exports the pure implementation and applies the runtime registration side effect.
+     * Import "./handleMaterial.pure" for tree-shakeable, side-effect-free usage.
+     */
 
 
     /**
@@ -1454,17 +1455,9 @@ declare namespace BABYLON.GUI {
     }
 
 
-    /**
-     * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./handleMaterial.pure" for tree-shakeable, side-effect-free usage.
-     */
 
 
-    /** @internal */
-    export var handleVertexShaderWGSL: {
-        name: string;
-        shader: string;
-    };
+    /** Pure barrel — re-exports only side-effect-free modules */
 
 
     /** @internal */
@@ -1475,7 +1468,7 @@ declare namespace BABYLON.GUI {
 
 
     /** @internal */
-    export var handleVertexShader: {
+    export var handleVertexShaderWGSL: {
         name: string;
         shader: string;
     };
@@ -1488,9 +1481,17 @@ declare namespace BABYLON.GUI {
     };
 
 
-    /** Pure barrel — re-exports only side-effect-free modules */
+    /** @internal */
+    export var handleVertexShader: {
+        name: string;
+        shader: string;
+    };
 
 
+    /**
+     * Re-exports the pure implementation and applies the runtime registration side effect.
+     * Import "./fluentButtonMaterial.pure" for tree-shakeable, side-effect-free usage.
+     */
 
 
     /**
@@ -1690,17 +1691,9 @@ declare namespace BABYLON.GUI {
     export function RegisterFluentButtonMaterial(): void;
 
 
-    /**
-     * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./fluentButtonMaterial.pure" for tree-shakeable, side-effect-free usage.
-     */
 
 
-    /** @internal */
-    export var fluentButtonVertexShaderWGSL: {
-        name: string;
-        shader: string;
-    };
+    /** Pure barrel — re-exports only side-effect-free modules */
 
 
     /** @internal */
@@ -1711,7 +1704,7 @@ declare namespace BABYLON.GUI {
 
 
     /** @internal */
-    export var fluentButtonVertexShader: {
+    export var fluentButtonVertexShaderWGSL: {
         name: string;
         shader: string;
     };
@@ -1724,9 +1717,17 @@ declare namespace BABYLON.GUI {
     };
 
 
-    /** Pure barrel — re-exports only side-effect-free modules */
+    /** @internal */
+    export var fluentButtonVertexShader: {
+        name: string;
+        shader: string;
+    };
 
 
+    /**
+     * Re-exports the pure implementation and applies the runtime registration side effect.
+     * Import "./fluentBackplateMaterial.pure" for tree-shakeable, side-effect-free usage.
+     */
 
 
     /**
@@ -1890,17 +1891,9 @@ declare namespace BABYLON.GUI {
     export function RegisterFluentBackplateMaterial(): void;
 
 
-    /**
-     * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./fluentBackplateMaterial.pure" for tree-shakeable, side-effect-free usage.
-     */
 
 
-    /** @internal */
-    export var fluentBackplateVertexShaderWGSL: {
-        name: string;
-        shader: string;
-    };
+    /** Pure barrel — re-exports only side-effect-free modules */
 
 
     /** @internal */
@@ -1911,7 +1904,7 @@ declare namespace BABYLON.GUI {
 
 
     /** @internal */
-    export var fluentBackplateVertexShader: {
+    export var fluentBackplateVertexShaderWGSL: {
         name: string;
         shader: string;
     };
@@ -1924,9 +1917,17 @@ declare namespace BABYLON.GUI {
     };
 
 
-    /** Pure barrel — re-exports only side-effect-free modules */
+    /** @internal */
+    export var fluentBackplateVertexShader: {
+        name: string;
+        shader: string;
+    };
 
 
+    /**
+     * Re-exports the pure implementation and applies the runtime registration side effect.
+     * Import "./fluentMaterial.pure" for tree-shakeable, side-effect-free usage.
+     */
 
 
     /** @internal */
@@ -2026,17 +2027,9 @@ declare namespace BABYLON.GUI {
     export function RegisterFluentMaterial(): void;
 
 
-    /**
-     * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./fluentMaterial.pure" for tree-shakeable, side-effect-free usage.
-     */
 
 
-    /** @internal */
-    export var fluentVertexShaderWGSL: {
-        name: string;
-        shader: string;
-    };
+    /** Pure barrel — re-exports only side-effect-free modules */
 
 
     /** @internal */
@@ -2047,7 +2040,7 @@ declare namespace BABYLON.GUI {
 
 
     /** @internal */
-    export var fluentVertexShader: {
+    export var fluentVertexShaderWGSL: {
         name: string;
         shader: string;
     };
@@ -2060,63 +2053,11 @@ declare namespace BABYLON.GUI {
     };
 
 
-    /**
-     * BABYLON.Gizmo to resize 2D slates
-     */
-    export class SlateGizmo extends BABYLON.Gizmo {
-        private _boundingDimensions;
-        private _pickedPointObserver;
-        private _renderObserver;
-        private _tmpQuaternion;
-        private _tmpVector;
-        private _corners;
-        private _sides;
-        private _handlesParent;
-        private _handleHovered;
-        private _handleDragged;
-        private _boundingBoxGizmo;
-        /**
-         * Value we use to offset handles from mesh
-         */
-        private _margin;
-        private _handleSize;
-        private _attachedSlate;
-        private _existingSlateScale;
-        /**
-         * If set, the handles will increase in size based on the distance away from the camera to have a consistent screen size (Default: false)
-         */
-        fixedScreenSize: boolean;
-        /**
-         * The distance away from the object which the draggable meshes should appear world sized when fixedScreenSize is set to true (default: 10)
-         */
-        fixedScreenSizeDistanceFactor: number;
-        /**
-         * The slate attached to this gizmo
-         */
-        set attachedSlate(control: BABYLON.Nullable<HolographicSlate>);
-        get attachedSlate(): BABYLON.Nullable<HolographicSlate>;
-        constructor(utilityLayer?: BABYLON.UtilityLayerRenderer);
-        private _createNode;
-        private _keepAspectRatio;
-        private _clampDimensions;
-        private _moveHandle;
-        private _assignDragBehaviorCorners;
-        private _assignDragBehaviorSides;
-        protected _attachedNodeChanged(value: BABYLON.Nullable<BABYLON.AbstractMesh>): void;
-        /**
-         * Updates the bounding box information for the gizmo
-         */
-        updateBoundingBox(): void;
-        private _updateHandlesPosition;
-        private _updateHandlesScaling;
-        protected _update(): void;
-        dispose(): void;
-    }
-
-
-    /** Pure barrel — re-exports only side-effect-free modules */
-
-
+    /** @internal */
+    export var fluentVertexShader: {
+        name: string;
+        shader: string;
+    };
 
 
     /**
@@ -2223,804 +2164,233 @@ declare namespace BABYLON.GUI {
     }
 
 
-    /**
-     * Abstract class used to create a container panel deployed on the surface of a volume
-     */
-    export abstract class VolumeBasedPanel extends Container3D {
-        private _columns;
-        private _rows;
-        private _rowThenColum;
-        private _orientation;
-        protected _cellWidth: number;
-        protected _cellHeight: number;
-        /**
-         * Gets or sets the distance between elements
-         */
-        margin: number;
-        /**
-         * Gets or sets the orientation to apply to all controls (BABYLON.Container3D.FaceOriginReversedOrientation by default)
-         * | Value | Type                                | Description |
-         * | ----- | ----------------------------------- | ----------- |
-         * | 0     | UNSET_ORIENTATION                   |  Control rotation will remain unchanged |
-         * | 1     | FACEORIGIN_ORIENTATION              |  Control will rotate to make it look at sphere central axis |
-         * | 2     | FACEORIGINREVERSED_ORIENTATION      |  Control will rotate to make it look back at sphere central axis |
-         * | 3     | FACEFORWARD_ORIENTATION             |  Control will rotate to look at z axis (0, 0, 1) |
-         * | 4     | FACEFORWARDREVERSED_ORIENTATION     |  Control will rotate to look at negative z axis (0, 0, -1) |
-         */
-        get orientation(): number;
-        set orientation(value: number);
-        /**
-         * Gets or sets the number of columns requested (10 by default).
-         * The panel will automatically compute the number of rows based on number of child controls.
-         */
-        get columns(): BABYLON.int;
-        set columns(value: BABYLON.int);
-        /**
-         * Gets or sets a the number of rows requested.
-         * The panel will automatically compute the number of columns based on number of child controls.
-         */
-        get rows(): BABYLON.int;
-        set rows(value: BABYLON.int);
-        /**
-         * Creates new VolumeBasedPanel
-         * @param name
-         */
-        constructor(name?: string);
-        protected _arrangeChildren(): void;
-        /** Child classes must implement this function to provide correct control positioning */
-        protected abstract _mapGridNode(control: Control3D, nodePosition: BABYLON.Vector3): void;
-        /** Child classes can implement this function to provide additional processing */
-        protected _finalProcessing(): void;
-    }
-
-
-    /**
-     * Class used to create an interactable object. It's a touchable 3D button using a mesh coming from the current scene
-     * @since 5.0.0
-     */
-    export class TouchMeshButton3D extends TouchButton3D {
-        /** @internal */
-        protected _currentMesh: BABYLON.Mesh;
-        /**
-         * Creates a new 3D button based on a mesh
-         * @param mesh mesh to become a 3D button. By default this is also the mesh for near interaction collision checking
-         * @param name defines the control name
-         */
-        constructor(mesh: BABYLON.Mesh, name?: string);
-        protected _getTypeName(): string;
-        protected _createNode(): BABYLON.TransformNode;
-        protected _affectMaterial(mesh: BABYLON.AbstractMesh): void;
-    }
-
-
-    /**
-     * Simple menu that can contain holographic buttons
-     */
-    export class TouchHolographicMenu extends VolumeBasedPanel {
-        protected _backPlate: BABYLON.Mesh;
-        private _backPlateMaterial;
-        private _pickedPointObserver;
-        private _currentMin;
-        private _currentMax;
-        private _backPlateMargin;
-        /**
-         * Scale for the buttons added to the menu
-         */
-        protected static MENU_BUTTON_SCALE: number;
-        /**
-         * Gets or sets the margin size of the backplate in button size units.
-         * Setting this to 1, will make the backPlate margin the size of 1 button
-         */
-        get backPlateMargin(): number;
-        set backPlateMargin(value: number);
-        protected _createNode(scene: BABYLON.Scene): BABYLON.Nullable<BABYLON.TransformNode>;
-        protected _affectMaterial(mesh: BABYLON.AbstractMesh): void;
-        protected _mapGridNode(control: Control3D, nodePosition: BABYLON.Vector3): void;
-        protected _finalProcessing(): void;
-        private _updateCurrentMinMax;
-        private _updateMargins;
-        /**
-         * Creates a holographic menu GUI 3D control
-         * @param name name of the menu
-         */
-        constructor(name?: string);
-        /**
-         * Adds a button to the menu.
-         * Please note that the back material of the button will be set to transparent as it is attached to the menu.
-         *
-         * @param button Button to add
-         * @returns This menu
-         */
-        addButton(button: TouchHolographicButton): TouchHolographicMenu;
-        /**
-         * This method should not be used directly. It is inherited from `Container3D`.
-         * Please use `addButton` instead.
-         * @param _control the control to add
-         * @returns the current container
-         */
-        addControl(_control: Control3D): Container3D;
-        /**
-         * Disposes the menu
-         */
-        dispose(): void;
-    }
-
-
-    /**
-     * Class used to create a holographic button in 3D
-     * @since 5.0.0
-     */
-    export class TouchHolographicButton extends TouchButton3D {
-        /**
-         * Base Url for the button model.
-         */
-        static MODEL_BASE_URL: string;
-        /**
-         * File name for the button model.
-         */
-        static MODEL_FILENAME: string;
-        private _backPlate;
-        private _textPlate;
-        private _frontPlate;
-        private _text;
-        private _imageUrl;
-        private _shareMaterials;
-        private _isBackplateVisible;
-        private _frontMaterial;
-        private _backMaterial;
-        private _plateMaterial;
-        private _pickedPointObserver;
-        private _pointerHoverObserver;
-        private _frontPlateDepth;
-        private _backPlateDepth;
-        private _backplateColor;
-        private _backplateToggledColor;
-        private _tooltipFade;
-        private _tooltipTextBlock;
-        private _tooltipTexture;
-        private _tooltipMesh;
-        private _tooltipHoverObserver;
-        private _tooltipOutObserver;
-        private _disposeTooltip;
-        /**
-         * Rendering ground id of all the mesh in the button
-         */
-        set renderingGroupId(id: number);
-        get renderingGroupId(): number;
-        /**
-         * Gets the mesh used to render this control
-         */
-        get mesh(): BABYLON.Nullable<BABYLON.AbstractMesh>;
-        /**
-         * Text to be displayed on the tooltip shown when hovering on the button. When set to null tooltip is disabled. (Default: null)
-         */
-        set tooltipText(text: BABYLON.Nullable<string>);
-        get tooltipText(): BABYLON.Nullable<string>;
-        /**
-         * Gets or sets text for the button
-         */
-        get text(): string;
-        set text(value: string);
-        /**
-         * Gets or sets the image url for the button
-         */
-        get imageUrl(): string;
-        set imageUrl(value: string);
-        /**
-         * Gets the back material used by this button
-         */
-        get backMaterial(): FluentMaterial;
-        /**
-         * Gets the front material used by this button
-         */
-        get frontMaterial(): FluentButtonMaterial;
-        /**
-         * Gets the plate material used by this button
-         */
-        get plateMaterial(): BABYLON.StandardMaterial;
-        /**
-         * Gets a boolean indicating if this button shares its material with other HolographicButtons
-         */
-        get shareMaterials(): boolean;
-        /**
-         * Sets whether the backplate is visible or hidden. Hiding the backplate is not recommended without some sort of replacement
-         */
-        set isBackplateVisible(isVisible: boolean);
-        /**
-         * Creates a new button
-         * @param name defines the control name
-         * @param shareMaterials
-         */
-        constructor(name?: string, shareMaterials?: boolean);
-        protected _getTypeName(): string;
-        private _rebuildContent;
-        protected _createNode(scene: BABYLON.Scene): BABYLON.TransformNode;
-        protected _applyFacade(facadeTexture: AdvancedDynamicTexture): void;
-        private _createBackMaterial;
-        private _createFrontMaterial;
-        private _createPlateMaterial;
-        protected _onToggle(newState: boolean): void;
-        protected _affectMaterial(mesh: BABYLON.Mesh): void;
-        /**
-         * Releases all associated resources
-         */
-        dispose(): void;
-    }
-
-
-    /**
-     * Class used to create a touchable button in 3D
-     */
-    export class TouchButton3D extends Button3D {
-        private _collisionMesh;
-        private _collidableFrontDirection;
-        private _isNearPressed;
-        private _interactionSurfaceHeight;
-        private _isToggleButton;
-        private _toggleState;
-        private _toggleButtonCallback;
-        /**
-         * An event triggered when the button is toggled. Only fired if 'isToggleButton' is true
-         */
-        onToggleObservable: BABYLON.Observable<boolean>;
-        /**
-         * Creates a new touchable button
-         * @param name defines the control name
-         * @param collisionMesh mesh to track collisions with
-         */
-        constructor(name?: string, collisionMesh?: BABYLON.Mesh);
-        /**
-         * Whether the current interaction is caused by near interaction or not
-         */
-        get isActiveNearInteraction(): boolean;
-        /**
-         * Sets the front-facing direction of the button. Pass in BABYLON.Vector3.Zero to allow interactions from any direction
-         * @param frontWorldDir the forward direction of the button
-         */
-        set collidableFrontDirection(frontWorldDir: BABYLON.Vector3);
-        /**
-         * Returns the front-facing direction of the button, or BABYLON.Vector3.Zero if there is no 'front'
-         */
-        get collidableFrontDirection(): BABYLON.Vector3;
-        /**
-         * Sets the mesh used for testing input collision
-         * @param collisionMesh the new collision mesh for the button
-         */
-        set collisionMesh(collisionMesh: BABYLON.Mesh);
-        /**
-         * Setter for if this TouchButton3D should be treated as a toggle button
-         * @param value If this TouchHolographicButton should act like a toggle button
-         */
-        set isToggleButton(value: boolean);
-        get isToggleButton(): boolean;
-        /**
-         * A public entrypoint to set the toggle state of the TouchHolographicButton. Only works if 'isToggleButton' is true
-         * @param newState The new state to set the TouchHolographicButton's toggle state to
-         */
-        set isToggled(newState: boolean);
-        get isToggled(): boolean;
-        protected _onToggle(newState: boolean): void;
-        private _isInteractionInFrontOfButton;
-        /**
-         * Get the height of the touchPoint from the collidable part of the button
-         * @param touchPoint the point to compare to the button, in absolute position
-         * @returns the depth of the touch point into the front of the button
-         */
-        getPressDepth(touchPoint: BABYLON.Vector3): number;
-        protected _getInteractionHeight(interactionPos: BABYLON.Vector3, basePos: BABYLON.Vector3): number;
-        /**
-         * @internal
-         */
-        _generatePointerEventType(providedType: number, nearMeshPosition: BABYLON.Vector3, activeInteractionCount: number): number;
-        protected _getTypeName(): string;
-        protected _createNode(scene: BABYLON.Scene): BABYLON.TransformNode;
-        /**
-         * Releases all associated resources
-         */
-        dispose(): void;
-    }
-
-
-    /**
-     * Class used to create a stack panel in 3D on XY plane
-     */
-    export class StackPanel3D extends Container3D {
-        private _isVertical;
-        /**
-         * Gets or sets a boolean indicating if the stack panel is vertical or horizontal (horizontal by default)
-         */
-        get isVertical(): boolean;
-        set isVertical(value: boolean);
-        /**
-         * Gets or sets the distance between elements
-         */
-        margin: number;
-        /**
-         * Creates new StackPanel
-         * @param isVertical
-         */
-        constructor(isVertical?: boolean);
-        protected _arrangeChildren(): void;
-    }
-
-
-    /**
-     * Class used to create a container panel deployed on the surface of a sphere
-     */
-    export class SpherePanel extends VolumeBasedPanel {
-        private _radius;
-        /**
-         * Gets or sets the radius of the sphere where to project controls (5 by default)
-         */
-        get radius(): BABYLON.float;
-        set radius(value: BABYLON.float);
-        protected _mapGridNode(control: Control3D, nodePosition: BABYLON.Vector3): void;
-        private _sphericalMapping;
-    }
-
-
-    /**
-     * Class used to create a slider in 3D
-     */
-    export class Slider3D extends Control3D {
-        /**
-         * Base Url for the models.
-         */
-        static MODEL_BASE_URL: string;
-        /**
-         * File name for the 8x4 model.
-         */
-        static MODEL_FILENAME: string;
-        private _sliderBackplate;
-        private _sliderBackplateMaterial;
-        private _sliderBarMaterial;
-        private _sliderThumbMaterial;
-        private _sliderThumb;
-        private _sliderBar;
-        private _sliderBackplateVisible;
-        private _minimum;
-        private _maximum;
-        private _value;
-        private _step;
-        private _draggedPosition;
-        /** BABYLON.Observable raised when the sldier value changes */
-        onValueChangedObservable: BABYLON.Observable<number>;
-        /**
-         * Creates a new slider
-         * @param name defines the control name
-         * @param sliderBackplateVisible defines if the control has a backplate, default is false
-         */
-        constructor(name?: string, sliderBackplateVisible?: boolean);
-        /**
-         * Gets the mesh used to render this control
-         */
-        get mesh(): BABYLON.Nullable<BABYLON.AbstractMesh>;
-        /** Gets or sets minimum value */
-        get minimum(): number;
-        set minimum(value: number);
-        /** Gets or sets maximum value */
-        get maximum(): number;
-        set maximum(value: number);
-        /** Gets or sets step value */
-        get step(): number;
-        set step(value: number);
-        /** Gets or sets current value */
-        get value(): number;
-        set value(value: number);
-        protected get start(): number;
-        protected get end(): number;
-        /**
-         * Gets the slider bar material used by this control
-         */
-        get sliderBarMaterial(): MRDLSliderBarMaterial;
-        /**
-         * Gets the slider thumb material used by this control
-         */
-        get sliderThumbMaterial(): MRDLSliderThumbMaterial;
-        /**
-         * Gets the slider backplate material used by this control
-         */
-        get sliderBackplateMaterial(): MRDLBackplateMaterial;
-        /**
-         * Gets the slider bar mesh used by this control
-         */
-        get sliderBar(): BABYLON.AbstractMesh;
-        /**
-         * Gets the slider thumb mesh used by this control
-         */
-        get sliderThumb(): BABYLON.AbstractMesh;
-        /**
-         * Gets the slider backplate mesh used by this control
-         */
-        get sliderBackplate(): BABYLON.AbstractMesh;
-        /** Sets a boolean indicating if the control is visible */
-        set isVisible(value: boolean);
-        protected _createNode(scene: BABYLON.Scene): BABYLON.TransformNode;
-        protected _affectMaterial(mesh: BABYLON.AbstractMesh): void;
-        private _createBehavior;
-        private _convertToPosition;
-        private _convertToValue;
-        /**
-         * Releases all associated resources
-         */
-        dispose(): void;
-    }
-
-
-    /**
-     * Class used to create a container panel where items get randomized planar mapping
-     */
-    export class ScatterPanel extends VolumeBasedPanel {
-        private _iteration;
-        /**
-         * Gets or sets the number of iteration to use to scatter the controls (100 by default)
-         */
-        get iteration(): BABYLON.float;
-        set iteration(value: BABYLON.float);
-        protected _mapGridNode(control: Control3D, nodePosition: BABYLON.Vector3): void;
-        private _scatterMapping;
-        protected _finalProcessing(): void;
-    }
 
 
     /** Pure barrel — re-exports only side-effect-free modules */
 
 
     /**
-     * Class used to create a container panel deployed on the surface of a plane
+     * BABYLON.Gizmo to resize 2D slates
      */
-    export class PlanePanel extends VolumeBasedPanel {
-        protected _mapGridNode(control: Control3D, nodePosition: BABYLON.Vector3): void;
+    export class SlateGizmo extends BABYLON.Gizmo {
+        private _boundingDimensions;
+        private _pickedPointObserver;
+        private _renderObserver;
+        private _tmpQuaternion;
+        private _tmpVector;
+        private _corners;
+        private _sides;
+        private _handlesParent;
+        private _handleHovered;
+        private _handleDragged;
+        private _boundingBoxGizmo;
+        /**
+         * Value we use to offset handles from mesh
+         */
+        private _margin;
+        private _handleSize;
+        private _attachedSlate;
+        private _existingSlateScale;
+        /**
+         * If set, the handles will increase in size based on the distance away from the camera to have a consistent screen size (Default: false)
+         */
+        fixedScreenSize: boolean;
+        /**
+         * The distance away from the object which the draggable meshes should appear world sized when fixedScreenSize is set to true (default: 10)
+         */
+        fixedScreenSizeDistanceFactor: number;
+        /**
+         * The slate attached to this gizmo
+         */
+        set attachedSlate(control: BABYLON.Nullable<HolographicSlate>);
+        get attachedSlate(): BABYLON.Nullable<HolographicSlate>;
+        constructor(utilityLayer?: BABYLON.UtilityLayerRenderer);
+        private _createNode;
+        private _keepAspectRatio;
+        private _clampDimensions;
+        private _moveHandle;
+        private _assignDragBehaviorCorners;
+        private _assignDragBehaviorSides;
+        protected _attachedNodeChanged(value: BABYLON.Nullable<BABYLON.AbstractMesh>): void;
+        /**
+         * Updates the bounding box information for the gizmo
+         */
+        updateBoundingBox(): void;
+        private _updateHandlesPosition;
+        private _updateHandlesScaling;
+        protected _update(): void;
+        dispose(): void;
     }
 
 
     /**
-     * NearMenu that displays buttons and follows the camera
-     * @since 5.0.0
+     * Class used as a root to all buttons
      */
-    export class NearMenu extends TouchHolographicMenu {
+    export class AbstractButton3D extends ContentDisplay3D {
         /**
-         * Base Url for the assets.
-         */
-        private static _ASSETS_BASE_URL;
-        /**
-         * File name for the close icon.
-         */
-        private static _PIN_ICON_FILENAME;
-        private _pinButton;
-        private _dragObserver;
-        private _defaultBehavior;
-        /**
-         * Regroups all mesh behaviors for the near menu
-         */
-        get defaultBehavior(): DefaultBehavior;
-        private _isPinned;
-        /**
-         * Indicates if the near menu is world-pinned
-         */
-        get isPinned(): boolean;
-        set isPinned(value: boolean);
-        private _createPinButton;
-        protected _createNode(scene: BABYLON.Scene): BABYLON.Nullable<BABYLON.TransformNode>;
-        protected _finalProcessing(): void;
-        /**
-         * Creates a near menu GUI 3D control
-         * @param name name of the near menu
+         * Creates a new button
+         * @param name defines the control name
          */
         constructor(name?: string);
+        protected _getTypeName(): string;
+        protected _createNode(scene: BABYLON.Scene): BABYLON.TransformNode;
+    }
+
+
+    /**
+     * Options used to create a button in 3D
+     */
+    export interface IButton3DCreationOptions {
         /**
-         * Disposes the near menu
+         * Width of the button. Default: 1
+         */
+        width?: number;
+        /**
+         * Height of the button. Default: 1
+         */
+        height?: number;
+        /**
+         * Depth of the button. Default: 0.08
+         */
+        depth?: number;
+    }
+    /**
+     * Class used to create a button in 3D
+     */
+    export class Button3D extends AbstractButton3D {
+        /** @internal */
+        protected _currentMaterial: BABYLON.Material;
+        protected _options: IButton3DCreationOptions;
+        protected _height: number;
+        protected _depth: number;
+        /**
+         * Creates a new button
+         * @param name defines the control name
+         * @param options defines the options used to create the button
+         */
+        constructor(name?: string, options?: IButton3DCreationOptions);
+        /**
+         * Apply the facade texture (created from the content property).
+         * @param facadeTexture defines the AdvancedDynamicTexture to use
+         */
+        protected _applyFacade(facadeTexture: AdvancedDynamicTexture): void;
+        protected _getTypeName(): string;
+        protected _createNode(scene: BABYLON.Scene): BABYLON.TransformNode;
+        protected _affectMaterial(mesh: BABYLON.AbstractMesh): void;
+        /**
+         * Releases all associated resources
          */
         dispose(): void;
     }
 
 
     /**
-     * Class used to create an interactable object. It's a 3D button using a mesh coming from the current scene
+     * Class used to create containers for controls
      */
-    export class MeshButton3D extends Button3D {
-        /** @internal */
-        protected _currentMesh: BABYLON.Mesh;
+    export class Container3D extends Control3D {
+        private _blockLayout;
         /**
-         * Creates a new 3D button based on a mesh
-         * @param mesh mesh to become a 3D button
-         * @param name defines the control name
+         * Gets the list of child controls
          */
-        constructor(mesh: BABYLON.Mesh, name?: string);
+        protected _children: Control3D[];
+        /**
+         * Gets the list of child controls
+         */
+        get children(): Array<Control3D>;
+        /**
+         * Gets or sets a boolean indicating if the layout must be blocked (default is false).
+         * This is helpful to optimize layout operation when adding multiple children in a row
+         */
+        get blockLayout(): boolean;
+        set blockLayout(value: boolean);
+        /**
+         * Creates a new container
+         * @param name defines the container name
+         */
+        constructor(name?: string);
+        /**
+         * Force the container to update the layout. Please note that it will not take blockLayout property in account
+         * @returns the current container
+         */
+        updateLayout(): Container3D;
+        /**
+         * Gets a boolean indicating if the given control is in the children of this control
+         * @param control defines the control to check
+         * @returns true if the control is in the child list
+         */
+        containsControl(control: Control3D): boolean;
+        /**
+         * Adds a control to the children of this control
+         * @param control defines the control to add
+         * @returns the current container
+         */
+        addControl(control: Control3D): Container3D;
+        /**
+         * This function will be called everytime a new control is added
+         */
+        protected _arrangeChildren(): void;
+        protected _createNode(scene: BABYLON.Scene): BABYLON.Nullable<BABYLON.TransformNode>;
+        /**
+         * Removes a control from the children of this control
+         * @param control defines the control to remove
+         * @returns the current container
+         */
+        removeControl(control: Control3D): Container3D;
         protected _getTypeName(): string;
-        protected _createNode(scene: BABYLON.Scene): BABYLON.TransformNode;
-        protected _affectMaterial(mesh: BABYLON.AbstractMesh): void;
+        /**
+         * Releases all associated resources
+         */
+        dispose(): void;
+        /** Control rotation will remain unchanged  */
+        static readonly UNSET_ORIENTATION = 0;
+        /** Control will rotate to make it look at sphere central axis */
+        static readonly FACEORIGIN_ORIENTATION = 1;
+        /** Control will rotate to make it look back at sphere central axis */
+        static readonly FACEORIGINREVERSED_ORIENTATION = 2;
+        /** Control will rotate to look at z axis (0, 0, 1) */
+        static readonly FACEFORWARD_ORIENTATION = 3;
+        /** Control will rotate to look at negative z axis (0, 0, -1) */
+        static readonly FACEFORWARDREVERSED_ORIENTATION = 4;
     }
 
 
-
-
     /**
-     * Class used to create a holographic slate
-     * @since 5.0.0
+     * The base class for controls that display content
      */
-    export class HolographicSlate extends ContentDisplay3D {
-        /**
-         * Base Url for the assets.
-         */
-        static ASSETS_BASE_URL: string;
-        /**
-         * File name for the close icon.
-         */
-        static CLOSE_ICON_FILENAME: string;
-        /**
-         * File name for the close icon.
-         */
-        static FOLLOW_ICON_FILENAME: string;
-        private static _DEFAULT_TEXT_RESOLUTION_Y;
-        /**
-         * Margin between title bar and contentplate
-         */
-        titleBarMargin: number;
-        /**
-         * Origin in local coordinates (top left corner)
-         */
-        origin: BABYLON.Vector3;
-        private _dimensions;
-        private _titleBarHeight;
-        private _titleBarMaterial;
-        private _backMaterial;
-        private _contentMaterial;
-        private _pickedPointObserver;
-        private _positionChangedObserver;
-        private _titleText;
-        private _titleTextComponent;
-        private _contentViewport;
-        private _contentDragBehavior;
-        private _defaultBehavior;
-        /**
-         * If true, the content will be scaled to fit the dimensions of the slate
-         */
-        fitContentToDimensions: boolean;
-        /**
-         * Regroups all mesh behaviors for the slate
-         */
-        get defaultBehavior(): DefaultBehavior;
-        /** @internal */
-        _gizmo: SlateGizmo;
-        protected _titleBar: BABYLON.Mesh;
-        protected _titleBarTitle: BABYLON.Mesh;
-        protected _contentPlate: BABYLON.Mesh;
-        protected _backPlate: BABYLON.Mesh;
-        /** @internal */
-        _followButton: TouchHolographicButton;
-        protected _closeButton: TouchHolographicButton;
+    export class ContentDisplay3D extends Control3D {
+        private _content;
+        protected _facadeTexture: BABYLON.Nullable<AdvancedDynamicTexture>;
+        protected _contentResolution: number | {
+            width: number;
+            height: number;
+        };
         protected _contentScaleRatio: number;
+        protected _contentScaleRatioY?: number;
         /**
-         * 2D dimensions of the slate
+         * Gets or sets the GUI 2D content used to display the button's facade
          */
-        get dimensions(): BABYLON.Vector2;
-        set dimensions(value: BABYLON.Vector2);
+        get content(): Control;
+        set content(value: Control);
+        protected _setFacadeTextureScaling(): void;
         /**
-         * Minimum dimensions of the slate
+         * Gets or sets the texture resolution used to render content (512 by default)
          */
-        minDimensions: BABYLON.Vector2;
-        /**
-         * Default dimensions of the slate
-         */
-        readonly defaultDimensions: BABYLON.Vector2;
-        /**
-         * Height of the title bar component
-         */
-        get titleBarHeight(): number;
-        set titleBarHeight(value: number);
-        /**
-         * Rendering ground id of all the meshes
-         */
-        set renderingGroupId(id: number);
-        get renderingGroupId(): number;
-        /**
-         * The title text displayed at the top of the slate
-         */
-        set title(title: string);
-        get title(): string;
-        /**
-         * Creates a new slate
-         * @param name defines the control name
-         */
-        constructor(name?: string);
+        get contentResolution(): number | {
+            width: number;
+            height: number;
+        };
+        set contentResolution(value: number | {
+            width: number;
+            height: number;
+        });
+        protected _disposeFacadeTexture(): void;
+        protected _resetContent(): void;
         /**
          * Apply the facade texture (created from the content property).
          * This function can be overloaded by child classes
          * @param facadeTexture defines the AdvancedDynamicTexture to use
          */
         protected _applyFacade(facadeTexture: AdvancedDynamicTexture): void;
-        private _addControl;
-        protected _getTypeName(): string;
-        /**
-         * @internal
-         */
-        _positionElements(): void;
-        private _applyContentViewport;
-        private _resetContentPositionAndZoom;
-        /**
-         * @internal
-         */
-        _updatePivot(): void;
-        protected _createNode(scene: BABYLON.Scene): BABYLON.TransformNode;
-        private _attachContentPlateBehavior;
-        protected _affectMaterial(mesh: BABYLON.AbstractMesh): void;
-        /**
-         * @internal
-         */
-        _prepareNode(scene: BABYLON.Scene): void;
-        /**
-         * Resets the aspect and pose of the slate so it is right in front of the active camera, facing towards it.
-         * @param resetAspect Should the slate's dimensions/aspect ratio be reset as well
-         */
-        resetDefaultAspectAndPose(resetAspect?: boolean): void;
-        /**
-         * Releases all associated resources
-         */
-        dispose(): void;
-    }
-
-
-    /**
-     * Class used to create a holographic button in 3D
-     */
-    export class HolographicButton extends Button3D {
-        private _backPlate;
-        private _textPlate;
-        private _frontPlate;
-        private _text;
-        private _imageUrl;
-        private _shareMaterials;
-        private _frontMaterial;
-        private _backMaterial;
-        private _plateMaterial;
-        private _pickedPointObserver;
-        private _tooltipFade;
-        private _tooltipTextBlock;
-        private _tooltipTexture;
-        private _tooltipMesh;
-        private _tooltipHoverObserver;
-        private _tooltipOutObserver;
-        private _disposeTooltip;
-        /**
-         * Rendering ground id of all the mesh in the button
-         */
-        set renderingGroupId(id: number);
-        get renderingGroupId(): number;
-        /**
-         * Text to be displayed on the tooltip shown when hovering on the button. When set to null tooltip is disabled. (Default: null)
-         */
-        set tooltipText(text: BABYLON.Nullable<string>);
-        get tooltipText(): BABYLON.Nullable<string>;
-        /**
-         * Gets or sets text for the button
-         */
-        get text(): string;
-        set text(value: string);
-        /**
-         * Gets or sets the image url for the button
-         */
-        get imageUrl(): string;
-        set imageUrl(value: string);
-        /**
-         * Gets the back material used by this button
-         */
-        get backMaterial(): FluentMaterial;
-        /**
-         * Gets the front material used by this button
-         */
-        get frontMaterial(): FluentMaterial;
-        /**
-         * Gets the plate material used by this button
-         */
-        get plateMaterial(): BABYLON.StandardMaterial;
-        /**
-         * Gets a boolean indicating if this button shares its material with other HolographicButtons
-         */
-        get shareMaterials(): boolean;
-        /**
-         * Creates a new button
-         * @param name defines the control name
-         * @param shareMaterials
-         */
-        constructor(name?: string, shareMaterials?: boolean);
-        protected _getTypeName(): string;
-        private _rebuildContent;
-        protected _createNode(scene: BABYLON.Scene): BABYLON.TransformNode;
-        protected _applyFacade(facadeTexture: AdvancedDynamicTexture): void;
-        private _createBackMaterial;
-        private _createFrontMaterial;
-        private _createPlateMaterial;
-        protected _affectMaterial(mesh: BABYLON.Mesh): void;
-        /**
-         * Releases all associated resources
-         */
-        dispose(): void;
-    }
-
-
-    /**
-     * Class used to create a holographic backplate in 3D
-     * @since 5.0.0
-     */
-    export class HolographicBackplate extends Control3D {
-        private _shareMaterials;
-        /**
-         * Base Url for the button model.
-         */
-        static MODEL_BASE_URL: string;
-        /**
-         * File name for the button model.
-         */
-        static MODEL_FILENAME: string;
-        private _model;
-        private _material;
-        /**
-         * Rendering ground id of the backplate mesh.
-         */
-        set renderingGroupId(id: number);
-        get renderingGroupId(): number;
-        /**
-         * Gets the material used by the backplate
-         */
-        get material(): FluentBackplateMaterial;
-        /**
-         * Gets a boolean indicating if this backplate shares its material with other HolographicBackplates
-         */
-        get shareMaterials(): boolean;
-        /**
-         * Creates a new holographic backplate
-         * @param name defines the control name
-         * @param _shareMaterials
-         */
-        constructor(name?: string, _shareMaterials?: boolean);
-        protected _getTypeName(): string;
-        protected _createNode(scene: BABYLON.Scene): BABYLON.TransformNode;
-        private _createMaterial;
-        protected _affectMaterial(mesh: BABYLON.Mesh): void;
-        /**
-         * Releases all associated resources
-         */
-        dispose(): void;
-    }
-
-
-    /**
-     * Hand menu that displays buttons and floats around the hand.
-     * @since 5.0.0
-     */
-    export class HandMenu extends TouchHolographicMenu {
-        private _handConstraintBehavior;
-        /**
-         * The hand constraint behavior setting the transformation of this node
-         */
-        get handConstraintBehavior(): BABYLON.HandConstraintBehavior;
-        protected _createNode(scene: BABYLON.Scene): BABYLON.Nullable<BABYLON.TransformNode>;
-        /**
-         * Creates a hand menu GUI 3D control
-         * @param xr the BABYLON.WebXRExperienceHelper used to link this control to the enabled WebXRHandTracking feature
-         * @param name name of the hand menu
-         */
-        constructor(xr: BABYLON.WebXRExperienceHelper, name?: string);
-        /**
-         * Disposes the hand menu
-         */
-        dispose(): void;
-    }
-
-
-    /**
-     * Class used to create a container panel deployed on the surface of a cylinder
-     */
-    export class CylinderPanel extends VolumeBasedPanel {
-        private _radius;
-        /**
-         * Gets or sets the radius of the cylinder where to project controls (5 by default)
-         */
-        get radius(): BABYLON.float;
-        set radius(value: BABYLON.float);
-        protected _mapGridNode(control: Control3D, nodePosition: BABYLON.Vector3): void;
-        private _cylindricalMapping;
     }
 
 
@@ -3200,155 +2570,463 @@ declare namespace BABYLON.GUI {
 
 
     /**
-     * The base class for controls that display content
+     * Class used to create a container panel deployed on the surface of a cylinder
      */
-    export class ContentDisplay3D extends Control3D {
-        private _content;
-        protected _facadeTexture: BABYLON.Nullable<AdvancedDynamicTexture>;
-        protected _contentResolution: number | {
-            width: number;
-            height: number;
-        };
+    export class CylinderPanel extends VolumeBasedPanel {
+        private _radius;
+        /**
+         * Gets or sets the radius of the cylinder where to project controls (5 by default)
+         */
+        get radius(): BABYLON.float;
+        set radius(value: BABYLON.float);
+        protected _mapGridNode(control: Control3D, nodePosition: BABYLON.Vector3): void;
+        private _cylindricalMapping;
+    }
+
+
+    /**
+     * Hand menu that displays buttons and floats around the hand.
+     * @since 5.0.0
+     */
+    export class HandMenu extends TouchHolographicMenu {
+        private _handConstraintBehavior;
+        /**
+         * The hand constraint behavior setting the transformation of this node
+         */
+        get handConstraintBehavior(): BABYLON.HandConstraintBehavior;
+        protected _createNode(scene: BABYLON.Scene): BABYLON.Nullable<BABYLON.TransformNode>;
+        /**
+         * Creates a hand menu GUI 3D control
+         * @param xr the BABYLON.WebXRExperienceHelper used to link this control to the enabled WebXRHandTracking feature
+         * @param name name of the hand menu
+         */
+        constructor(xr: BABYLON.WebXRExperienceHelper, name?: string);
+        /**
+         * Disposes the hand menu
+         */
+        dispose(): void;
+    }
+
+
+    /**
+     * Class used to create a holographic backplate in 3D
+     * @since 5.0.0
+     */
+    export class HolographicBackplate extends Control3D {
+        private _shareMaterials;
+        /**
+         * Base Url for the button model.
+         */
+        static MODEL_BASE_URL: string;
+        /**
+         * File name for the button model.
+         */
+        static MODEL_FILENAME: string;
+        private _model;
+        private _material;
+        /**
+         * Rendering ground id of the backplate mesh.
+         */
+        set renderingGroupId(id: number);
+        get renderingGroupId(): number;
+        /**
+         * Gets the material used by the backplate
+         */
+        get material(): FluentBackplateMaterial;
+        /**
+         * Gets a boolean indicating if this backplate shares its material with other HolographicBackplates
+         */
+        get shareMaterials(): boolean;
+        /**
+         * Creates a new holographic backplate
+         * @param name defines the control name
+         * @param _shareMaterials
+         */
+        constructor(name?: string, _shareMaterials?: boolean);
+        protected _getTypeName(): string;
+        protected _createNode(scene: BABYLON.Scene): BABYLON.TransformNode;
+        private _createMaterial;
+        protected _affectMaterial(mesh: BABYLON.Mesh): void;
+        /**
+         * Releases all associated resources
+         */
+        dispose(): void;
+    }
+
+
+    /**
+     * Class used to create a holographic button in 3D
+     */
+    export class HolographicButton extends Button3D {
+        private _backPlate;
+        private _textPlate;
+        private _frontPlate;
+        private _text;
+        private _imageUrl;
+        private _shareMaterials;
+        private _frontMaterial;
+        private _backMaterial;
+        private _plateMaterial;
+        private _pickedPointObserver;
+        private _tooltipFade;
+        private _tooltipTextBlock;
+        private _tooltipTexture;
+        private _tooltipMesh;
+        private _tooltipHoverObserver;
+        private _tooltipOutObserver;
+        private _disposeTooltip;
+        /**
+         * Rendering ground id of all the mesh in the button
+         */
+        set renderingGroupId(id: number);
+        get renderingGroupId(): number;
+        /**
+         * Text to be displayed on the tooltip shown when hovering on the button. When set to null tooltip is disabled. (Default: null)
+         */
+        set tooltipText(text: BABYLON.Nullable<string>);
+        get tooltipText(): BABYLON.Nullable<string>;
+        /**
+         * Gets or sets text for the button
+         */
+        get text(): string;
+        set text(value: string);
+        /**
+         * Gets or sets the image url for the button
+         */
+        get imageUrl(): string;
+        set imageUrl(value: string);
+        /**
+         * Gets the back material used by this button
+         */
+        get backMaterial(): FluentMaterial;
+        /**
+         * Gets the front material used by this button
+         */
+        get frontMaterial(): FluentMaterial;
+        /**
+         * Gets the plate material used by this button
+         */
+        get plateMaterial(): BABYLON.StandardMaterial;
+        /**
+         * Gets a boolean indicating if this button shares its material with other HolographicButtons
+         */
+        get shareMaterials(): boolean;
+        /**
+         * Creates a new button
+         * @param name defines the control name
+         * @param shareMaterials
+         */
+        constructor(name?: string, shareMaterials?: boolean);
+        protected _getTypeName(): string;
+        private _rebuildContent;
+        protected _createNode(scene: BABYLON.Scene): BABYLON.TransformNode;
+        protected _applyFacade(facadeTexture: AdvancedDynamicTexture): void;
+        private _createBackMaterial;
+        private _createFrontMaterial;
+        private _createPlateMaterial;
+        protected _affectMaterial(mesh: BABYLON.Mesh): void;
+        /**
+         * Releases all associated resources
+         */
+        dispose(): void;
+    }
+
+
+    /**
+     * Class used to create a holographic slate
+     * @since 5.0.0
+     */
+    export class HolographicSlate extends ContentDisplay3D {
+        /**
+         * Base Url for the assets.
+         */
+        static ASSETS_BASE_URL: string;
+        /**
+         * File name for the close icon.
+         */
+        static CLOSE_ICON_FILENAME: string;
+        /**
+         * File name for the close icon.
+         */
+        static FOLLOW_ICON_FILENAME: string;
+        private static _DEFAULT_TEXT_RESOLUTION_Y;
+        /**
+         * Margin between title bar and contentplate
+         */
+        titleBarMargin: number;
+        /**
+         * Origin in local coordinates (top left corner)
+         */
+        origin: BABYLON.Vector3;
+        private _dimensions;
+        private _titleBarHeight;
+        private _titleBarMaterial;
+        private _backMaterial;
+        private _contentMaterial;
+        private _pickedPointObserver;
+        private _positionChangedObserver;
+        private _titleText;
+        private _titleTextComponent;
+        private _contentViewport;
+        private _contentDragBehavior;
+        private _defaultBehavior;
+        /**
+         * If true, the content will be scaled to fit the dimensions of the slate
+         */
+        fitContentToDimensions: boolean;
+        /**
+         * Regroups all mesh behaviors for the slate
+         */
+        get defaultBehavior(): DefaultBehavior;
+        /** @internal */
+        _gizmo: SlateGizmo;
+        protected _titleBar: BABYLON.Mesh;
+        protected _titleBarTitle: BABYLON.Mesh;
+        protected _contentPlate: BABYLON.Mesh;
+        protected _backPlate: BABYLON.Mesh;
+        /** @internal */
+        _followButton: TouchHolographicButton;
+        protected _closeButton: TouchHolographicButton;
         protected _contentScaleRatio: number;
-        protected _contentScaleRatioY?: number;
         /**
-         * Gets or sets the GUI 2D content used to display the button's facade
+         * 2D dimensions of the slate
          */
-        get content(): Control;
-        set content(value: Control);
-        protected _setFacadeTextureScaling(): void;
+        get dimensions(): BABYLON.Vector2;
+        set dimensions(value: BABYLON.Vector2);
         /**
-         * Gets or sets the texture resolution used to render content (512 by default)
+         * Minimum dimensions of the slate
          */
-        get contentResolution(): number | {
-            width: number;
-            height: number;
-        };
-        set contentResolution(value: number | {
-            width: number;
-            height: number;
-        });
-        protected _disposeFacadeTexture(): void;
-        protected _resetContent(): void;
+        minDimensions: BABYLON.Vector2;
+        /**
+         * Default dimensions of the slate
+         */
+        readonly defaultDimensions: BABYLON.Vector2;
+        /**
+         * Height of the title bar component
+         */
+        get titleBarHeight(): number;
+        set titleBarHeight(value: number);
+        /**
+         * Rendering ground id of all the meshes
+         */
+        set renderingGroupId(id: number);
+        get renderingGroupId(): number;
+        /**
+         * The title text displayed at the top of the slate
+         */
+        set title(title: string);
+        get title(): string;
+        /**
+         * Creates a new slate
+         * @param name defines the control name
+         */
+        constructor(name?: string);
         /**
          * Apply the facade texture (created from the content property).
          * This function can be overloaded by child classes
          * @param facadeTexture defines the AdvancedDynamicTexture to use
          */
         protected _applyFacade(facadeTexture: AdvancedDynamicTexture): void;
-    }
-
-
-    /**
-     * Class used to create containers for controls
-     */
-    export class Container3D extends Control3D {
-        private _blockLayout;
-        /**
-         * Gets the list of child controls
-         */
-        protected _children: Control3D[];
-        /**
-         * Gets the list of child controls
-         */
-        get children(): Array<Control3D>;
-        /**
-         * Gets or sets a boolean indicating if the layout must be blocked (default is false).
-         * This is helpful to optimize layout operation when adding multiple children in a row
-         */
-        get blockLayout(): boolean;
-        set blockLayout(value: boolean);
-        /**
-         * Creates a new container
-         * @param name defines the container name
-         */
-        constructor(name?: string);
-        /**
-         * Force the container to update the layout. Please note that it will not take blockLayout property in account
-         * @returns the current container
-         */
-        updateLayout(): Container3D;
-        /**
-         * Gets a boolean indicating if the given control is in the children of this control
-         * @param control defines the control to check
-         * @returns true if the control is in the child list
-         */
-        containsControl(control: Control3D): boolean;
-        /**
-         * Adds a control to the children of this control
-         * @param control defines the control to add
-         * @returns the current container
-         */
-        addControl(control: Control3D): Container3D;
-        /**
-         * This function will be called everytime a new control is added
-         */
-        protected _arrangeChildren(): void;
-        protected _createNode(scene: BABYLON.Scene): BABYLON.Nullable<BABYLON.TransformNode>;
-        /**
-         * Removes a control from the children of this control
-         * @param control defines the control to remove
-         * @returns the current container
-         */
-        removeControl(control: Control3D): Container3D;
+        private _addControl;
         protected _getTypeName(): string;
+        /**
+         * @internal
+         */
+        _positionElements(): void;
+        private _applyContentViewport;
+        private _resetContentPositionAndZoom;
+        /**
+         * @internal
+         */
+        _updatePivot(): void;
+        protected _createNode(scene: BABYLON.Scene): BABYLON.TransformNode;
+        private _attachContentPlateBehavior;
+        protected _affectMaterial(mesh: BABYLON.AbstractMesh): void;
+        /**
+         * @internal
+         */
+        _prepareNode(scene: BABYLON.Scene): void;
+        /**
+         * Resets the aspect and pose of the slate so it is right in front of the active camera, facing towards it.
+         * @param resetAspect Should the slate's dimensions/aspect ratio be reset as well
+         */
+        resetDefaultAspectAndPose(resetAspect?: boolean): void;
         /**
          * Releases all associated resources
          */
         dispose(): void;
-        /** Control rotation will remain unchanged  */
-        static readonly UNSET_ORIENTATION = 0;
-        /** Control will rotate to make it look at sphere central axis */
-        static readonly FACEORIGIN_ORIENTATION = 1;
-        /** Control will rotate to make it look back at sphere central axis */
-        static readonly FACEORIGINREVERSED_ORIENTATION = 2;
-        /** Control will rotate to look at z axis (0, 0, 1) */
-        static readonly FACEFORWARD_ORIENTATION = 3;
-        /** Control will rotate to look at negative z axis (0, 0, -1) */
-        static readonly FACEFORWARDREVERSED_ORIENTATION = 4;
     }
 
 
+
+
     /**
-     * Options used to create a button in 3D
+     * Class used to create an interactable object. It's a 3D button using a mesh coming from the current scene
      */
-    export interface IButton3DCreationOptions {
-        /**
-         * Width of the button. Default: 1
-         */
-        width?: number;
-        /**
-         * Height of the button. Default: 1
-         */
-        height?: number;
-        /**
-         * Depth of the button. Default: 0.08
-         */
-        depth?: number;
-    }
-    /**
-     * Class used to create a button in 3D
-     */
-    export class Button3D extends AbstractButton3D {
+    export class MeshButton3D extends Button3D {
         /** @internal */
-        protected _currentMaterial: BABYLON.Material;
-        protected _options: IButton3DCreationOptions;
-        protected _height: number;
-        protected _depth: number;
+        protected _currentMesh: BABYLON.Mesh;
         /**
-         * Creates a new button
+         * Creates a new 3D button based on a mesh
+         * @param mesh mesh to become a 3D button
          * @param name defines the control name
-         * @param options defines the options used to create the button
          */
-        constructor(name?: string, options?: IButton3DCreationOptions);
-        /**
-         * Apply the facade texture (created from the content property).
-         * @param facadeTexture defines the AdvancedDynamicTexture to use
-         */
-        protected _applyFacade(facadeTexture: AdvancedDynamicTexture): void;
+        constructor(mesh: BABYLON.Mesh, name?: string);
         protected _getTypeName(): string;
         protected _createNode(scene: BABYLON.Scene): BABYLON.TransformNode;
         protected _affectMaterial(mesh: BABYLON.AbstractMesh): void;
+    }
+
+
+    /**
+     * NearMenu that displays buttons and follows the camera
+     * @since 5.0.0
+     */
+    export class NearMenu extends TouchHolographicMenu {
+        /**
+         * Base Url for the assets.
+         */
+        private static _ASSETS_BASE_URL;
+        /**
+         * File name for the close icon.
+         */
+        private static _PIN_ICON_FILENAME;
+        private _pinButton;
+        private _dragObserver;
+        private _defaultBehavior;
+        /**
+         * Regroups all mesh behaviors for the near menu
+         */
+        get defaultBehavior(): DefaultBehavior;
+        private _isPinned;
+        /**
+         * Indicates if the near menu is world-pinned
+         */
+        get isPinned(): boolean;
+        set isPinned(value: boolean);
+        private _createPinButton;
+        protected _createNode(scene: BABYLON.Scene): BABYLON.Nullable<BABYLON.TransformNode>;
+        protected _finalProcessing(): void;
+        /**
+         * Creates a near menu GUI 3D control
+         * @param name name of the near menu
+         */
+        constructor(name?: string);
+        /**
+         * Disposes the near menu
+         */
+        dispose(): void;
+    }
+
+
+    /**
+     * Class used to create a container panel deployed on the surface of a plane
+     */
+    export class PlanePanel extends VolumeBasedPanel {
+        protected _mapGridNode(control: Control3D, nodePosition: BABYLON.Vector3): void;
+    }
+
+
+    /** Pure barrel — re-exports only side-effect-free modules */
+
+
+    /**
+     * Class used to create a container panel where items get randomized planar mapping
+     */
+    export class ScatterPanel extends VolumeBasedPanel {
+        private _iteration;
+        /**
+         * Gets or sets the number of iteration to use to scatter the controls (100 by default)
+         */
+        get iteration(): BABYLON.float;
+        set iteration(value: BABYLON.float);
+        protected _mapGridNode(control: Control3D, nodePosition: BABYLON.Vector3): void;
+        private _scatterMapping;
+        protected _finalProcessing(): void;
+    }
+
+
+    /**
+     * Class used to create a slider in 3D
+     */
+    export class Slider3D extends Control3D {
+        /**
+         * Base Url for the models.
+         */
+        static MODEL_BASE_URL: string;
+        /**
+         * File name for the 8x4 model.
+         */
+        static MODEL_FILENAME: string;
+        private _sliderBackplate;
+        private _sliderBackplateMaterial;
+        private _sliderBarMaterial;
+        private _sliderThumbMaterial;
+        private _sliderThumb;
+        private _sliderBar;
+        private _sliderBackplateVisible;
+        private _minimum;
+        private _maximum;
+        private _value;
+        private _step;
+        private _draggedPosition;
+        /** BABYLON.Observable raised when the sldier value changes */
+        onValueChangedObservable: BABYLON.Observable<number>;
+        /**
+         * Creates a new slider
+         * @param name defines the control name
+         * @param sliderBackplateVisible defines if the control has a backplate, default is false
+         */
+        constructor(name?: string, sliderBackplateVisible?: boolean);
+        /**
+         * Gets the mesh used to render this control
+         */
+        get mesh(): BABYLON.Nullable<BABYLON.AbstractMesh>;
+        /** Gets or sets minimum value */
+        get minimum(): number;
+        set minimum(value: number);
+        /** Gets or sets maximum value */
+        get maximum(): number;
+        set maximum(value: number);
+        /** Gets or sets step value */
+        get step(): number;
+        set step(value: number);
+        /** Gets or sets current value */
+        get value(): number;
+        set value(value: number);
+        protected get start(): number;
+        protected get end(): number;
+        /**
+         * Gets the slider bar material used by this control
+         */
+        get sliderBarMaterial(): MRDLSliderBarMaterial;
+        /**
+         * Gets the slider thumb material used by this control
+         */
+        get sliderThumbMaterial(): MRDLSliderThumbMaterial;
+        /**
+         * Gets the slider backplate material used by this control
+         */
+        get sliderBackplateMaterial(): MRDLBackplateMaterial;
+        /**
+         * Gets the slider bar mesh used by this control
+         */
+        get sliderBar(): BABYLON.AbstractMesh;
+        /**
+         * Gets the slider thumb mesh used by this control
+         */
+        get sliderThumb(): BABYLON.AbstractMesh;
+        /**
+         * Gets the slider backplate mesh used by this control
+         */
+        get sliderBackplate(): BABYLON.AbstractMesh;
+        /** Sets a boolean indicating if the control is visible */
+        set isVisible(value: boolean);
+        protected _createNode(scene: BABYLON.Scene): BABYLON.TransformNode;
+        protected _affectMaterial(mesh: BABYLON.AbstractMesh): void;
+        private _createBehavior;
+        private _convertToPosition;
+        private _convertToValue;
         /**
          * Releases all associated resources
          */
@@ -3357,16 +3035,338 @@ declare namespace BABYLON.GUI {
 
 
     /**
-     * Class used as a root to all buttons
+     * Class used to create a container panel deployed on the surface of a sphere
      */
-    export class AbstractButton3D extends ContentDisplay3D {
+    export class SpherePanel extends VolumeBasedPanel {
+        private _radius;
+        /**
+         * Gets or sets the radius of the sphere where to project controls (5 by default)
+         */
+        get radius(): BABYLON.float;
+        set radius(value: BABYLON.float);
+        protected _mapGridNode(control: Control3D, nodePosition: BABYLON.Vector3): void;
+        private _sphericalMapping;
+    }
+
+
+    /**
+     * Class used to create a stack panel in 3D on XY plane
+     */
+    export class StackPanel3D extends Container3D {
+        private _isVertical;
+        /**
+         * Gets or sets a boolean indicating if the stack panel is vertical or horizontal (horizontal by default)
+         */
+        get isVertical(): boolean;
+        set isVertical(value: boolean);
+        /**
+         * Gets or sets the distance between elements
+         */
+        margin: number;
+        /**
+         * Creates new StackPanel
+         * @param isVertical
+         */
+        constructor(isVertical?: boolean);
+        protected _arrangeChildren(): void;
+    }
+
+
+    /**
+     * Class used to create a touchable button in 3D
+     */
+    export class TouchButton3D extends Button3D {
+        private _collisionMesh;
+        private _collidableFrontDirection;
+        private _isNearPressed;
+        private _interactionSurfaceHeight;
+        private _isToggleButton;
+        private _toggleState;
+        private _toggleButtonCallback;
+        /**
+         * An event triggered when the button is toggled. Only fired if 'isToggleButton' is true
+         */
+        onToggleObservable: BABYLON.Observable<boolean>;
+        /**
+         * Creates a new touchable button
+         * @param name defines the control name
+         * @param collisionMesh mesh to track collisions with
+         */
+        constructor(name?: string, collisionMesh?: BABYLON.Mesh);
+        /**
+         * Whether the current interaction is caused by near interaction or not
+         */
+        get isActiveNearInteraction(): boolean;
+        /**
+         * Sets the front-facing direction of the button. Pass in BABYLON.Vector3.Zero to allow interactions from any direction
+         * @param frontWorldDir the forward direction of the button
+         */
+        set collidableFrontDirection(frontWorldDir: BABYLON.Vector3);
+        /**
+         * Returns the front-facing direction of the button, or BABYLON.Vector3.Zero if there is no 'front'
+         */
+        get collidableFrontDirection(): BABYLON.Vector3;
+        /**
+         * Sets the mesh used for testing input collision
+         * @param collisionMesh the new collision mesh for the button
+         */
+        set collisionMesh(collisionMesh: BABYLON.Mesh);
+        /**
+         * Setter for if this TouchButton3D should be treated as a toggle button
+         * @param value If this TouchHolographicButton should act like a toggle button
+         */
+        set isToggleButton(value: boolean);
+        get isToggleButton(): boolean;
+        /**
+         * A public entrypoint to set the toggle state of the TouchHolographicButton. Only works if 'isToggleButton' is true
+         * @param newState The new state to set the TouchHolographicButton's toggle state to
+         */
+        set isToggled(newState: boolean);
+        get isToggled(): boolean;
+        protected _onToggle(newState: boolean): void;
+        private _isInteractionInFrontOfButton;
+        /**
+         * Get the height of the touchPoint from the collidable part of the button
+         * @param touchPoint the point to compare to the button, in absolute position
+         * @returns the depth of the touch point into the front of the button
+         */
+        getPressDepth(touchPoint: BABYLON.Vector3): number;
+        protected _getInteractionHeight(interactionPos: BABYLON.Vector3, basePos: BABYLON.Vector3): number;
+        /**
+         * @internal
+         */
+        _generatePointerEventType(providedType: number, nearMeshPosition: BABYLON.Vector3, activeInteractionCount: number): number;
+        protected _getTypeName(): string;
+        protected _createNode(scene: BABYLON.Scene): BABYLON.TransformNode;
+        /**
+         * Releases all associated resources
+         */
+        dispose(): void;
+    }
+
+
+    /**
+     * Class used to create a holographic button in 3D
+     * @since 5.0.0
+     */
+    export class TouchHolographicButton extends TouchButton3D {
+        /**
+         * Base Url for the button model.
+         */
+        static MODEL_BASE_URL: string;
+        /**
+         * File name for the button model.
+         */
+        static MODEL_FILENAME: string;
+        private _backPlate;
+        private _textPlate;
+        private _frontPlate;
+        private _text;
+        private _imageUrl;
+        private _shareMaterials;
+        private _isBackplateVisible;
+        private _frontMaterial;
+        private _backMaterial;
+        private _plateMaterial;
+        private _pickedPointObserver;
+        private _pointerHoverObserver;
+        private _frontPlateDepth;
+        private _backPlateDepth;
+        private _backplateColor;
+        private _backplateToggledColor;
+        private _tooltipFade;
+        private _tooltipTextBlock;
+        private _tooltipTexture;
+        private _tooltipMesh;
+        private _tooltipHoverObserver;
+        private _tooltipOutObserver;
+        private _disposeTooltip;
+        /**
+         * Rendering ground id of all the mesh in the button
+         */
+        set renderingGroupId(id: number);
+        get renderingGroupId(): number;
+        /**
+         * Gets the mesh used to render this control
+         */
+        get mesh(): BABYLON.Nullable<BABYLON.AbstractMesh>;
+        /**
+         * Text to be displayed on the tooltip shown when hovering on the button. When set to null tooltip is disabled. (Default: null)
+         */
+        set tooltipText(text: BABYLON.Nullable<string>);
+        get tooltipText(): BABYLON.Nullable<string>;
+        /**
+         * Gets or sets text for the button
+         */
+        get text(): string;
+        set text(value: string);
+        /**
+         * Gets or sets the image url for the button
+         */
+        get imageUrl(): string;
+        set imageUrl(value: string);
+        /**
+         * Gets the back material used by this button
+         */
+        get backMaterial(): FluentMaterial;
+        /**
+         * Gets the front material used by this button
+         */
+        get frontMaterial(): FluentButtonMaterial;
+        /**
+         * Gets the plate material used by this button
+         */
+        get plateMaterial(): BABYLON.StandardMaterial;
+        /**
+         * Gets a boolean indicating if this button shares its material with other HolographicButtons
+         */
+        get shareMaterials(): boolean;
+        /**
+         * Sets whether the backplate is visible or hidden. Hiding the backplate is not recommended without some sort of replacement
+         */
+        set isBackplateVisible(isVisible: boolean);
         /**
          * Creates a new button
          * @param name defines the control name
+         * @param shareMaterials
+         */
+        constructor(name?: string, shareMaterials?: boolean);
+        protected _getTypeName(): string;
+        private _rebuildContent;
+        protected _createNode(scene: BABYLON.Scene): BABYLON.TransformNode;
+        protected _applyFacade(facadeTexture: AdvancedDynamicTexture): void;
+        private _createBackMaterial;
+        private _createFrontMaterial;
+        private _createPlateMaterial;
+        protected _onToggle(newState: boolean): void;
+        protected _affectMaterial(mesh: BABYLON.Mesh): void;
+        /**
+         * Releases all associated resources
+         */
+        dispose(): void;
+    }
+
+
+    /**
+     * Simple menu that can contain holographic buttons
+     */
+    export class TouchHolographicMenu extends VolumeBasedPanel {
+        protected _backPlate: BABYLON.Mesh;
+        private _backPlateMaterial;
+        private _pickedPointObserver;
+        private _currentMin;
+        private _currentMax;
+        private _backPlateMargin;
+        /**
+         * Scale for the buttons added to the menu
+         */
+        protected static MENU_BUTTON_SCALE: number;
+        /**
+         * Gets or sets the margin size of the backplate in button size units.
+         * Setting this to 1, will make the backPlate margin the size of 1 button
+         */
+        get backPlateMargin(): number;
+        set backPlateMargin(value: number);
+        protected _createNode(scene: BABYLON.Scene): BABYLON.Nullable<BABYLON.TransformNode>;
+        protected _affectMaterial(mesh: BABYLON.AbstractMesh): void;
+        protected _mapGridNode(control: Control3D, nodePosition: BABYLON.Vector3): void;
+        protected _finalProcessing(): void;
+        private _updateCurrentMinMax;
+        private _updateMargins;
+        /**
+         * Creates a holographic menu GUI 3D control
+         * @param name name of the menu
          */
         constructor(name?: string);
+        /**
+         * Adds a button to the menu.
+         * Please note that the back material of the button will be set to transparent as it is attached to the menu.
+         *
+         * @param button Button to add
+         * @returns This menu
+         */
+        addButton(button: TouchHolographicButton): TouchHolographicMenu;
+        /**
+         * This method should not be used directly. It is inherited from `Container3D`.
+         * Please use `addButton` instead.
+         * @param _control the control to add
+         * @returns the current container
+         */
+        addControl(_control: Control3D): Container3D;
+        /**
+         * Disposes the menu
+         */
+        dispose(): void;
+    }
+
+
+    /**
+     * Class used to create an interactable object. It's a touchable 3D button using a mesh coming from the current scene
+     * @since 5.0.0
+     */
+    export class TouchMeshButton3D extends TouchButton3D {
+        /** @internal */
+        protected _currentMesh: BABYLON.Mesh;
+        /**
+         * Creates a new 3D button based on a mesh
+         * @param mesh mesh to become a 3D button. By default this is also the mesh for near interaction collision checking
+         * @param name defines the control name
+         */
+        constructor(mesh: BABYLON.Mesh, name?: string);
         protected _getTypeName(): string;
-        protected _createNode(scene: BABYLON.Scene): BABYLON.TransformNode;
+        protected _createNode(): BABYLON.TransformNode;
+        protected _affectMaterial(mesh: BABYLON.AbstractMesh): void;
+    }
+
+
+    /**
+     * Abstract class used to create a container panel deployed on the surface of a volume
+     */
+    export abstract class VolumeBasedPanel extends Container3D {
+        private _columns;
+        private _rows;
+        private _rowThenColum;
+        private _orientation;
+        protected _cellWidth: number;
+        protected _cellHeight: number;
+        /**
+         * Gets or sets the distance between elements
+         */
+        margin: number;
+        /**
+         * Gets or sets the orientation to apply to all controls (BABYLON.Container3D.FaceOriginReversedOrientation by default)
+         * | Value | Type                                | Description |
+         * | ----- | ----------------------------------- | ----------- |
+         * | 0     | UNSET_ORIENTATION                   |  Control rotation will remain unchanged |
+         * | 1     | FACEORIGIN_ORIENTATION              |  Control will rotate to make it look at sphere central axis |
+         * | 2     | FACEORIGINREVERSED_ORIENTATION      |  Control will rotate to make it look back at sphere central axis |
+         * | 3     | FACEFORWARD_ORIENTATION             |  Control will rotate to look at z axis (0, 0, 1) |
+         * | 4     | FACEFORWARDREVERSED_ORIENTATION     |  Control will rotate to look at negative z axis (0, 0, -1) |
+         */
+        get orientation(): number;
+        set orientation(value: number);
+        /**
+         * Gets or sets the number of columns requested (10 by default).
+         * The panel will automatically compute the number of rows based on number of child controls.
+         */
+        get columns(): BABYLON.int;
+        set columns(value: BABYLON.int);
+        /**
+         * Gets or sets a the number of rows requested.
+         * The panel will automatically compute the number of columns based on number of child controls.
+         */
+        get rows(): BABYLON.int;
+        set rows(value: BABYLON.int);
+        /**
+         * Creates new VolumeBasedPanel
+         * @param name
+         */
+        constructor(name?: string);
+        protected _arrangeChildren(): void;
+        /** Child classes must implement this function to provide correct control positioning */
+        protected abstract _mapGridNode(control: Control3D, nodePosition: BABYLON.Vector3): void;
+        /** Child classes can implement this function to provide additional processing */
+        protected _finalProcessing(): void;
     }
 
 
@@ -3648,472 +3648,54 @@ declare namespace BABYLON.GUI {
 
 
     /**
-     * Class used to load GUI via XML.
+     * This class can be used to get instrumentation data from a AdvancedDynamicTexture object
      */
-    export class XmlLoader {
-        private _nodes;
-        private _nodeTypes;
-        private _isLoaded;
-        private _objectAttributes;
-        private _rootNode;
-        private _parentClass;
+    export class AdvancedDynamicTextureInstrumentation implements BABYLON.IDisposable {
         /**
-         * Create a new xml loader
-         * @param parentClass Sets the class context. Used when the loader is instanced inside a class and not in a global context
+         * Define the instrumented AdvancedDynamicTexture.
          */
-        constructor(parentClass?: any);
-        private _getChainElement;
-        private _getClassAttribute;
-        private _createGuiElement;
-        private _parseGrid;
-        private _parseElement;
-        private _prepareSourceElement;
-        private _parseElementsFromSource;
-        private _parseXml;
+        texture: AdvancedDynamicTexture;
+        private _captureRenderTime;
+        private _renderTime;
+        private _captureLayoutTime;
+        private _layoutTime;
+        private _onBeginRenderObserver;
+        private _onEndRenderObserver;
+        private _onBeginLayoutObserver;
+        private _onEndLayoutObserver;
         /**
-         * Gets if the loading has finished.
-         * @returns whether the loading has finished or not
+         * Gets the perf counter used to capture render time
          */
-        isLoaded(): boolean;
+        get renderTimeCounter(): BABYLON.PerfCounter;
         /**
-         * Gets a loaded node / control by id.
-         * @param id the Controls id set in the xml
-         * @returns element of type Control
+         * Gets the perf counter used to capture layout time
          */
-        getNodeById(id: string): any;
+        get layoutTimeCounter(): BABYLON.PerfCounter;
         /**
-         * Gets all loaded nodes / controls
-         * @returns Array of controls
+         * Enable or disable the render time capture
          */
-        getNodes(): any;
+        get captureRenderTime(): boolean;
+        set captureRenderTime(value: boolean);
         /**
-         * Disposes the loaded layout
+         * Enable or disable the layout time capture
          */
-        dispose(): void;
+        get captureLayoutTime(): boolean;
+        set captureLayoutTime(value: boolean);
         /**
-         * Initiates the xml layout loading
-         * @param xmlFile defines the xml layout to load
-         * @param rootNode defines the node / control to use as a parent for the loaded layout controls.
-         * @param onSuccess defines the callback called on layout load successfully.
-         * @param onError defines the callback called on layout load failure.
-         */
-        loadLayout(xmlFile: any, rootNode: any, onSuccess?: BABYLON.Nullable<() => void>, onError?: BABYLON.Nullable<(error: string) => void>): void;
-        /**
-         * Initiates the xml layout loading asynchronously
-         * @param xmlFile defines the xml layout to load
-         * @param rootNode defines the node / control to use as a parent for the loaded layout controls.
-         * @returns Promise
-         */
-        loadLayoutAsync(xmlFile: any, rootNode: any): Promise<any>;
-    }
-
-
-    /**
-     * Class used to specific a value and its associated unit
-     */
-    export class ValueAndUnit {
-        /** defines a boolean indicating if the value can be negative */
-        negativeValueAllowed: boolean;
-        private _value;
-        private _unit;
-        private _originalUnit;
-        /**
-         * Gets or sets a value indicating that this value will not scale accordingly with adaptive scaling property
-         * @see https://doc.babylonjs.com/features/featuresDeepDive/gui/gui#adaptive-scaling
-         */
-        ignoreAdaptiveScaling: boolean;
-        /**
-         * BABYLON.Observable event triggered each time the value or unit changes
-         */
-        onChangedObservable: BABYLON.Observable<void>;
-        /**
-         * Creates a new ValueAndUnit
-         * @param value defines the value to store
-         * @param unit defines the unit to store - defaults to ValueAndUnit.UNITMODE_PIXEL
-         * @param negativeValueAllowed defines a boolean indicating if the value can be negative
-         */
-        constructor(value: number, 
-        /** defines the unit to store */
-        unit?: number, 
-        /** defines a boolean indicating if the value can be negative */
-        negativeValueAllowed?: boolean);
-        /** Gets a boolean indicating if the value is a percentage */
-        get isPercentage(): boolean;
-        /** Gets a boolean indicating if the value is store as pixel */
-        get isPixel(): boolean;
-        /**
-         * Gets value (without units)
-         * @deprecated use value property instead
-         */
-        get internalValue(): number;
-        /** Gets value (without units) */
-        get value(): number;
-        /** Sets value (without units) */
-        set value(value: number);
-        /** Gets units (without value) */
-        get unit(): number;
-        /** Sets units (without value) */
-        set unit(value: number);
-        /**
-         * Gets value as pixel
-         * @param host defines the root host
-         * @param refValue defines the reference value for percentages
-         * @param fontSize defines the computed font size in pixels for em units
-         * @param rootFontSize defines the computed root font size in pixels for rem units
-         * @returns the value as pixel
-         */
-        getValueInPixel(host: AdvancedDynamicTexture, refValue: number, fontSize?: number, rootFontSize?: number): number;
-        /**
-         * Update the current value and unit.
-         * @param value defines the value to store
-         * @param unit defines the unit to store
-         * @returns the current ValueAndUnit
-         */
-        updateInPlace(value: number, unit?: number): ValueAndUnit;
-        /**
-         * Gets the value accordingly to its unit
-         * @param host defines the root host
-         * @param fontSize defines the computed font size in pixels for em units
-         * @param rootFontSize defines the computed root font size in pixels for rem units
-         * @returns the value
-         */
-        getValue(host: AdvancedDynamicTexture, fontSize?: number, rootFontSize?: number): number;
-        /**
-         * Gets a string representation of the value
-         * @param host defines the root host
-         * @param decimals defines an optional number of decimals to display
-         * @returns a string
-         */
-        toString(host: AdvancedDynamicTexture, decimals?: number): string;
-        /**
-         * Store a value parsed from a string
-         * @param source defines the source string
-         * @returns true if the value was successfully parsed and updated
-         */
-        fromString(source: string | number): boolean;
-        private static _Regex;
-        private static _UNITMODE_PERCENTAGE;
-        private static _UNITMODE_PIXEL;
-        /**
-         * Font-relative units, resolved against the control's computed font size.
-         */
-        static readonly UNITMODE_EM = 2;
-        /**
-         * Root-relative units, resolved against the GUI root container's computed font size.
-         */
-        static readonly UNITMODE_REM = 3;
-        /** UNITMODE_PERCENTAGE */
-        static get UNITMODE_PERCENTAGE(): number;
-        /** UNITMODE_PIXEL */
-        static get UNITMODE_PIXEL(): number;
-    }
-
-
-    /**
-     * Define a style used by control to automatically setup properties based on a template.
-     * Only support font related properties so far
-     */
-    export class Style implements BABYLON.IDisposable {
-        private _fontFamily;
-        private _fontStyle;
-        private _fontWeight;
-        /** @internal */
-        _host: AdvancedDynamicTexture;
-        /** @internal */
-        _fontSize: ValueAndUnit;
-        /**
-         * BABYLON.Observable raised when the style values are changed
-         */
-        onChangedObservable: BABYLON.Observable<Style>;
-        /**
-         * Creates a new style object
-         * @param host defines the AdvancedDynamicTexture which hosts this style
-         */
-        constructor(host: AdvancedDynamicTexture);
-        /**
-         * Gets or sets the font size
-         */
-        get fontSize(): string | number;
-        set fontSize(value: string | number);
-        /**
-         * Gets or sets the font family
-         */
-        get fontFamily(): string;
-        set fontFamily(value: string);
-        /**
-         * Gets or sets the font style
-         */
-        get fontStyle(): string;
-        set fontStyle(value: string);
-        /** Gets or sets font weight */
-        get fontWeight(): string;
-        set fontWeight(value: string);
-        /** Dispose all associated resources */
-        dispose(): void;
-    }
-
-
-    /** Pure barrel — re-exports only side-effect-free modules */
-
-
-    /**
-     * Class used to store a point for a MultiLine object.
-     * The point can be pure 2D coordinates, a mesh or a control
-     */
-    export class MultiLinePoint {
-        private _multiLine;
-        private _x;
-        private _y;
-        private _control;
-        private _mesh;
-        private _controlObserver;
-        private _meshObserver;
-        /** @internal */
-        _point: BABYLON.Vector3;
-        /**
-         * Creates a new MultiLinePoint
-         * @param multiLine defines the source MultiLine object
-         */
-        constructor(multiLine: MultiLine);
-        /** Gets or sets x coordinate */
-        get x(): string | number;
-        set x(value: string | number);
-        /** Gets or sets y coordinate */
-        get y(): string | number;
-        set y(value: string | number);
-        /** Gets or sets the control associated with this point */
-        get control(): BABYLON.Nullable<Control>;
-        set control(value: BABYLON.Nullable<Control>);
-        /** Gets or sets the mesh associated with this point */
-        get mesh(): BABYLON.Nullable<BABYLON.AbstractMesh>;
-        set mesh(value: BABYLON.Nullable<BABYLON.AbstractMesh>);
-        /** Resets links */
-        resetLinks(): void;
-        /**
-         * Gets a translation vector with Z component
-         * @returns the translation vector
-         */
-        translate(): BABYLON.Vector3;
-        private _translatePoint;
-        /** Release associated resources */
-        dispose(): void;
-    }
-
-
-    /**
-     * Class used to store 2D control sizes
-     */
-    export class Measure {
-        /** defines left coordinate */
-        left: number;
-        /** defines top coordinate  */
-        top: number;
-        /** defines width dimension  */
-        width: number;
-        /** defines height dimension */
-        height: number;
-        /**
-         * Creates a new measure
-         * @param left defines left coordinate
-         * @param top defines top coordinate
-         * @param width defines width dimension
-         * @param height defines height dimension
+         * Instantiates a new advanced dynamic texture instrumentation.
+         * This class can be used to get instrumentation data from an AdvancedDynamicTexture object
+         * @param texture Defines the AdvancedDynamicTexture to instrument
          */
         constructor(
-        /** defines left coordinate */
-        left: number, 
-        /** defines top coordinate  */
-        top: number, 
-        /** defines width dimension  */
-        width: number, 
-        /** defines height dimension */
-        height: number);
         /**
-         * Copy from another measure
-         * @param other defines the other measure to copy from
+         * Define the instrumented AdvancedDynamicTexture.
          */
-        copyFrom(other: Measure): void;
+        texture: AdvancedDynamicTexture);
         /**
-         * Copy from a group of 4 floats
-         * @param left defines left coordinate
-         * @param top defines top coordinate
-         * @param width defines width dimension
-         * @param height defines height dimension
+         * Dispose and release associated resources.
          */
-        copyFromFloats(left: number, top: number, width: number, height: number): void;
-        /**
-         * Computes the axis aligned bounding box measure for two given measures
-         * @param a Input measure
-         * @param b Input measure
-         * @param result the resulting bounding measure
-         */
-        static CombineToRef(a: Measure, b: Measure, result: Measure): void;
-        /**
-         * Computes the axis aligned bounding box of the measure after it is modified by a given transform
-         * @param transform the matrix to transform the measure before computing the AABB
-         * @param addX number to add to left
-         * @param addY number to add to top
-         * @param addWidth number to add to width
-         * @param addHeight number to add to height
-         * @param result the resulting AABB
-         */
-        addAndTransformToRef(transform: Matrix2D, addX: number, addY: number, addWidth: number, addHeight: number, result: Measure): void;
-        /**
-         * Computes the axis aligned bounding box of the measure after it is modified by a given transform
-         * @param transform the matrix to transform the measure before computing the AABB
-         * @param result the resulting AABB
-         */
-        transformToRef(transform: Matrix2D, result: Measure): void;
-        /**
-         * Check equality between this measure and another one
-         * @param other defines the other measures
-         * @returns true if both measures are equals
-         */
-        isEqualsTo(other: Measure): boolean;
-        /**
-         * Creates an empty measure
-         * @returns a new measure
-         */
-        static Empty(): Measure;
+        dispose(): void;
     }
-
-
-    /**
-     * Class used to transport BABYLON.Vector2 information for pointer events
-     */
-    export class Vector2WithInfo extends BABYLON.Vector2 {
-        /** defines the current mouse button index */
-        buttonIndex: number;
-        /**
-         * Creates a new Vector2WithInfo
-         * @param source defines the vector2 data to transport
-         * @param buttonIndex defines the current mouse button index
-         */
-        constructor(source: BABYLON.Vector2, 
-        /** defines the current mouse button index */
-        buttonIndex?: number);
-    }
-    /** Class used to provide 2D matrix features */
-    export class Matrix2D {
-        /** Gets the internal array of 6 floats used to store matrix data */
-        m: Float32Array<ArrayBuffer>;
-        /**
-         * Creates a new matrix
-         * @param m00 defines value for (0, 0)
-         * @param m01 defines value for (0, 1)
-         * @param m10 defines value for (1, 0)
-         * @param m11 defines value for (1, 1)
-         * @param m20 defines value for (2, 0)
-         * @param m21 defines value for (2, 1)
-         */
-        constructor(m00: number, m01: number, m10: number, m11: number, m20: number, m21: number);
-        /**
-         * Fills the matrix from direct values
-         * @param m00 defines value for (0, 0)
-         * @param m01 defines value for (0, 1)
-         * @param m10 defines value for (1, 0)
-         * @param m11 defines value for (1, 1)
-         * @param m20 defines value for (2, 0)
-         * @param m21 defines value for (2, 1)
-         * @returns the current modified matrix
-         */
-        fromValues(m00: number, m01: number, m10: number, m11: number, m20: number, m21: number): Matrix2D;
-        /**
-         * Gets matrix determinant
-         * @returns the determinant
-         */
-        determinant(): number;
-        /**
-         * Inverses the matrix and stores it in a target matrix
-         * @param result defines the target matrix
-         * @returns the current matrix
-         */
-        invertToRef(result: Matrix2D): Matrix2D;
-        /**
-         * Multiplies the current matrix with another one
-         * @param other defines the second operand
-         * @param result defines the target matrix
-         * @returns the current matrix
-         */
-        multiplyToRef(other: Matrix2D, result: Matrix2D): Matrix2D;
-        /**
-         * Applies the current matrix to a set of 2 floats and stores the result in a vector2
-         * @param x defines the x coordinate to transform
-         * @param y defines the x coordinate to transform
-         * @param result defines the target vector2
-         * @returns the current matrix
-         */
-        transformCoordinates(x: number, y: number, result: BABYLON.Vector2): Matrix2D;
-        /**
-         * Creates an identity matrix
-         * @returns a new matrix
-         */
-        static Identity(): Matrix2D;
-        /**
-         * Creates an identity matrix and stores it in a target matrix
-         * @param result defines the target matrix
-         */
-        static IdentityToRef(result: Matrix2D): void;
-        /**
-         * Creates a translation matrix and stores it in a target matrix
-         * @param x defines the x coordinate of the translation
-         * @param y defines the y coordinate of the translation
-         * @param result defines the target matrix
-         */
-        static TranslationToRef(x: number, y: number, result: Matrix2D): void;
-        /**
-         * Creates a scaling matrix and stores it in a target matrix
-         * @param x defines the x coordinate of the scaling
-         * @param y defines the y coordinate of the scaling
-         * @param result defines the target matrix
-         */
-        static ScalingToRef(x: number, y: number, result: Matrix2D): void;
-        /**
-         * Creates a rotation matrix and stores it in a target matrix
-         * @param angle defines the rotation angle
-         * @param result defines the target matrix
-         */
-        static RotationToRef(angle: number, result: Matrix2D): void;
-        private static _TempPreTranslationMatrix;
-        private static _TempPostTranslationMatrix;
-        private static _TempRotationMatrix;
-        private static _TempScalingMatrix;
-        private static _TempCompose0;
-        private static _TempCompose1;
-        private static _TempCompose2;
-        /**
-         * Composes a matrix from translation, rotation, scaling and parent matrix and stores it in a target matrix
-         * @param tx defines the x coordinate of the translation
-         * @param ty defines the y coordinate of the translation
-         * @param angle defines the rotation angle
-         * @param scaleX defines the x coordinate of the scaling
-         * @param scaleY defines the y coordinate of the scaling
-         * @param parentMatrix defines the parent matrix to multiply by (can be null)
-         * @param result defines the target matrix
-         */
-        static ComposeToRef(tx: number, ty: number, angle: number, scaleX: number, scaleY: number, parentMatrix: BABYLON.Nullable<Matrix2D>, result: Matrix2D): void;
-    }
-    /**
-     * Useful math functions
-     */
-    export class MathTools {
-        /**
-         * Default rounding precision for GUI elements. It should be
-         * set to a power of ten, where the exponent means the number
-         * of decimal digits to round to, i.e, 100 means 2 decimal digits,
-         * 1000 means 3 decimal digits, etc. Default is 100 (2 decimal digits).
-         */
-        static DefaultRoundingPrecision: number;
-        /**
-         * Rounds a number to the nearest multiple of a given precision
-         * @param value the value to be rounded
-         * @param precision the multiple to which the value will be rounded. Default is 100 (2 decimal digits)
-         * @returns
-         */
-        static Round(value: number, precision?: number): number;
-    }
-
-
 
 
     /**
@@ -4652,232 +4234,517 @@ declare namespace BABYLON.GUI {
     }
 
 
+
+
     /**
-     * This class can be used to get instrumentation data from a AdvancedDynamicTexture object
+     * Class used to transport BABYLON.Vector2 information for pointer events
      */
-    export class AdvancedDynamicTextureInstrumentation implements BABYLON.IDisposable {
+    export class Vector2WithInfo extends BABYLON.Vector2 {
+        /** defines the current mouse button index */
+        buttonIndex: number;
         /**
-         * Define the instrumented AdvancedDynamicTexture.
+         * Creates a new Vector2WithInfo
+         * @param source defines the vector2 data to transport
+         * @param buttonIndex defines the current mouse button index
          */
-        texture: AdvancedDynamicTexture;
-        private _captureRenderTime;
-        private _renderTime;
-        private _captureLayoutTime;
-        private _layoutTime;
-        private _onBeginRenderObserver;
-        private _onEndRenderObserver;
-        private _onBeginLayoutObserver;
-        private _onEndLayoutObserver;
+        constructor(source: BABYLON.Vector2, 
+        /** defines the current mouse button index */
+        buttonIndex?: number);
+    }
+    /** Class used to provide 2D matrix features */
+    export class Matrix2D {
+        /** Gets the internal array of 6 floats used to store matrix data */
+        m: Float32Array<ArrayBuffer>;
         /**
-         * Gets the perf counter used to capture render time
+         * Creates a new matrix
+         * @param m00 defines value for (0, 0)
+         * @param m01 defines value for (0, 1)
+         * @param m10 defines value for (1, 0)
+         * @param m11 defines value for (1, 1)
+         * @param m20 defines value for (2, 0)
+         * @param m21 defines value for (2, 1)
          */
-        get renderTimeCounter(): BABYLON.PerfCounter;
+        constructor(m00: number, m01: number, m10: number, m11: number, m20: number, m21: number);
         /**
-         * Gets the perf counter used to capture layout time
+         * Fills the matrix from direct values
+         * @param m00 defines value for (0, 0)
+         * @param m01 defines value for (0, 1)
+         * @param m10 defines value for (1, 0)
+         * @param m11 defines value for (1, 1)
+         * @param m20 defines value for (2, 0)
+         * @param m21 defines value for (2, 1)
+         * @returns the current modified matrix
          */
-        get layoutTimeCounter(): BABYLON.PerfCounter;
+        fromValues(m00: number, m01: number, m10: number, m11: number, m20: number, m21: number): Matrix2D;
         /**
-         * Enable or disable the render time capture
+         * Gets matrix determinant
+         * @returns the determinant
          */
-        get captureRenderTime(): boolean;
-        set captureRenderTime(value: boolean);
+        determinant(): number;
         /**
-         * Enable or disable the layout time capture
+         * Inverses the matrix and stores it in a target matrix
+         * @param result defines the target matrix
+         * @returns the current matrix
          */
-        get captureLayoutTime(): boolean;
-        set captureLayoutTime(value: boolean);
+        invertToRef(result: Matrix2D): Matrix2D;
         /**
-         * Instantiates a new advanced dynamic texture instrumentation.
-         * This class can be used to get instrumentation data from an AdvancedDynamicTexture object
-         * @param texture Defines the AdvancedDynamicTexture to instrument
+         * Multiplies the current matrix with another one
+         * @param other defines the second operand
+         * @param result defines the target matrix
+         * @returns the current matrix
+         */
+        multiplyToRef(other: Matrix2D, result: Matrix2D): Matrix2D;
+        /**
+         * Applies the current matrix to a set of 2 floats and stores the result in a vector2
+         * @param x defines the x coordinate to transform
+         * @param y defines the x coordinate to transform
+         * @param result defines the target vector2
+         * @returns the current matrix
+         */
+        transformCoordinates(x: number, y: number, result: BABYLON.Vector2): Matrix2D;
+        /**
+         * Creates an identity matrix
+         * @returns a new matrix
+         */
+        static Identity(): Matrix2D;
+        /**
+         * Creates an identity matrix and stores it in a target matrix
+         * @param result defines the target matrix
+         */
+        static IdentityToRef(result: Matrix2D): void;
+        /**
+         * Creates a translation matrix and stores it in a target matrix
+         * @param x defines the x coordinate of the translation
+         * @param y defines the y coordinate of the translation
+         * @param result defines the target matrix
+         */
+        static TranslationToRef(x: number, y: number, result: Matrix2D): void;
+        /**
+         * Creates a scaling matrix and stores it in a target matrix
+         * @param x defines the x coordinate of the scaling
+         * @param y defines the y coordinate of the scaling
+         * @param result defines the target matrix
+         */
+        static ScalingToRef(x: number, y: number, result: Matrix2D): void;
+        /**
+         * Creates a rotation matrix and stores it in a target matrix
+         * @param angle defines the rotation angle
+         * @param result defines the target matrix
+         */
+        static RotationToRef(angle: number, result: Matrix2D): void;
+        private static _TempPreTranslationMatrix;
+        private static _TempPostTranslationMatrix;
+        private static _TempRotationMatrix;
+        private static _TempScalingMatrix;
+        private static _TempCompose0;
+        private static _TempCompose1;
+        private static _TempCompose2;
+        /**
+         * Composes a matrix from translation, rotation, scaling and parent matrix and stores it in a target matrix
+         * @param tx defines the x coordinate of the translation
+         * @param ty defines the y coordinate of the translation
+         * @param angle defines the rotation angle
+         * @param scaleX defines the x coordinate of the scaling
+         * @param scaleY defines the y coordinate of the scaling
+         * @param parentMatrix defines the parent matrix to multiply by (can be null)
+         * @param result defines the target matrix
+         */
+        static ComposeToRef(tx: number, ty: number, angle: number, scaleX: number, scaleY: number, parentMatrix: BABYLON.Nullable<Matrix2D>, result: Matrix2D): void;
+    }
+    /**
+     * Useful math functions
+     */
+    export class MathTools {
+        /**
+         * Default rounding precision for GUI elements. It should be
+         * set to a power of ten, where the exponent means the number
+         * of decimal digits to round to, i.e, 100 means 2 decimal digits,
+         * 1000 means 3 decimal digits, etc. Default is 100 (2 decimal digits).
+         */
+        static DefaultRoundingPrecision: number;
+        /**
+         * Rounds a number to the nearest multiple of a given precision
+         * @param value the value to be rounded
+         * @param precision the multiple to which the value will be rounded. Default is 100 (2 decimal digits)
+         * @returns
+         */
+        static Round(value: number, precision?: number): number;
+    }
+
+
+    /**
+     * Class used to store 2D control sizes
+     */
+    export class Measure {
+        /** defines left coordinate */
+        left: number;
+        /** defines top coordinate  */
+        top: number;
+        /** defines width dimension  */
+        width: number;
+        /** defines height dimension */
+        height: number;
+        /**
+         * Creates a new measure
+         * @param left defines left coordinate
+         * @param top defines top coordinate
+         * @param width defines width dimension
+         * @param height defines height dimension
          */
         constructor(
+        /** defines left coordinate */
+        left: number, 
+        /** defines top coordinate  */
+        top: number, 
+        /** defines width dimension  */
+        width: number, 
+        /** defines height dimension */
+        height: number);
         /**
-         * Define the instrumented AdvancedDynamicTexture.
+         * Copy from another measure
+         * @param other defines the other measure to copy from
          */
-        texture: AdvancedDynamicTexture);
+        copyFrom(other: Measure): void;
         /**
-         * Dispose and release associated resources.
+         * Copy from a group of 4 floats
+         * @param left defines left coordinate
+         * @param top defines top coordinate
+         * @param width defines width dimension
+         * @param height defines height dimension
          */
+        copyFromFloats(left: number, top: number, width: number, height: number): void;
+        /**
+         * Computes the axis aligned bounding box measure for two given measures
+         * @param a Input measure
+         * @param b Input measure
+         * @param result the resulting bounding measure
+         */
+        static CombineToRef(a: Measure, b: Measure, result: Measure): void;
+        /**
+         * Computes the axis aligned bounding box of the measure after it is modified by a given transform
+         * @param transform the matrix to transform the measure before computing the AABB
+         * @param addX number to add to left
+         * @param addY number to add to top
+         * @param addWidth number to add to width
+         * @param addHeight number to add to height
+         * @param result the resulting AABB
+         */
+        addAndTransformToRef(transform: Matrix2D, addX: number, addY: number, addWidth: number, addHeight: number, result: Measure): void;
+        /**
+         * Computes the axis aligned bounding box of the measure after it is modified by a given transform
+         * @param transform the matrix to transform the measure before computing the AABB
+         * @param result the resulting AABB
+         */
+        transformToRef(transform: Matrix2D, result: Measure): void;
+        /**
+         * Check equality between this measure and another one
+         * @param other defines the other measures
+         * @returns true if both measures are equals
+         */
+        isEqualsTo(other: Measure): boolean;
+        /**
+         * Creates an empty measure
+         * @returns a new measure
+         */
+        static Empty(): Measure;
+    }
+
+
+    /**
+     * Class used to store a point for a MultiLine object.
+     * The point can be pure 2D coordinates, a mesh or a control
+     */
+    export class MultiLinePoint {
+        private _multiLine;
+        private _x;
+        private _y;
+        private _control;
+        private _mesh;
+        private _controlObserver;
+        private _meshObserver;
+        /** @internal */
+        _point: BABYLON.Vector3;
+        /**
+         * Creates a new MultiLinePoint
+         * @param multiLine defines the source MultiLine object
+         */
+        constructor(multiLine: MultiLine);
+        /** Gets or sets x coordinate */
+        get x(): string | number;
+        set x(value: string | number);
+        /** Gets or sets y coordinate */
+        get y(): string | number;
+        set y(value: string | number);
+        /** Gets or sets the control associated with this point */
+        get control(): BABYLON.Nullable<Control>;
+        set control(value: BABYLON.Nullable<Control>);
+        /** Gets or sets the mesh associated with this point */
+        get mesh(): BABYLON.Nullable<BABYLON.AbstractMesh>;
+        set mesh(value: BABYLON.Nullable<BABYLON.AbstractMesh>);
+        /** Resets links */
+        resetLinks(): void;
+        /**
+         * Gets a translation vector with Z component
+         * @returns the translation vector
+         */
+        translate(): BABYLON.Vector3;
+        private _translatePoint;
+        /** Release associated resources */
+        dispose(): void;
+    }
+
+
+    /** Pure barrel — re-exports only side-effect-free modules */
+
+
+    /**
+     * Define a style used by control to automatically setup properties based on a template.
+     * Only support font related properties so far
+     */
+    export class Style implements BABYLON.IDisposable {
+        private _fontFamily;
+        private _fontStyle;
+        private _fontWeight;
+        /** @internal */
+        _host: AdvancedDynamicTexture;
+        /** @internal */
+        _fontSize: ValueAndUnit;
+        /**
+         * BABYLON.Observable raised when the style values are changed
+         */
+        onChangedObservable: BABYLON.Observable<Style>;
+        /**
+         * Creates a new style object
+         * @param host defines the AdvancedDynamicTexture which hosts this style
+         */
+        constructor(host: AdvancedDynamicTexture);
+        /**
+         * Gets or sets the font size
+         */
+        get fontSize(): string | number;
+        set fontSize(value: string | number);
+        /**
+         * Gets or sets the font family
+         */
+        get fontFamily(): string;
+        set fontFamily(value: string);
+        /**
+         * Gets or sets the font style
+         */
+        get fontStyle(): string;
+        set fontStyle(value: string);
+        /** Gets or sets font weight */
+        get fontWeight(): string;
+        set fontWeight(value: string);
+        /** Dispose all associated resources */
         dispose(): void;
     }
 
 
     /**
-     * Class used to store key control properties
+     * Class used to specific a value and its associated unit
      */
-    export class KeyPropertySet {
-        /** Width */
-        width?: string;
-        /** Height */
-        height?: string;
-        /** Left padding */
-        paddingLeft?: string;
-        /** Right padding */
-        paddingRight?: string;
-        /** Top padding */
-        paddingTop?: string;
-        /** Bottom padding */
-        paddingBottom?: string;
-        /** Foreground color */
-        color?: string;
-        /** Background color */
-        background?: string;
+    export class ValueAndUnit {
+        /** defines a boolean indicating if the value can be negative */
+        negativeValueAllowed: boolean;
+        private _value;
+        private _unit;
+        private _originalUnit;
+        /**
+         * Gets or sets a value indicating that this value will not scale accordingly with adaptive scaling property
+         * @see https://doc.babylonjs.com/features/featuresDeepDive/gui/gui#adaptive-scaling
+         */
+        ignoreAdaptiveScaling: boolean;
+        /**
+         * BABYLON.Observable event triggered each time the value or unit changes
+         */
+        onChangedObservable: BABYLON.Observable<void>;
+        /**
+         * Creates a new ValueAndUnit
+         * @param value defines the value to store
+         * @param unit defines the unit to store - defaults to ValueAndUnit.UNITMODE_PIXEL
+         * @param negativeValueAllowed defines a boolean indicating if the value can be negative
+         */
+        constructor(value: number, 
+        /** defines the unit to store */
+        unit?: number, 
+        /** defines a boolean indicating if the value can be negative */
+        negativeValueAllowed?: boolean);
+        /** Gets a boolean indicating if the value is a percentage */
+        get isPercentage(): boolean;
+        /** Gets a boolean indicating if the value is store as pixel */
+        get isPixel(): boolean;
+        /**
+         * Gets value (without units)
+         * @deprecated use value property instead
+         */
+        get internalValue(): number;
+        /** Gets value (without units) */
+        get value(): number;
+        /** Sets value (without units) */
+        set value(value: number);
+        /** Gets units (without value) */
+        get unit(): number;
+        /** Sets units (without value) */
+        set unit(value: number);
+        /**
+         * Gets value as pixel
+         * @param host defines the root host
+         * @param refValue defines the reference value for percentages
+         * @param fontSize defines the computed font size in pixels for em units
+         * @param rootFontSize defines the computed root font size in pixels for rem units
+         * @returns the value as pixel
+         */
+        getValueInPixel(host: AdvancedDynamicTexture, refValue: number, fontSize?: number, rootFontSize?: number): number;
+        /**
+         * Update the current value and unit.
+         * @param value defines the value to store
+         * @param unit defines the unit to store
+         * @returns the current ValueAndUnit
+         */
+        updateInPlace(value: number, unit?: number): ValueAndUnit;
+        /**
+         * Gets the value accordingly to its unit
+         * @param host defines the root host
+         * @param fontSize defines the computed font size in pixels for em units
+         * @param rootFontSize defines the computed root font size in pixels for rem units
+         * @returns the value
+         */
+        getValue(host: AdvancedDynamicTexture, fontSize?: number, rootFontSize?: number): number;
+        /**
+         * Gets a string representation of the value
+         * @param host defines the root host
+         * @param decimals defines an optional number of decimals to display
+         * @returns a string
+         */
+        toString(host: AdvancedDynamicTexture, decimals?: number): string;
+        /**
+         * Store a value parsed from a string
+         * @param source defines the source string
+         * @returns true if the value was successfully parsed and updated
+         */
+        fromString(source: string | number): boolean;
+        private static _Regex;
+        private static _UNITMODE_PERCENTAGE;
+        private static _UNITMODE_PIXEL;
+        /**
+         * Font-relative units, resolved against the control's computed font size.
+         */
+        static readonly UNITMODE_EM = 2;
+        /**
+         * Root-relative units, resolved against the GUI root container's computed font size.
+         */
+        static readonly UNITMODE_REM = 3;
+        /** UNITMODE_PERCENTAGE */
+        static get UNITMODE_PERCENTAGE(): number;
+        /** UNITMODE_PIXEL */
+        static get UNITMODE_PIXEL(): number;
     }
+
+
     /**
-     * Class used to create virtual keyboard
+     * Class used to load GUI via XML.
      */
-    export class VirtualKeyboard extends StackPanel {
-        /** BABYLON.Observable raised when a key is pressed */
-        onKeyPressObservable: BABYLON.Observable<string>;
-        /** Gets or sets default key button width */
-        defaultButtonWidth: string;
-        /** Gets or sets default key button height */
-        defaultButtonHeight: string;
-        /** Gets or sets default key button left padding */
-        defaultButtonPaddingLeft: string;
-        /** Gets or sets default key button right padding */
-        defaultButtonPaddingRight: string;
-        /** Gets or sets default key button top padding */
-        defaultButtonPaddingTop: string;
-        /** Gets or sets default key button bottom padding */
-        defaultButtonPaddingBottom: string;
-        /** Gets or sets default key button foreground color */
-        defaultButtonColor: string;
-        /** Gets or sets default key button background color */
-        defaultButtonBackground: string;
-        /** Gets or sets shift button foreground color */
-        shiftButtonColor: string;
-        /** Gets or sets shift button thickness*/
-        selectedShiftThickness: number;
-        /** Gets shift key state */
-        shiftState: number;
-        protected _getTypeName(): string;
-        private _createKey;
+    export class XmlLoader {
+        private _nodes;
+        private _nodeTypes;
+        private _isLoaded;
+        private _objectAttributes;
+        private _rootNode;
+        private _parentClass;
         /**
-         * Adds a new row of keys
-         * @param keys defines the list of keys to add
-         * @param propertySets defines the associated property sets
+         * Create a new xml loader
+         * @param parentClass Sets the class context. Used when the loader is instanced inside a class and not in a global context
          */
-        addKeysRow(keys: Array<string>, propertySets?: Array<KeyPropertySet>): void;
+        constructor(parentClass?: any);
+        private _getChainElement;
+        private _getClassAttribute;
+        private _createGuiElement;
+        private _parseGrid;
+        private _parseElement;
+        private _prepareSourceElement;
+        private _parseElementsFromSource;
+        private _parseXml;
         /**
-         * Set the shift key to a specific state
-         * @param shiftState defines the new shift state
+         * Gets if the loading has finished.
+         * @returns whether the loading has finished or not
          */
-        applyShiftState(shiftState: number): void;
-        private _currentlyConnectedInputText;
-        private _connectedInputTexts;
-        private _onKeyPressObserver;
-        /** Gets the input text control currently attached to the keyboard */
-        get connectedInputText(): BABYLON.Nullable<InputText | InputTextArea>;
+        isLoaded(): boolean;
         /**
-         * Connects the keyboard with an input text control
-         *
-         * @param input defines the target control
+         * Gets a loaded node / control by id.
+         * @param id the Controls id set in the xml
+         * @returns element of type Control
          */
-        connect(input: InputText): void;
+        getNodeById(id: string): any;
         /**
-         * Disconnects the keyboard from connected InputText controls
-         *
-         * @param input optionally defines a target control, otherwise all are disconnected
+         * Gets all loaded nodes / controls
+         * @returns Array of controls
          */
-        disconnect(input?: InputText): void;
-        private _removeConnectedInputObservables;
+        getNodes(): any;
         /**
-         * Release all resources
+         * Disposes the loaded layout
          */
         dispose(): void;
         /**
-         * Creates a new keyboard using a default layout
-         *
-         * @param name defines control name
-         * @returns a new VirtualKeyboard
+         * Initiates the xml layout loading
+         * @param xmlFile defines the xml layout to load
+         * @param rootNode defines the node / control to use as a parent for the loaded layout controls.
+         * @param onSuccess defines the callback called on layout load successfully.
+         * @param onError defines the callback called on layout load failure.
          */
-        static CreateDefaultLayout(name?: string): VirtualKeyboard;
+        loadLayout(xmlFile: any, rootNode: any, onSuccess?: BABYLON.Nullable<() => void>, onError?: BABYLON.Nullable<(error: string) => void>): void;
         /**
-         * @internal
+         * Initiates the xml layout loading asynchronously
+         * @param xmlFile defines the xml layout to load
+         * @param rootNode defines the node / control to use as a parent for the loaded layout controls.
+         * @returns Promise
          */
-        _parseFromContent(serializedObject: any, host: AdvancedDynamicTexture): void;
+        loadLayoutAsync(xmlFile: any, rootNode: any): Promise<any>;
     }
-    /**
-     * Registers the VirtualKeyboard class with the type store for serialization support.
-     * Safe to call multiple times; only the first call has an effect.
-     */
-    export function RegisterVirtualKeyboard(): void;
 
 
     /**
      * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./virtualKeyboard.pure" for tree-shakeable, side-effect-free usage.
+     * Import "./button.pure" for tree-shakeable, side-effect-free usage.
      */
 
 
     /**
-     * Class used to create toggle buttons
-     * @since 5.0.0
+     * Class used to create 2D buttons
      */
-    export class ToggleButton extends Rectangle {
+    export class Button extends Rectangle {
         name?: string | undefined;
         /**
-         * Function called to generate the toActive animation
+         * Function called to generate a pointer enter animation
          */
-        toActiveAnimation: () => void;
+        pointerEnterAnimation: () => void;
         /**
-         * Function called to generate the toInactive animation
+         * Function called to generate a pointer out animation
          */
-        toInactiveAnimation: () => void;
+        pointerOutAnimation: () => void;
         /**
-         * Function called to generate a pointer enter animation when the toggle button is active.
+         * Function called to generate a pointer down animation
          */
-        pointerEnterActiveAnimation: () => void;
+        pointerDownAnimation: () => void;
         /**
-         * Function called to generate a pointer out animation when the toggle button is active.
+         * Function called to generate a pointer up animation
          */
-        pointerOutActiveAnimation: () => void;
+        pointerUpAnimation: () => void;
+        private _image;
         /**
-         * Function called to generate a pointer down animation when the toggle button is active.
+         * Returns the image part of the button (if any)
          */
-        pointerDownActiveAnimation: () => void;
+        get image(): BABYLON.Nullable<Image>;
+        private _textBlock;
         /**
-         * Function called to generate a pointer up animation when the toggle button is active.
+         * Returns the TextBlock part of the button (if any)
          */
-        pointerUpActiveAnimation: () => void;
+        get textBlock(): BABYLON.Nullable<TextBlock>;
         /**
-         * Function called to generate a pointer enter animation when the toggle button is inactive.
+         * Creates a new Button
+         * @param name defines the name of the button
          */
-        pointerEnterInactiveAnimation: () => void;
-        /**
-         * Function called to generate a pointer out animation when the toggle button is inactive.
-         */
-        pointerOutInactiveAnimation: () => void;
-        /**
-         * Function called to generate a pointer down animation when the toggle button is inactive.
-         */
-        pointerDownInactiveAnimation: () => void;
-        /**
-         * Function called to generate a pointer up animation when the toggle button is inactive.
-         */
-        pointerUpInactiveAnimation: () => void;
-        /** BABYLON.Observable raised when isActive is changed */
-        onIsActiveChangedObservable: BABYLON.Observable<boolean>;
-        /**
-         * Gets or sets a boolean indicating that the toggle button will let internal controls handle picking instead of doing it directly using its bounding info
-         */
-        delegatePickingToChildren: boolean;
-        private _group;
-        /** Gets or sets group name this toggle button belongs to */
-        get group(): string;
-        set group(value: string);
-        private _isActive;
-        /** Gets or sets a boolean indicating if the toggle button is active or not */
-        get isActive(): boolean;
-        set isActive(value: boolean);
-        /**
-         * Creates a new ToggleButton
-         * @param name defines the control name
-         * @param group defines the toggle group this toggle belongs to
-         */
-        constructor(name?: string | undefined, group?: string);
+        constructor(name?: string | undefined);
         protected _getTypeName(): string;
         /**
          * @internal
@@ -4895,333 +4762,14 @@ declare namespace BABYLON.GUI {
          * @internal
          */
         _onPointerDown(target: Control, coordinates: BABYLON.Vector2, pointerId: number, buttonIndex: number, pi: BABYLON.PointerInfoBase): boolean;
+        protected _getRectangleFill(context: BABYLON.ICanvasRenderingContext): string | CanvasGradient;
         /**
          * @internal
          */
         _onPointerUp(target: Control, coordinates: BABYLON.Vector2, pointerId: number, buttonIndex: number, notifyClick: boolean, pi: BABYLON.PointerInfoBase): void;
-    }
-    /**
-     * Registers the ToggleButton class with the type store for serialization support.
-     * Safe to call multiple times; only the first call has an effect.
-     */
-    export function RegisterToggleButton(): void;
-
-
-    /**
-     * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./toggleButton.pure" for tree-shakeable, side-effect-free usage.
-     */
-
-
-    /** @internal */
-    export class TextWrapper {
-        private _text;
-        private _characters;
-        get text(): string;
-        set text(txt: string);
-        get length(): number;
-        removePart(idxStart: number, idxEnd: number, insertTxt?: string): void;
-        charAt(idx: number): string;
-        substr(from: number, length?: number): string;
-        substring(from: number, to?: number): string;
-        isWord(index: number): boolean;
-    }
-
-
-    /**
-     * Enum that determines the text-wrapping mode to use.
-     */
-    export enum TextWrapping {
         /**
-         * Clip the text when it's larger than Control.width; this is the default mode.
-         */
-        Clip = 0,
-        /**
-         * Wrap the text word-wise, i.e. try to add line-breaks at word boundary to fit within Control.width.
-         */
-        WordWrap = 1,
-        /**
-         * Ellipsize the text, i.e. shrink with trailing … when text is larger than Control.width.
-         */
-        Ellipsis = 2,
-        /**
-         * Wrap the text word-wise and clip the text when the text's height is larger than the Control.height, and shrink the last line with trailing … .
-         */
-        WordWrapEllipsis = 3,
-        /**
-         * Use HTML to wrap the text. This is the only mode that supports east-asian languages.
-         */
-        HTML = 4
-    }
-    /**
-     * Class used to create text block control
-     */
-    export class TextBlock extends Control {
-        /**
-         * Defines the name of the control
-         */
-        name?: string | undefined;
-        private _text;
-        private _textWrapping;
-        private _textHorizontalAlignment;
-        private _textVerticalAlignment;
-        private _lines;
-        private _resizeToFit;
-        private _lineSpacing;
-        private _outlineWidth;
-        private _outlineColor;
-        private _underline;
-        private _lineThrough;
-        private _wordDivider;
-        private _forceResizeWidth;
-        private _applyOutlineToUnderline;
-        /**
-         * An event triggered after the text is changed
-         */
-        onTextChangedObservable: BABYLON.Observable<TextBlock>;
-        /**
-         * An event triggered after the text was broken up into lines
-         */
-        onLinesReadyObservable: BABYLON.Observable<TextBlock>;
-        /**
-         * Function used to split a string into words. By default, a string is split at each space character found
-         */
-        wordSplittingFunction: BABYLON.Nullable<(line: string) => string[]>;
-        /**
-         * This function will be called when a new HTML element is generated to be used for word wrapping.
-         * This is only used when wrapping mode HTML is selected.
-         * Using this function you can adjust word-break, overflow-wrap, hyphens, or any other CSS properties of the HTML element, language-dependent.
-         */
-        adjustWordWrappingHTMLElement: BABYLON.Nullable<(element: HTMLElement) => void>;
-        /**
-         * Gets or sets a boolean indicating if the HTML element generated for word wrapping should be reused or removed after each wrapping.
-         */
-        reuseHTMLForWordWrapping: boolean;
-        /**
-         * Return the line list (you may need to use the onLinesReadyObservable to make sure the list is ready)
-         */
-        get lines(): any[];
-        /**
-         * Gets or sets a boolean indicating that the TextBlock will be resized to fit its content
-         */
-        get resizeToFit(): boolean;
-        /**
-         * Gets or sets a boolean indicating that the TextBlock will be resized to fit its content
-         */
-        set resizeToFit(value: boolean);
-        /**
-         * Gets or sets a boolean indicating if text must be wrapped
-         */
-        get textWrapping(): TextWrapping | boolean;
-        /**
-         * Gets or sets a boolean indicating if text must be wrapped
-         */
-        set textWrapping(value: TextWrapping | boolean);
-        /**
-         * Gets or sets text to display
-         */
-        get text(): string;
-        /**
-         * Gets or sets text to display
-         */
-        set text(value: string);
-        /**
-         * Gets or sets text horizontal alignment (BABYLON.GUI.Control.HORIZONTAL_ALIGNMENT_CENTER by default)
-         */
-        get textHorizontalAlignment(): number;
-        /**
-         * Gets or sets text horizontal alignment (BABYLON.GUI.Control.HORIZONTAL_ALIGNMENT_CENTER by default)
-         */
-        set textHorizontalAlignment(value: number);
-        /**
-         * Gets or sets text vertical alignment (BABYLON.GUI.Control.VERTICAL_ALIGNMENT_CENTER by default)
-         */
-        get textVerticalAlignment(): number;
-        /**
-         * Gets or sets text vertical alignment (BABYLON.GUI.Control.VERTICAL_ALIGNMENT_CENTER by default)
-         */
-        set textVerticalAlignment(value: number);
-        /**
-         * Gets or sets line spacing value
-         */
-        set lineSpacing(value: string | number);
-        /**
-         * Gets or sets line spacing value
-         */
-        get lineSpacing(): string | number;
-        /**
-         * Gets or sets outlineWidth of the text to display
-         */
-        get outlineWidth(): number;
-        /**
-         * Gets or sets outlineWidth of the text to display
-         */
-        set outlineWidth(value: number);
-        /**
-         * Gets or sets a boolean indicating that text must have underline
-         */
-        get underline(): boolean;
-        /**
-         * Gets or sets a boolean indicating that text must have underline
-         */
-        set underline(value: boolean);
-        /**
-         * Gets or sets an boolean indicating that text must be crossed out
-         */
-        get lineThrough(): boolean;
-        /**
-         * Gets or sets an boolean indicating that text must be crossed out
-         */
-        set lineThrough(value: boolean);
-        /**
-         * If the outline should be applied to the underline/strike-through too. Has different behavior in Edge/Chrome vs Firefox.
-         */
-        get applyOutlineToUnderline(): boolean;
-        set applyOutlineToUnderline(value: boolean);
-        /**
-         * Gets or sets outlineColor of the text to display
-         */
-        get outlineColor(): string;
-        /**
-         * Gets or sets outlineColor of the text to display
-         */
-        set outlineColor(value: string);
-        /**
-         * Gets or sets word divider
-         */
-        get wordDivider(): string;
-        /**
-         * Gets or sets word divider
-         */
-        set wordDivider(value: string);
-        /**
-         * By default, if a text block has text wrapping other than Clip, its width
-         * is not resized even if resizeToFit = true. This parameter forces the width
-         * to be resized.
-         */
-        get forceResizeWidth(): boolean;
-        set forceResizeWidth(value: boolean);
-        /**
-         * Creates a new TextBlock object
-         * @param name defines the name of the control
-         * @param text defines the text to display (empty string by default)
-         */
-        constructor(
-        /**
-         * Defines the name of the control
-         */
-        name?: string | undefined, text?: string);
-        protected _getTypeName(): string;
-        protected _processMeasures(parentMeasure: Measure, context: BABYLON.ICanvasRenderingContext): void;
-        private _drawText;
-        private _drawLine;
-        /**
-         * @internal
-         */
-        _draw(context: BABYLON.ICanvasRenderingContext): void;
-        protected _applyStates(context: BABYLON.ICanvasRenderingContext): void;
-        private _linesTemp;
-        protected _breakLines(refWidth: number, refHeight: number, context: BABYLON.ICanvasRenderingContext): object[];
-        private _htmlElement;
-        protected _parseHTMLText(refWidth: number, refHeight: number, context: BABYLON.ICanvasRenderingContext): string[];
-        protected _parseLine(line: string | undefined, context: BABYLON.ICanvasRenderingContext): object;
-        private _getCharsToRemove;
-        protected _parseLineEllipsis(line: string | undefined, width: number, context: BABYLON.ICanvasRenderingContext): object;
-        private _getTextMetricsWidth;
-        protected _parseLineWordWrap(line: string | undefined, width: number, context: BABYLON.ICanvasRenderingContext): object[];
-        protected _parseLineWordWrapEllipsis(line: string | undefined, width: number, height: number, context: BABYLON.ICanvasRenderingContext): object[];
-        protected _renderLines(context: BABYLON.ICanvasRenderingContext): void;
-        private _computeHeightForLinesOf;
-        isDimensionFullyDefined(dim: "width" | "height"): boolean;
-        /**
-         * Given a width constraint applied on the text block, find the expected height
-         * @returns expected height
-         */
-        computeExpectedHeight(): number;
-        dispose(): void;
-    }
-    /**
-     * Registers the TextBlock class with the type store for serialization support.
-     * Safe to call multiple times; only the first call has an effect.
-     */
-    export function RegisterTextBlock(): void;
-
-
-    /**
-     * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./textBlock.pure" for tree-shakeable, side-effect-free usage.
-     */
-
-
-    /**
-     * Forcing an export so that this code will execute
-     * @internal
-     */
-    const Name = "Statics";
-    /**
-     * Registers GUI static helpers such as {@link Control.AddHeader}.
-     * Safe to call multiple times; only the first call has an effect.
-     */
-    export function RegisterGUIStatics(): void;
-
-
-    /**
-     * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./statics.pure" for tree-shakeable, side-effect-free usage.
-     */
-
-
-    /**
-     * Class used to create a 2D stack panel container
-     */
-    export class StackPanel extends Container {
-        name?: string | undefined;
-        private _isVertical;
-        private _manualWidth;
-        private _manualHeight;
-        private _doNotTrackManualChanges;
-        private _spacing;
-        /**
-         * Gets or sets a boolean indicating that layout warnings should be ignored
-         */
-        ignoreLayoutWarnings: boolean;
-        /** Gets or sets a boolean indicating if the stack panel is vertical or horizontal*/
-        get isVertical(): boolean;
-        set isVertical(value: boolean);
-        /**
-         * Gets or sets the spacing (in pixels) between each child.
-         */
-        get spacing(): number;
-        set spacing(value: number);
-        /**
-         * Gets or sets panel width.
-         * This value should not be set when in horizontal mode as it will be computed automatically
-         */
-        set width(value: string | number);
-        get width(): string | number;
-        /**
-         * Gets or sets panel height.
-         * This value should not be set when in vertical mode as it will be computed automatically
-         */
-        set height(value: string | number);
-        get height(): string | number;
-        /**
-         * Creates a new StackPanel
-         * @param name defines control name
-         */
-        constructor(name?: string | undefined);
-        protected _getTypeName(): string;
-        /**
-         * @internal
-         */
-        protected _preMeasure(parentMeasure: Measure, context: BABYLON.ICanvasRenderingContext): void;
-        protected _additionalProcessing(parentMeasure: Measure, context: BABYLON.ICanvasRenderingContext): void;
-        protected _postMeasure(): void;
-        private _getManualDim;
-        isDimensionFullyDefined(dim: "width" | "height"): boolean;
-        /**
-         * Serializes the current control
-         * @param serializationObject defined the JSON serialized object
+         * Serializes the current button
+         * @param serializationObject defines the JSON serialized object
          * @param force force serialization even if isSerializable === false
          * @param allowCanvas defines if the control is allowed to use a Canvas2D object to serialize
          */
@@ -5230,325 +4778,65 @@ declare namespace BABYLON.GUI {
          * @internal
          */
         _parseFromContent(serializedObject: any, host: AdvancedDynamicTexture): void;
+        /**
+         * Creates a new button made with an image and a text
+         * @param name defines the name of the button
+         * @param text defines the text of the button
+         * @param imageUrl defines the url of the image
+         * @returns a new Button
+         */
+        static CreateImageButton(name: string, text: string, imageUrl: string): Button;
+        /**
+         * Creates a new button made with an image
+         * @param name defines the name of the button
+         * @param imageUrl defines the url of the image
+         * @returns a new Button
+         */
+        static CreateImageOnlyButton(name: string, imageUrl: string): Button;
+        /**
+         * Creates a new button made with a text
+         * @param name defines the name of the button
+         * @param text defines the text of the button
+         * @returns a new Button
+         */
+        static CreateSimpleButton(name: string, text: string): Button;
+        /**
+         * Creates a new button made with an image and a centered text
+         * @param name defines the name of the button
+         * @param text defines the text of the button
+         * @param imageUrl defines the url of the image
+         * @returns a new Button
+         */
+        static CreateImageWithCenterTextButton(name: string, text: string, imageUrl: string): Button;
     }
     /**
-     * Registers the StackPanel class with the type store for serialization support.
+     * Registers the Button class with the type store for serialization support.
      * Safe to call multiple times; only the first call has an effect.
      */
-    export function RegisterStackPanel(): void;
+    export function RegisterButton(): void;
 
 
     /**
      * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./stackPanel.pure" for tree-shakeable, side-effect-free usage.
-     */
-
-
-    /** Class used to create a RadioGroup
-     * which contains groups of radio buttons
-     */
-    export class SelectorGroup {
-        /** name of SelectorGroup */
-        name: string;
-        private _groupPanel;
-        private _selectors;
-        private _groupHeader;
-        /**
-         * Creates a new SelectorGroup
-         * @param name of group, used as a group heading
-         */
-        constructor(
-        /** name of SelectorGroup */
-        name: string);
-        /** Gets the groupPanel of the SelectorGroup  */
-        get groupPanel(): StackPanel;
-        /** Gets the selectors array */
-        get selectors(): StackPanel[];
-        /** Gets and sets the group header */
-        get header(): string;
-        set header(label: string);
-        /**
-         * @internal
-         */
-        private _addGroupHeader;
-        /**
-         * @internal
-         */
-        _getSelector(selectorNb: number): StackPanel | undefined;
-        /** Removes the selector at the given position
-         * @param selectorNb the position of the selector within the group
-         */
-        removeSelector(selectorNb: number): void;
-    }
-    /** Class used to create a CheckboxGroup
-     * which contains groups of checkbox buttons
-     */
-    export class CheckboxGroup extends SelectorGroup {
-        /** Adds a checkbox as a control
-         * @param text is the label for the selector
-         * @param func is the function called when the Selector is checked
-         * @param checked is true when Selector is checked
-         */
-        addCheckbox(text: string, func?: (s: boolean) => void, checked?: boolean): void;
-        /**
-         * @internal
-         */
-        _setSelectorLabel(selectorNb: number, label: string): void;
-        /**
-         * @internal
-         */
-        _setSelectorLabelColor(selectorNb: number, color: string): void;
-        /**
-         * @internal
-         */
-        _setSelectorButtonColor(selectorNb: number, color: string): void;
-        /**
-         * @internal
-         */
-        _setSelectorButtonBackground(selectorNb: number, color: string): void;
-    }
-    /** Class used to create a RadioGroup
-     * which contains groups of radio buttons
-     */
-    export class RadioGroup extends SelectorGroup {
-        private _selectNb;
-        /** Adds a radio button as a control
-         * @param label is the label for the selector
-         * @param func is the function called when the Selector is checked
-         * @param checked is true when Selector is checked
-         */
-        addRadio(label: string, func?: (n: number) => void, checked?: boolean): void;
-        /**
-         * @internal
-         */
-        _setSelectorLabel(selectorNb: number, label: string): void;
-        /**
-         * @internal
-         */
-        _setSelectorLabelColor(selectorNb: number, color: string): void;
-        /**
-         * @internal
-         */
-        _setSelectorButtonColor(selectorNb: number, color: string): void;
-        /**
-         * @internal
-         */
-        _setSelectorButtonBackground(selectorNb: number, color: string): void;
-    }
-    /** Class used to create a SliderGroup
-     * which contains groups of slider buttons
-     */
-    export class SliderGroup extends SelectorGroup {
-        /**
-         * Adds a slider to the SelectorGroup
-         * @param label is the label for the SliderBar
-         * @param func is the function called when the Slider moves
-         * @param unit is a string describing the units used, eg degrees or metres
-         * @param min is the minimum value for the Slider
-         * @param max is the maximum value for the Slider
-         * @param value is the start value for the Slider between min and max
-         * @param onValueChange is the function used to format the value displayed, eg radians to degrees
-         */
-        addSlider(label: string, func?: (v: number) => void, unit?: string, min?: number, max?: number, value?: number, onValueChange?: (v: number) => number): void;
-        /**
-         * @internal
-         */
-        _setSelectorLabel(selectorNb: number, label: string): void;
-        /**
-         * @internal
-         */
-        _setSelectorLabelColor(selectorNb: number, color: string): void;
-        /**
-         * @internal
-         */
-        _setSelectorButtonColor(selectorNb: number, color: string): void;
-        /**
-         * @internal
-         */
-        _setSelectorButtonBackground(selectorNb: number, color: string): void;
-    }
-    /** Class used to hold the controls for the checkboxes, radio buttons and sliders
-     * @see https://doc.babylonjs.com/features/featuresDeepDive/gui/selector
-     */
-    export class SelectionPanel extends Rectangle {
-        /** name of SelectionPanel */
-        name: string;
-        /** an array of SelectionGroups */
-        groups: SelectorGroup[];
-        private _panel;
-        private _buttonColor;
-        private _buttonBackground;
-        private _headerColor;
-        private _barColor;
-        private _barHeight;
-        private _spacerHeight;
-        private _labelColor;
-        private _groups;
-        private _bars;
-        /**
-         * Creates a new SelectionPanel
-         * @param name of SelectionPanel
-         * @param groups is an array of SelectionGroups
-         */
-        constructor(
-        /** name of SelectionPanel */
-        name: string, 
-        /** an array of SelectionGroups */
-        groups?: SelectorGroup[]);
-        protected _getTypeName(): string;
-        /** Gets the (stack) panel of the SelectionPanel  */
-        get panel(): StackPanel;
-        /** Gets or sets the headerColor */
-        get headerColor(): string;
-        set headerColor(color: string);
-        private _setHeaderColor;
-        /** Gets or sets the button color */
-        get buttonColor(): string;
-        set buttonColor(color: string);
-        private _setbuttonColor;
-        /** Gets or sets the label color */
-        get labelColor(): string;
-        set labelColor(color: string);
-        private _setLabelColor;
-        /** Gets or sets the button background */
-        get buttonBackground(): string;
-        set buttonBackground(color: string);
-        private _setButtonBackground;
-        /** Gets or sets the color of separator bar */
-        get barColor(): string;
-        set barColor(color: string);
-        private _setBarColor;
-        /** Gets or sets the height of separator bar */
-        get barHeight(): string;
-        set barHeight(value: string);
-        private _setBarHeight;
-        /** Gets or sets the height of spacers*/
-        get spacerHeight(): string;
-        set spacerHeight(value: string);
-        private _setSpacerHeight;
-        /** Adds a bar between groups */
-        private _addSpacer;
-        /** Add a group to the selection panel
-         * @param group is the selector group to add
-         */
-        addGroup(group: SelectorGroup): void;
-        /** Remove the group from the given position
-         * @param groupNb is the position of the group in the list
-         */
-        removeGroup(groupNb: number): void;
-        /** Change a group header label
-         * @param label is the new group header label
-         * @param groupNb is the number of the group to relabel
-         * */
-        setHeaderName(label: string, groupNb: number): void;
-        /** Change selector label to the one given
-         * @param label is the new selector label
-         * @param groupNb is the number of the groupcontaining the selector
-         * @param selectorNb is the number of the selector within a group to relabel
-         * */
-        relabel(label: string, groupNb: number, selectorNb: number): void;
-        /** For a given group position remove the selector at the given position
-         * @param groupNb is the number of the group to remove the selector from
-         * @param selectorNb is the number of the selector within the group
-         */
-        removeFromGroupSelector(groupNb: number, selectorNb: number): void;
-        /** For a given group position of correct type add a checkbox button
-         * @param groupNb is the number of the group to remove the selector from
-         * @param label is the label for the selector
-         * @param func is the function called when the Selector is checked
-         * @param checked is true when Selector is checked
-         */
-        addToGroupCheckbox(groupNb: number, label: string, func?: () => void, checked?: boolean): void;
-        /** For a given group position of correct type add a radio button
-         * @param groupNb is the number of the group to remove the selector from
-         * @param label is the label for the selector
-         * @param func is the function called when the Selector is checked
-         * @param checked is true when Selector is checked
-         */
-        addToGroupRadio(groupNb: number, label: string, func?: () => void, checked?: boolean): void;
-        /**
-         * For a given slider group add a slider
-         * @param groupNb is the number of the group to add the slider to
-         * @param label is the label for the Slider
-         * @param func is the function called when the Slider moves
-         * @param unit is a string describing the units used, eg degrees or metres
-         * @param min is the minimum value for the Slider
-         * @param max is the maximum value for the Slider
-         * @param value is the start value for the Slider between min and max
-         * @param onVal is the function used to format the value displayed, eg radians to degrees
-         */
-        addToGroupSlider(groupNb: number, label: string, func?: () => void, unit?: string, min?: number, max?: number, value?: number, onVal?: (v: number) => number): void;
-    }
-
-
-    /** Class used to create rectangle container */
-    export class Rectangle extends Container {
-        name?: string | undefined;
-        private _thickness;
-        private _cornerRadius;
-        private _cachedRadius;
-        /** Gets or sets border thickness */
-        get thickness(): number;
-        set thickness(value: number);
-        /** Gets or sets the corner radius of all angles */
-        get cornerRadius(): number;
-        set cornerRadius(value: number);
-        /** Gets or sets the corner radius top left angle */
-        get cornerRadiusX(): number;
-        set cornerRadiusX(value: number);
-        /** Gets or sets the corner radius top right angle */
-        get cornerRadiusY(): number;
-        set cornerRadiusY(value: number);
-        /** Gets or sets the corner radius bottom left angle */
-        get cornerRadiusZ(): number;
-        set cornerRadiusZ(value: number);
-        /** Gets or sets the corner radius bottom right angle */
-        get cornerRadiusW(): number;
-        set cornerRadiusW(value: number);
-        /**
-         * Creates a new Rectangle
-         * @param name defines the control name
-         */
-        constructor(name?: string | undefined);
-        protected _getTypeName(): string;
-        /** @internal */
-        protected _computeAdditionalOffsetX(): number;
-        /** @internal */
-        protected _computeAdditionalOffsetY(): number;
-        protected _getRectangleFill(context: BABYLON.ICanvasRenderingContext): string | CanvasGradient;
-        protected _localDraw(context: BABYLON.ICanvasRenderingContext): void;
-        protected _additionalProcessing(parentMeasure: Measure, context: BABYLON.ICanvasRenderingContext): void;
-        private _drawRoundedRect;
-        protected _clipForChildren(context: BABYLON.ICanvasRenderingContext): void;
-    }
-    /**
-     * Registers the Rectangle class with the type store for serialization support.
-     * Safe to call multiple times; only the first call has an effect.
-     */
-    export function RegisterRectangle(): void;
-
-
-    /**
-     * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./rectangle.pure" for tree-shakeable, side-effect-free usage.
+     * Import "./checkbox.pure" for tree-shakeable, side-effect-free usage.
      */
 
 
     /**
-     * Class used to create radio button controls
+     * Class used to represent a 2D checkbox
      */
-    export class RadioButton extends Control {
+    export class Checkbox extends Control {
         name?: string | undefined;
         private _isChecked;
         private _background;
         private _checkSizeRatio;
         private _thickness;
-        /** Gets or sets border thickness */
+        /** Gets or sets border thickness  */
         get thickness(): number;
         set thickness(value: number);
-        /** Gets or sets group name */
-        group: string;
-        /** BABYLON.Observable raised when isChecked is changed */
+        /**
+         * BABYLON.Observable raised when isChecked property changes
+         */
         onIsCheckedChangedObservable: BABYLON.Observable<boolean>;
         /** Gets or sets a value indicating the ratio between overall size and check size */
         get checkSizeRatio(): number;
@@ -5560,937 +4848,236 @@ declare namespace BABYLON.GUI {
         get isChecked(): boolean;
         set isChecked(value: boolean);
         /**
-         * Creates a new RadioButton
+         * Creates a new CheckBox
          * @param name defines the control name
          */
         constructor(name?: string | undefined);
         protected _getTypeName(): string;
+        /**
+         * @internal
+         */
         _draw(context: BABYLON.ICanvasRenderingContext): void;
+        /**
+         * @internal
+         */
         _onPointerDown(target: Control, coordinates: BABYLON.Vector2, pointerId: number, buttonIndex: number, pi: BABYLON.PointerInfoBase): boolean;
         /**
-         * Utility function to easily create a radio button with a header
+         * Utility function to easily create a checkbox with a header
          * @param title defines the label to use for the header
-         * @param group defines the group to use for the radio button
-         * @param isChecked defines the initial state of the radio button
          * @param onValueChanged defines the callback to call when value changes
-         * @returns a StackPanel containing the radio button and a textBlock
+         * @returns a StackPanel containing the checkbox and a textBlock
          */
-        static AddRadioButtonWithHeader(title: string, group: string, isChecked: boolean, onValueChanged: (button: RadioButton, value: boolean) => void): StackPanel;
+        static AddCheckBoxWithHeader(title: string, onValueChanged: (value: boolean) => void): StackPanel;
     }
     /**
-     * Registers the RadioButton class with the type store for serialization support.
+     * Registers the Checkbox class with the type store for serialization support.
      * Safe to call multiple times; only the first call has an effect.
      */
-    export function RegisterRadioButton(): void;
+    export function RegisterCheckbox(): void;
 
 
     /**
      * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./radioButton.pure" for tree-shakeable, side-effect-free usage.
+     * Import "./colorpicker.pure" for tree-shakeable, side-effect-free usage.
      */
 
 
-    /** Pure barrel — re-exports only side-effect-free modules */
-
-
-    /**
-     * Class used to create multi line control
-     */
-    export class MultiLine extends Control {
+    /** Class used to create color pickers */
+    export class ColorPicker extends Control {
         name?: string | undefined;
-        private _lineWidth;
-        private _dash;
-        private _points;
-        private _minX;
-        private _minY;
-        private _maxX;
-        private _maxY;
+        private static _Epsilon;
+        private _colorWheelCanvas;
+        private _value;
+        private _tmpColor;
+        private _pointerStartedOnSquare;
+        private _pointerStartedOnWheel;
+        private _squareLeft;
+        private _squareTop;
+        private _squareSize;
+        private _h;
+        private _s;
+        private _v;
+        private _lastPointerDownId;
         /**
-         * Creates a new MultiLine
-         * @param name defines the control name
+         * BABYLON.Observable raised when the value changes
          */
-        constructor(name?: string | undefined);
-        /** Gets or sets dash pattern */
-        get dash(): Array<number>;
-        set dash(value: Array<number>);
+        onValueChangedObservable: BABYLON.Observable<BABYLON.Color3>;
+        /** Gets or sets the color of the color picker */
+        get value(): BABYLON.Color3;
+        set value(value: BABYLON.Color3);
         /**
-         * Gets point stored at specified index
-         * @param index defines the index to look for
-         * @returns the requested point if found
+         * Gets or sets control width
+         * @see https://doc.babylonjs.com/features/featuresDeepDive/gui/gui#position-and-size
          */
-        getAt(index: number): MultiLinePoint;
-        /** Function called when a point is updated */
-        onPointUpdate: () => void;
-        /**
-         * Adds new points to the point collection
-         * @param items defines the list of items (mesh, control or 2d coordinates) to add
-         * @returns the list of created MultiLinePoint
-         */
-        add(...items: (AbstractMesh | Control | {
-            x: string | number;
-            y: string | number;
-        })[]): MultiLinePoint[];
-        /**
-         * Adds a new point to the point collection
-         * @param item defines the item (mesh, control or 2d coordinates) to add
-         * @returns the created MultiLinePoint
-         */
-        push(item?: BABYLON.AbstractMesh | Control | {
-            x: string | number;
-            y: string | number;
-        }): MultiLinePoint;
-        /**
-         * Remove a specific value or point from the active point collection
-         * @param value defines the value or point to remove
-         */
-        remove(value: number | MultiLinePoint): void;
-        /**
-         * Resets this object to initial state (no point)
-         */
-        reset(): void;
-        /**
-         * Resets all links
-         */
-        resetLinks(): void;
-        /** Gets or sets line width */
-        get lineWidth(): number;
-        set lineWidth(value: number);
-        set horizontalAlignment(value: number);
-        set verticalAlignment(value: number);
-        protected _getTypeName(): string;
-        _draw(context: BABYLON.ICanvasRenderingContext): void;
-        protected _additionalProcessing(): void;
-        _measure(): void;
-        protected _computeAlignment(): void;
-        dispose(): void;
-    }
-    /**
-     * Registers the MultiLine class with the type store for serialization support.
-     * Safe to call multiple times; only the first call has an effect.
-     */
-    export function RegisterMultiLine(): void;
-
-
-    /**
-     * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./multiLine.pure" for tree-shakeable, side-effect-free usage.
-     */
-
-
-    /** Class used to render 2D lines */
-    export class Line extends Control {
-        name?: string | undefined;
-        private _lineWidth;
-        /** @internal */
-        _x1: ValueAndUnit;
-        /** @internal */
-        _y1: ValueAndUnit;
-        /** @internal */
-        _x2: ValueAndUnit;
-        /** @internal */
-        _y2: ValueAndUnit;
-        private _dash;
-        private _connectedControl;
-        private _connectedControlDirtyObserver;
-        /** Gets or sets the dash pattern */
-        get dash(): Array<number>;
-        set dash(value: Array<number>);
-        /** Gets or sets the control connected with the line end */
-        get connectedControl(): Control;
-        set connectedControl(value: Control);
-        /** Gets or sets start coordinates on X axis */
-        get x1(): string | number;
-        set x1(value: string | number);
-        /** Gets or sets start coordinates on Y axis */
-        get y1(): string | number;
-        set y1(value: string | number);
-        /** Gets or sets end coordinates on X axis */
-        get x2(): string | number;
-        set x2(value: string | number);
-        /** Gets or sets end coordinates on Y axis */
-        get y2(): string | number;
-        set y2(value: string | number);
-        /** Gets or sets line width */
-        get lineWidth(): number;
-        set lineWidth(value: number);
-        /** Gets or sets horizontal alignment */
-        set horizontalAlignment(value: number);
-        /** Gets or sets vertical alignment */
-        set verticalAlignment(value: number);
-        /** @internal */
-        get _effectiveX2(): number;
-        /** @internal */
-        get _effectiveY2(): number;
-        /**
-         * Creates a new Line
-         * @param name defines the control name
-         */
-        constructor(name?: string | undefined);
-        protected _getTypeName(): string;
-        _draw(context: BABYLON.ICanvasRenderingContext): void;
-        _measure(): void;
-        protected _preMeasure(parentMeasure: Measure): void;
-        _layout(parentMeasure: Measure, context: BABYLON.ICanvasRenderingContext): boolean;
-        protected _computeAlignment(parentMeasure: Measure): void;
-        /**
-         * Move one end of the line given 3D cartesian coordinates.
-         * @param position Targeted world position
-         * @param scene BABYLON.Scene
-         * @param end (opt) Set to true to assign x2 and y2 coordinates of the line. Default assign to x1 and y1.
-         */
-        moveToVector3(position: BABYLON.Vector3, scene: BABYLON.Scene, end?: boolean): void;
-        /**
-         * Move one end of the line to a position in screen absolute space.
-         * @param projectedPosition Position in screen absolute space (X, Y)
-         * @param end (opt) Set to true to assign x2 and y2 coordinates of the line. Default assign to x1 and y1.
-         */
-        _moveToProjectedPosition(projectedPosition: BABYLON.Vector3, end?: boolean): void;
-    }
-    /**
-     * Registers the Line class with the type store for serialization support.
-     * Safe to call multiple times; only the first call has an effect.
-     */
-    export function RegisterLine(): void;
-
-
-    /**
-     * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./line.pure" for tree-shakeable, side-effect-free usage.
-     */
-
-
-    /**
-     * Class used to create input text control
-     */
-    export class InputTextArea extends InputText {
-        name?: string | undefined;
-        private _textHorizontalAlignment;
-        private _textVerticalAlignment;
-        private _prevText;
-        private _lines;
-        private _lineSpacing;
-        private _maxHeight;
-        private _clipTextTop;
-        private _clipTextLeft;
-        private _cursorInfo;
-        private _highlightCursorInfo;
-        /**
-         * An event triggered after the text was broken up into lines
-         */
-        onLinesReadyObservable: BABYLON.Observable<InputTextArea>;
-        /** @internal */
-        _connectedVirtualKeyboard: BABYLON.Nullable<VirtualKeyboard>;
-        private _contextForBreakLines;
-        private _clickedCoordinateX;
-        private _clickedCoordinateY;
-        private _availableWidth;
-        private _availableHeight;
-        private _scrollTop;
-        private _autoStretchHeight;
-        /** Gets or sets a boolean indicating if the control can auto stretch its height to adapt to the text */
-        get autoStretchHeight(): boolean;
-        set autoStretchHeight(value: boolean);
-        set height(value: string | number);
-        get maxHeight(): string | number;
-        /** Gets the maximum width allowed by the control in pixels */
-        get maxHeightInPixels(): number;
-        set maxHeight(value: string | number);
-        /**
-         * Creates a new InputTextArea
-         * @param name defines the control name
-         * @param text defines the text of the control
-         */
-        constructor(name?: string | undefined, text?: string);
-        protected _getTypeName(): string;
-        /**
-         * Handles the keyboard event
-         * @param evt Defines the KeyboardEvent
-         */
-        processKeyboard(evt: BABYLON.IKeyboardEvent): void;
-        /**
-         * Process the last keyboard input
-         *
-         * @param code The ascii input number
-         * @param key The key string representation
-         * @param evt The keyboard event emits with input
-         * @internal
-         */
-        alternativeProcessKey(code: string, key?: string, evt?: BABYLON.IKeyboardEvent): void;
-        protected _parseLineWordWrap(line: string | undefined, width: number, context: BABYLON.ICanvasRenderingContext): {
-            text: string;
-            width: number;
-            lineEnding: string;
-        }[];
-        protected _breakLines(refWidth: number, context: BABYLON.ICanvasRenderingContext): object[];
-        protected _parseLine(line: string | undefined, context: BABYLON.ICanvasRenderingContext): {
-            text: string;
-            width: number;
-            lineEnding: string;
-        };
-        /**
-         * Processing of child right before the parent measurement update
-         *
-         * @param parentMeasure The parent measure
-         * @param context The rendering canvas
-         * @internal
-         */
-        protected _preMeasure(parentMeasure: Measure, context: BABYLON.ICanvasRenderingContext): void;
-        protected _textHasChanged(): void;
-        private _computeScroll;
-        /**
-         * Processing of child after the parent measurement update
-         *
-         * @internal
-         */
-        protected _additionalProcessing(): void;
-        private _drawText;
-        /**
-         * Copy the text in the clipboard
-         *
-         * @param ev The clipboard event
-         * @internal
-         */
-        protected _onCopyText(ev: ClipboardEvent): void;
-        /**
-         * Cut the text and copy it in the clipboard
-         *
-         * @param ev The clipboard event
-         * @internal
-         */
-        protected _onCutText(ev: ClipboardEvent): void;
-        /**
-         * Paste the copied text from the clipboard
-         *
-         * @param ev The clipboard event
-         * @internal
-         */
-        protected _onPasteText(ev: ClipboardEvent): void;
-        _draw(context: BABYLON.ICanvasRenderingContext): void;
-        private _resetBlinking;
-        _onPointerDown(target: Control, coordinates: BABYLON.Vector2, pointerId: number, buttonIndex: number, pi: BABYLON.PointerInfoBase): boolean;
-        _onPointerMove(target: Control, coordinates: BABYLON.Vector2, pointerId: number, pi: BABYLON.PointerInfoBase): void;
-        /**
-         * Apply the correct position of cursor according to current modification
-         */
-        private _updateCursorPosition;
-        /**
-         * Update all values of cursor information based on cursorIndex value
-         *
-         * @param offset The index to take care of
-         * @internal
-         */
-        protected _updateValueFromCursorIndex(offset: number): void;
-        /**
-         * Select the word immediatly under the cursor on double click
-         *
-         * @param _evt Pointer informations of double click
-         * @internal
-         */
-        protected _processDblClick(_evt: BABYLON.PointerInfo): void;
-        /** @internal */
-        selectAllText(): void;
-        dispose(): void;
-    }
-    /**
-     * Registers the InputTextArea class with the type store for serialization support.
-     * Safe to call multiple times; only the first call has an effect.
-     */
-    export function RegisterInputTextArea(): void;
-
-
-    /**
-     * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./inputTextArea.pure" for tree-shakeable, side-effect-free usage.
-     */
-
-
-    /**
-     * Class used to create input text control
-     */
-    export class InputText extends Control {
-        name?: string | undefined;
-        protected _textWrapper: TextWrapper;
-        protected _placeholderText: string;
-        protected _background: string;
-        protected _focusedBackground: string;
-        protected _placeholderColor: string;
-        protected _thickness: number;
-        protected _margin: ValueAndUnit;
-        protected _autoStretchWidth: boolean;
-        protected _maxWidth: ValueAndUnit;
-        /** the type of device that most recently focused the input: "mouse", "touch" or "pen" */
-        protected _focusedBy: string;
-        protected _blinkTimeout: number;
-        protected _blinkIsEven: boolean;
-        private _cursorOffset;
-        protected _scrollLeft: BABYLON.Nullable<number>;
-        protected _textWidth: number;
-        protected _clickedCoordinate: BABYLON.Nullable<number>;
-        protected _deadKey: boolean;
-        protected _addKey: boolean;
-        protected _currentKey: string;
-        protected _isTextHighlightOn: boolean;
-        protected _textHighlightColor: string;
-        protected _highlighterOpacity: number;
-        protected _highlightedText: string;
-        private _startHighlightIndex;
-        private _endHighlightIndex;
-        private _cursorIndex;
-        private _outlineWidth;
-        private _outlineColor;
-        protected _onFocusSelectAll: boolean;
-        protected _isPointerDown: boolean;
-        protected _onClipboardObserver: BABYLON.Nullable<BABYLON.Observer<BABYLON.ClipboardInfo>>;
-        protected _onPointerDblTapObserver: BABYLON.Nullable<BABYLON.Observer<BABYLON.PointerInfo>>;
-        /** @internal */
-        _connectedVirtualKeyboard: BABYLON.Nullable<VirtualKeyboard>;
-        /** Gets or sets a string representing the message displayed on mobile when the control gets the focus */
-        promptMessage: string;
-        /** Force disable prompt on mobile device */
-        disableMobilePrompt: boolean;
-        /**
-         * Gets or sets outlineWidth of the text to display
-         */
-        get outlineWidth(): number;
-        set outlineWidth(value: number);
-        /**
-         * Gets or sets outlineColor of the text to display
-         */
-        get outlineColor(): string;
-        set outlineColor(value: string);
-        /** BABYLON.Observable raised when the text changes */
-        onTextChangedObservable: BABYLON.Observable<InputText>;
-        /** BABYLON.Observable raised just before an entered character is to be added */
-        onBeforeKeyAddObservable: BABYLON.Observable<InputText>;
-        /** BABYLON.Observable raised when the text is highlighted */
-        onTextHighlightObservable: BABYLON.Observable<InputText>;
-        /** BABYLON.Observable raised when copy event is triggered */
-        onTextCopyObservable: BABYLON.Observable<InputText>;
-        /** BABYLON.Observable raised when cut event is triggered */
-        onTextCutObservable: BABYLON.Observable<InputText>;
-        /** BABYLON.Observable raised when paste event is triggered */
-        onTextPasteObservable: BABYLON.Observable<InputText>;
-        /** Gets or sets the maximum width allowed by the control */
-        get maxWidth(): string | number;
-        /** Gets the maximum width allowed by the control in pixels */
-        get maxWidthInPixels(): number;
-        set maxWidth(value: string | number);
-        /**
-         * Gets or sets the text highlighter transparency; default: 0.4
-         * @deprecated Please use highlighterOpacity instead
-         */
-        get highligherOpacity(): number;
-        set highligherOpacity(value: number);
-        /**
-         * Gets or sets the text highlighter transparency; default: 0.4
-         */
-        get highlighterOpacity(): number;
-        set highlighterOpacity(value: number);
-        /** Gets or sets a boolean indicating whether to select complete text by default on input focus */
-        get onFocusSelectAll(): boolean;
-        set onFocusSelectAll(value: boolean);
-        /** Gets or sets the text hightlight color */
-        get textHighlightColor(): string;
-        set textHighlightColor(value: string);
-        /** Gets or sets control margin */
-        get margin(): string;
-        /** Gets control margin in pixels */
-        get marginInPixels(): number;
-        set margin(value: string);
-        /** Gets or sets a boolean indicating if the control can auto stretch its width to adapt to the text */
-        get autoStretchWidth(): boolean;
-        set autoStretchWidth(value: boolean);
-        /** Gets or sets border thickness */
-        get thickness(): number;
-        set thickness(value: number);
-        /** Gets or sets the background color when focused */
-        get focusedBackground(): string;
-        set focusedBackground(value: string);
-        /** Gets or sets the background color when focused */
-        set focusedColor(value: string);
-        /** Gets or sets the background color */
-        get background(): string;
-        set background(value: string);
-        /** Gets or sets the placeholder color */
-        get placeholderColor(): string;
-        set placeholderColor(value: string);
-        /** Gets or sets the text displayed when the control is empty */
-        get placeholderText(): string;
-        set placeholderText(value: string);
-        /** Gets or sets the dead key. 0 to disable. */
-        get deadKey(): boolean;
-        set deadKey(flag: boolean);
-        /** Gets or sets the highlight text */
-        get highlightedText(): string;
-        set highlightedText(text: string);
-        /** Gets or sets if the current key should be added */
-        get addKey(): boolean;
-        set addKey(flag: boolean);
-        /** Gets or sets the value of the current key being entered */
-        get currentKey(): string;
-        set currentKey(key: string);
-        /** Gets or sets the text displayed in the control */
-        get text(): string;
-        set text(value: string);
-        protected _textHasChanged(): void;
-        protected _applyStates(context: BABYLON.ICanvasRenderingContext): void;
-        /** Gets or sets control width */
         get width(): string | number;
         set width(value: string | number);
         /**
-         * Creates a new InputText
-         * @param name defines the control name
-         * @param text defines the text of the control
+         * Gets or sets control height
+         * @see https://doc.babylonjs.com/features/featuresDeepDive/gui/gui#position-and-size
          */
-        constructor(name?: string | undefined, text?: string);
-        /** @internal */
-        onBlur(): void;
-        /** @internal */
-        onFocus(): void;
+        get height(): string | number;
+        /** Gets or sets control height */
+        set height(value: string | number);
+        /** Gets or sets control size */
+        get size(): string | number;
+        set size(value: string | number);
+        /**
+         * Creates a new ColorPicker
+         * @param name defines the control name
+         */
+        constructor(name?: string | undefined);
         protected _getTypeName(): string;
         /**
-         * Function called to get the list of controls that should not steal the focus from this control
-         * @returns an array of controls
+         * @internal
          */
-        keepsFocusWith(): BABYLON.Nullable<Control[]>;
+        protected _preMeasure(parentMeasure: Measure): void;
+        private _updateSquareProps;
+        private _drawGradientSquare;
+        private _drawCircle;
+        private _createColorWheelCanvas;
         /**
          * @internal
          */
-        processKey(keyCode: number, key?: string, evt?: BABYLON.IKeyboardEvent): void;
-        /**
-         * @internal
-         */
-        protected _updateValueFromCursorIndex(offset: number): void;
-        /**
-         * @internal
-         */
-        protected _processDblClick(evt: BABYLON.PointerInfo): void;
-        /**
-         * Allow the user to select all text
-         */
-        selectAllText(): void;
-        /**
-         * Handles the keyboard event
-         * @param evt Defines the KeyboardEvent
-         */
-        processKeyboard(evt: BABYLON.IKeyboardEvent): void;
-        /**
-         * @internal
-         */
-        protected _onCopyText(ev: ClipboardEvent): void;
-        /**
-         * @internal
-         */
-        protected _onCutText(ev: ClipboardEvent): void;
-        /**
-         * @internal
-         */
-        protected _onPasteText(ev: ClipboardEvent): void;
         _draw(context: BABYLON.ICanvasRenderingContext): void;
+        private _pointerIsDown;
+        private _updateValueFromPointer;
+        private _isPointOnSquare;
+        private _isPointOnWheel;
         _onPointerDown(target: Control, coordinates: BABYLON.Vector2, pointerId: number, buttonIndex: number, pi: BABYLON.PointerInfoBase): boolean;
         _onPointerMove(target: Control, coordinates: BABYLON.Vector2, pointerId: number, pi: BABYLON.PointerInfoBase): void;
-        _onPointerUp(target: Control, coordinates: BABYLON.Vector2, pointerId: number, buttonIndex: number, notifyClick: boolean): void;
-        protected _beforeRenderText(textWrapper: TextWrapper): TextWrapper;
-        /** @internal */
-        private set isTextHighlightOn(value);
-        /** @internal */
-        private get isTextHighlightOn();
-        dispose(): void;
-    }
-    /**
-     * Registers the InputText class with the type store for serialization support.
-     * Safe to call multiple times; only the first call has an effect.
-     */
-    export function RegisterInputText(): void;
-
-
-    /**
-     * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./inputText.pure" for tree-shakeable, side-effect-free usage.
-     */
-
-
-    /**
-     * Class used to create a password control
-     */
-    export class InputPassword extends InputText {
-        protected _getTypeName(): string;
-        protected _beforeRenderText(textWrapper: TextWrapper): TextWrapper;
-    }
-    /**
-     * Registers the InputPassword class with the type store for serialization support.
-     * Safe to call multiple times; only the first call has an effect.
-     */
-    export function RegisterInputPassword(): void;
-
-
-    /**
-     * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./inputPassword.pure" for tree-shakeable, side-effect-free usage.
-     */
-
-
-
-
-    /**
-     * Class used to create 2D images
-     */
-    export class Image extends Control {
-        name?: string | undefined;
+        _onPointerUp(target: Control, coordinates: BABYLON.Vector2, pointerId: number, buttonIndex: number, notifyClick: boolean, pi: BABYLON.PointerInfoBase): void;
+        _onCanvasBlur(): void;
         /**
-         *  Specifies an alternate text for the image, if the image for some reason cannot be displayed.
+         * This function expands the color picker by creating a color picker dialog with manual
+         * color value input and the ability to save colors into an array to be used later in
+         * subsequent launches of the dialogue.
+         * @param advancedTexture defines the AdvancedDynamicTexture the dialog is assigned to
+         * @param options defines size for dialog and options for saved colors. Also accepts last color picked as hex string and saved colors array as hex strings.
+         * @param options.pickerWidth
+         * @param options.pickerHeight
+         * @param options.headerHeight
+         * @param options.lastColor
+         * @param options.swatchLimit
+         * @param options.numSwatchesPerLine
+         * @param options.savedColors
+         * @returns picked color as a hex string and the saved colors array as hex strings.
          */
-        alt?: string;
-        private _workingCanvas;
-        private _domImage;
-        private _imageWidth;
-        private _imageHeight;
-        private _loaded;
-        private _stretch;
-        private _source;
-        private _autoScale;
-        private _sourceLeft;
-        private _sourceTop;
-        private _sourceWidth;
-        private _sourceHeight;
-        private _svgAttributesComputationCompleted;
-        private _isSVG;
-        private _cellWidth;
-        private _cellHeight;
-        private _cellId;
-        private _sliceLeft;
-        private _sliceRight;
-        private _sliceTop;
-        private _sliceBottom;
-        private _populateNinePatchSlicesFromImage;
-        private _detectPointerOnOpaqueOnly;
-        private _imageDataCache;
-        /**
-         * Cache of images to avoid loading the same image multiple times
-         */
-        static SourceImgCache: Map<string, {
-            img: BABYLON.IImage;
-            timesUsed: number;
-            loaded: boolean;
-            waitingForLoadCallback: Array<() => void>;
+        static ShowPickerDialogAsync(advancedTexture: AdvancedDynamicTexture, options: {
+            pickerWidth?: string;
+            pickerHeight?: string;
+            headerHeight?: string;
+            lastColor?: string;
+            swatchLimit?: number;
+            numSwatchesPerLine?: number;
+            savedColors?: Array<string>;
+        }): Promise<{
+            savedColors?: string[];
+            pickedColor: string;
         }>;
-        /**
-         * BABYLON.Observable notified when the content is loaded
-         */
-        onImageLoadedObservable: BABYLON.Observable<Image>;
-        /**
-         * BABYLON.Observable notified when _sourceLeft, _sourceTop, _sourceWidth and _sourceHeight are computed
-         */
-        onSVGAttributesComputedObservable: BABYLON.Observable<Image>;
-        /**
-         * Gets or sets the referrer policy to apply on the img element load request.
-         * You should set referrerPolicy before set the source of the image if you want to ensure the header will be present on the xhr loading request
-         */
-        referrerPolicy: BABYLON.Nullable<ReferrerPolicy>;
-        /**
-         * Gets a boolean indicating that the content is loaded
-         */
-        get isLoaded(): boolean;
-        isReady(): boolean;
-        /**
-         * Gets or sets a boolean indicating if pointers should only be validated on pixels with alpha > 0.
-         * Beware using this as this will consume more memory as the image has to be stored twice
-         */
-        get detectPointerOnOpaqueOnly(): boolean;
-        set detectPointerOnOpaqueOnly(value: boolean);
-        /**
-         * Gets or sets the left value for slicing (9-patch)
-         */
-        get sliceLeft(): number;
-        set sliceLeft(value: number);
-        /**
-         * Gets or sets the right value for slicing (9-patch)
-         */
-        get sliceRight(): number;
-        set sliceRight(value: number);
-        /**
-         * Gets or sets the top value for slicing (9-patch)
-         */
-        get sliceTop(): number;
-        set sliceTop(value: number);
-        /**
-         * Gets or sets the bottom value for slicing (9-patch)
-         */
-        get sliceBottom(): number;
-        set sliceBottom(value: number);
-        /**
-         * Gets or sets the left coordinate in the source image
-         */
-        get sourceLeft(): number;
-        set sourceLeft(value: number);
-        /**
-         * Gets or sets the top coordinate in the source image
-         */
-        get sourceTop(): number;
-        set sourceTop(value: number);
-        /**
-         * Gets or sets the width to capture in the source image
-         */
-        get sourceWidth(): number;
-        set sourceWidth(value: number);
-        /**
-         * Gets or sets the height to capture in the source image
-         */
-        get sourceHeight(): number;
-        set sourceHeight(value: number);
-        /**
-         * Gets the image width
-         */
-        get imageWidth(): number;
-        /**
-         * Gets the image height
-         */
-        get imageHeight(): number;
-        /**
-         * Gets or sets a boolean indicating if nine patch slices (left, top, right, bottom) should be read from image data
-         */
-        get populateNinePatchSlicesFromImage(): boolean;
-        set populateNinePatchSlicesFromImage(value: boolean);
-        /** Indicates if the format of the image is SVG */
-        get isSVG(): boolean;
-        /** Gets the status of the SVG attributes computation (sourceLeft, sourceTop, sourceWidth, sourceHeight) */
-        get svgAttributesComputationCompleted(): boolean;
-        /**
-         * Gets or sets a boolean indicating if the image can force its container to adapt its size
-         * @see https://doc.babylonjs.com/features/featuresDeepDive/gui/gui#image
-         */
-        get autoScale(): boolean;
-        set autoScale(value: boolean);
-        /** Gets or sets the stretching mode used by the image */
-        get stretch(): number;
-        set stretch(value: number);
-        /**
-         * @internal
-         */
-        _rotate90(n: number, preserveProperties?: boolean): Image;
-        private _handleRotationForSVGImage;
-        private _rotate90SourceProperties;
-        private _extractNinePatchSliceDataFromImage;
-        /**
-         * Gets or sets the internal DOM image used to render the control
-         */
-        set domImage(value: BABYLON.IImage);
-        get domImage(): BABYLON.IImage;
-        private _onImageLoaded;
-        /**
-         * Gets the image source url
-         */
-        get source(): BABYLON.Nullable<string>;
-        /**
-         * Resets the internal Image Element cache. Can reduce memory usage.
-         */
-        static ResetImageCache(): void;
-        private _removeCacheUsage;
-        /**
-         * Gets or sets image source url
-         */
-        set source(value: BABYLON.Nullable<string>);
-        private _sanitizeSVG;
-        private static readonly _SVGSourceAttribute;
-        private static _FindSVGFrame;
-        /**
-         * Loads the SVG markup, sanitizes it, and exposes it to the hidden measuring frame. The frame is sandboxed without
-         * "allow-scripts", so any active content that survives sanitization still cannot run with the application's origin.
-         * @param svgsrc the url of the svg document
-         * @param svgFrame the sandboxed frame used to measure the svg elements
-         */
-        private _loadSanitizedSVG;
-        /**
-         * Checks for svg document with icon id present
-         * @param value the source svg
-         * @returns the svg
-         */
-        private _svgCheck;
-        /**
-         * Sets sourceLeft, sourceTop, sourceWidth, sourceHeight automatically
-         * given external svg file and icon id
-         * @param svgsrc
-         * @param elemid
-         */
-        private _getSVGAttribs;
-        /**
-         * Gets or sets the cell width to use when animation sheet is enabled
-         * @see https://doc.babylonjs.com/features/featuresDeepDive/gui/gui#image
-         */
-        get cellWidth(): number;
-        set cellWidth(value: number);
-        /**
-         * Gets or sets the cell height to use when animation sheet is enabled
-         * @see https://doc.babylonjs.com/features/featuresDeepDive/gui/gui#image
-         */
-        get cellHeight(): number;
-        set cellHeight(value: number);
-        /**
-         * Gets or sets the cell id to use (this will turn on the animation sheet mode)
-         * @see https://doc.babylonjs.com/features/featuresDeepDive/gui/gui#image
-         */
-        get cellId(): number;
-        set cellId(value: number);
-        /**
-         * Creates a new Image
-         * @param name defines the control name
-         * @param url defines the image url
-         */
-        constructor(name?: string | undefined, url?: BABYLON.Nullable<string>);
-        /**
-         * Tests if a given coordinates belong to the current control
-         * @param x defines x coordinate to test
-         * @param y defines y coordinate to test
-         * @returns true if the coordinates are inside the control
-         */
-        contains(x: number, y: number): boolean;
-        protected _getTypeName(): string;
-        /** Force the control to synchronize with its content */
-        synchronizeSizeWithContent(): void;
-        protected _processMeasures(parentMeasure: Measure, context: BABYLON.ICanvasRenderingContext): void;
-        private _prepareWorkingCanvasForOpaqueDetection;
-        private _drawImage;
-        _draw(context: BABYLON.ICanvasRenderingContext): void;
-        private _renderNinePatch;
-        dispose(): void;
-        /** STRETCH_NONE */
-        static readonly STRETCH_NONE = 0;
-        /** STRETCH_FILL */
-        static readonly STRETCH_FILL = 1;
-        /** STRETCH_UNIFORM */
-        static readonly STRETCH_UNIFORM = 2;
-        /** STRETCH_EXTEND */
-        static readonly STRETCH_EXTEND = 3;
-        /** NINE_PATCH */
-        static readonly STRETCH_NINE_PATCH = 4;
     }
     /**
-     * Registers the Image class with the type store for serialization support.
+     * Registers the ColorPicker class with the type store for serialization support.
      * Safe to call multiple times; only the first call has an effect.
      */
-    export function RegisterImage(): void;
+    export function RegisterColorPicker(): void;
 
 
     /**
      * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./image.pure" for tree-shakeable, side-effect-free usage.
+     * Import "./container.pure" for tree-shakeable, side-effect-free usage.
      */
 
 
     /**
-     * Class used to create a 2D grid container
+     * Root class for 2D containers
+     * @see https://doc.babylonjs.com/features/featuresDeepDive/gui/gui#containers
      */
-    export class Grid extends Container {
+    export class Container extends Control {
         name?: string | undefined;
-        private _rowDefinitions;
-        private _rowDefinitionObservers;
-        private _columnDefinitions;
-        private _columnDefinitionObservers;
-        private _cells;
-        private _childControls;
+        /** @internal */
+        _children: Control[];
+        /** @internal */
+        protected _measureForChildren: Measure;
+        /** @internal */
+        protected _background: string;
+        /** @internal */
+        protected _backgroundGradient: BABYLON.Nullable<BaseGradient>;
+        /** @internal */
+        protected _adaptWidthToChildren: boolean;
+        /** @internal */
+        protected _adaptHeightToChildren: boolean;
+        /** @internal */
+        protected _renderToIntermediateTexture: boolean;
+        /** @internal */
+        protected _intermediateTexture: BABYLON.Nullable<BABYLON.DynamicTexture>;
         /**
-         * Sets/Gets a boolean indicating that control content must be clipped
-         * Please note that not clipping content may generate issues with adt.useInvalidateRectOptimization so it is recommended to turn this optimization off if you want to use unclipped children
+         * Gets or sets a boolean indicating that the container will let internal controls handle picking instead of doing it directly using its bounding info
          */
-        set clipContent(value: boolean);
-        get clipContent(): boolean;
+        delegatePickingToChildren: boolean;
+        /** Gets or sets boolean indicating if children should be rendered to an intermediate texture rather than directly to host, useful for alpha blending */
+        get renderToIntermediateTexture(): boolean;
+        set renderToIntermediateTexture(value: boolean);
         /**
-         * Sets/Gets a boolean indicating if the children are clipped to the current control bounds.
-         * Please note that not clipping children may generate issues with adt.useInvalidateRectOptimization so it is recommended to turn this optimization off if you want to use unclipped children
+         * Gets or sets a boolean indicating that layout cycle errors should be displayed on the console
          */
-        set clipChildren(value: boolean);
-        get clipChildren(): boolean;
+        logLayoutCycleErrors: boolean;
         /**
-         * Gets the number of columns
+         * Gets or sets the number of layout cycles (a change involved by a control while evaluating the layout) allowed
          */
-        get columnCount(): number;
-        /**
-         * Gets the number of rows
-         */
-        get rowCount(): number;
+        maxLayoutCycle: number;
+        /** Gets or sets a boolean indicating if the container should try to adapt to its children height */
+        get adaptHeightToChildren(): boolean;
+        set adaptHeightToChildren(value: boolean);
+        /** Gets or sets a boolean indicating if the container should try to adapt to its children width */
+        get adaptWidthToChildren(): boolean;
+        set adaptWidthToChildren(value: boolean);
+        /** Gets or sets background color */
+        get background(): string;
+        set background(value: string);
+        /** Gets or sets background gradient color. Takes precedence over background */
+        get backgroundGradient(): BABYLON.Nullable<BaseGradient>;
+        set backgroundGradient(value: BABYLON.Nullable<BaseGradient>);
         /** Gets the list of children */
         get children(): Control[];
-        /** Gets the list of cells (e.g. the containers) */
-        get cells(): {
-            [key: string]: Container;
-        };
+        get isReadOnly(): boolean;
+        set isReadOnly(value: boolean);
         /**
-         * Gets the definition of a specific row
-         * @param index defines the index of the row
-         * @returns the row definition
+         * Creates a new Container
+         * @param name defines the name of the container
          */
-        getRowDefinition(index: number): BABYLON.Nullable<ValueAndUnit>;
+        constructor(name?: string | undefined);
+        protected _getTypeName(): string;
+        _flagDescendantsAsMatrixDirty(): void;
         /**
-         * Gets the definition of a specific column
-         * @param index defines the index of the column
-         * @returns the column definition
+         * Gets a child using its name
+         * @param name defines the child name to look for
+         * @returns the child control if found
          */
-        getColumnDefinition(index: number): BABYLON.Nullable<ValueAndUnit>;
+        getChildByName(name: string): BABYLON.Nullable<Control>;
         /**
-         * Adds a new row to the grid
-         * @param height defines the height of the row (either in pixel or a value between 0 and 1)
-         * @param isPixel defines if the height is expressed in pixel (or in percentage)
-         * @returns the current grid
+         * Gets a child using its type and its name
+         * @param name defines the child name to look for
+         * @param type defines the child type to look for
+         * @returns the child control if found
          */
-        addRowDefinition(height: number, isPixel?: boolean): Grid;
+        getChildByType(name: string, type: string): BABYLON.Nullable<Control>;
         /**
-         * Adds a new column to the grid
-         * @param width defines the width of the column (either in pixel or a value between 0 and 1)
-         * @param isPixel defines if the width is expressed in pixel (or in percentage)
-         * @returns the current grid
+         * Search for a specific control in children
+         * @param control defines the control to look for
+         * @returns true if the control is in child list
          */
-        addColumnDefinition(width: number, isPixel?: boolean): Grid;
+        containsControl(control: Control): boolean;
         /**
-         * Update a row definition
-         * @param index defines the index of the row to update
-         * @param height defines the height of the row (either in pixel or a value between 0 and 1)
-         * @param isPixel defines if the weight is expressed in pixel (or in percentage)
-         * @returns the current grid
-         */
-        setRowDefinition(index: number, height: number, isPixel?: boolean): Grid;
-        /**
-         * Update a column definition
-         * @param index defines the index of the column to update
-         * @param width defines the width of the column (either in pixel or a value between 0 and 1)
-         * @param isPixel defines if the width is expressed in pixel (or in percentage)
-         * @returns the current grid
-         */
-        setColumnDefinition(index: number, width: number, isPixel?: boolean): Grid;
-        /**
-         * Gets the list of children stored in a specific cell
-         * @param row defines the row to check
-         * @param column defines the column to check
-         * @returns the list of controls
-         */
-        getChildrenAt(row: number, column: number): BABYLON.Nullable<Array<Control>>;
-        /**
-         * Gets a string representing the child cell info (row x column)
-         * @param child defines the control to get info from
-         * @returns a string containing the child cell info (row x column)
-         */
-        getChildCellInfo(child: Control): string;
-        private _removeCell;
-        private _offsetCell;
-        /**
-         * Remove a column definition at specified index
-         * @param index defines the index of the column to remove
-         * @returns the current grid
-         */
-        removeColumnDefinition(index: number): Grid;
-        /**
-         * Remove a row definition at specified index
-         * @param index defines the index of the row to remove
-         * @returns the current grid
-         */
-        removeRowDefinition(index: number): Grid;
-        /**
-         * Adds a new control to the current grid
+         * Adds a new control to the current container
          * @param control defines the control to add
-         * @param row defines the row where to add the control (0 by default)
-         * @param column defines the column where to add the control (0 by default)
-         * @returns the current grid
+         * @returns the current container
          */
-        addControl(control: Control, row?: number, column?: number): Grid;
+        addControl(control: BABYLON.Nullable<Control>): Container;
+        /**
+         * Removes all controls from the current container
+         * @returns the current container
+         */
+        clearControls(): Container;
         /**
          * Removes a control from the current container
          * @param control defines the control to remove
@@ -6498,297 +5085,98 @@ declare namespace BABYLON.GUI {
          */
         removeControl(control: Control): Container;
         /**
-         * Creates a new Grid
-         * @param name defines control name
+         * An event triggered when any control is added to this container.
          */
-        constructor(name?: string | undefined);
-        protected _getTypeName(): string;
-        protected _getGridDefinitions(definitionCallback: (lefts: number[], tops: number[], widths: number[], heights: number[]) => void): void;
+        onControlAddedObservable: BABYLON.Observable<BABYLON.Nullable<Control>>;
+        /**
+         * An event triggered when any control is removed from this container.
+         */
+        onControlRemovedObservable: BABYLON.Observable<BABYLON.Nullable<Control>>;
+        /**
+         * @internal
+         */
+        _reOrderControl(control: Control): void;
+        /**
+         * @internal
+         */
+        _offsetLeft(offset: number): void;
+        /**
+         * @internal
+         */
+        _offsetTop(offset: number): void;
+        /** @internal */
+        _markAllAsDirty(): void;
+        protected _getBackgroundColor(context: BABYLON.ICanvasRenderingContext): string | CanvasGradient;
+        /**
+         * @internal
+         */
+        protected _localDraw(context: BABYLON.ICanvasRenderingContext): void;
+        /**
+         * @internal
+         */
+        _link(host: AdvancedDynamicTexture): void;
+        /** @internal */
+        protected _beforeLayout(): void;
+        /**
+         * @internal
+         */
+        protected _processMeasures(parentMeasure: Measure, context: BABYLON.ICanvasRenderingContext): void;
+        /**
+         * @internal
+         */
+        _layout(parentMeasure: Measure, context: BABYLON.ICanvasRenderingContext): boolean;
+        /** @internal */
+        protected _beforeChildLayout(): void;
+        /**
+         * Gets an optional parent-controlled layout box, relative to the content origin.
+         * @param _child defines the child to lay out
+         * @returns the layout box, or null for the child's own layout
+         * @internal
+         */
+        _getLayoutMeasureForChild(_child: Control): BABYLON.Nullable<Measure>;
+        protected _postMeasure(): void;
+        private _inverseTransformMatrix;
+        private _inverseMeasure;
+        /**
+         * @internal
+         */
+        _draw(context: BABYLON.ICanvasRenderingContext, invalidatedRectangle?: Measure): void;
+        getDescendantsToRef(results: Control[], directDescendantsOnly?: boolean, predicate?: (control: Control) => boolean): void;
+        /**
+         * @internal
+         */
+        _processPicking(x: number, y: number, pi: BABYLON.Nullable<BABYLON.PointerInfoBase>, type: number, pointerId: number, buttonIndex: number, deltaX?: number, deltaY?: number): boolean;
+        /**
+         * @internal
+         */
         protected _additionalProcessing(parentMeasure: Measure, context: BABYLON.ICanvasRenderingContext): void;
-        _flagDescendantsAsMatrixDirty(): void;
-        _renderHighlightSpecific(context: BABYLON.ICanvasRenderingContext): void;
-        /** Releases associated resources */
-        dispose(): void;
+        protected _getAdaptDimTo(dim: "width" | "height"): boolean;
+        isDimensionFullyDefined(dim: "width" | "height"): boolean;
         /**
          * Serializes the current control
          * @param serializationObject defined the JSON serialized object
          * @param force force serialization even if isSerializable === false
-         * @param allowCanvas defines if the control is allowed to use a Canvas2D object to serialize
+         * @param allowCanvas defines if the control is allowed to use a Canvas2D object to serialize (true by default)
          */
-        serialize(serializationObject: any, force: boolean, allowCanvas: boolean): void;
+        serialize(serializationObject: any, force?: boolean, allowCanvas?: boolean): void;
+        /** Releases associated resources */
+        dispose(): void;
         /**
          * @internal
          */
-        _parseFromContent(serializedObject: any, host: AdvancedDynamicTexture): void;
+        _parseFromContent(serializedObject: any, host: AdvancedDynamicTexture, urlRewriter?: (url: string) => string): void;
+        isReady(): boolean;
     }
     /**
-     * Registers the Grid class with the type store for serialization support.
+     * Registers the Container class with the type store for serialization support.
      * Safe to call multiple times; only the first call has an effect.
      */
-    export function RegisterGrid(): void;
+    export function RegisterContainer(): void;
 
 
     /**
      * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./grid.pure" for tree-shakeable, side-effect-free usage.
-     */
-
-
-    /**
-     * Interface used to define a control that can receive focus
-     */
-    export interface IFocusableControl {
-        /**
-         * Function called when the control receives the focus
-         */
-        onFocus(): void;
-        /**
-         * Function called when the control loses the focus
-         */
-        onBlur(): void;
-        /**
-         * Function called to let the control handle keyboard events
-         * @param evt defines the current keyboard event
-         */
-        processKeyboard(evt: BABYLON.IKeyboardEvent): void;
-        /**
-         * Function called to get the list of controls that should not steal the focus from this control
-         * @returns an array of controls
-         */
-        keepsFocusWith(): BABYLON.Nullable<Control[]>;
-        /**
-         * Function to focus the control programmatically
-         */
-        focus(): void;
-        /**
-         * Function to unfocus the control programmatically
-         */
-        blur(): void;
-        /**
-         * Gets or sets the tabIndex of the control
-         */
-        tabIndex?: number;
-        /**
-         * Gets or sets the color used to draw the focus border
-         * Defaults to "white"
-         */
-        focusBorderColor?: string;
-    }
-
-
-    /**
-     * Class used to create a focusable button that can easily handle keyboard events
-     * @since 5.0.0
-     */
-    export class FocusableButton extends Button implements IFocusableControl {
-        name?: string | undefined;
-        constructor(name?: string | undefined);
-        /**
-         * @internal
-         */
-        _onPointerDown(target: Control, coordinates: BABYLON.Vector2, pointerId: number, buttonIndex: number, pi: BABYLON.PointerInfoBase): boolean;
-    }
-    /**
-     * Registers the FocusableButton class with the type store for serialization support.
-     * Safe to call multiple times; only the first call has an effect.
-     */
-    export function RegisterFocusableButton(): void;
-
-
-    /**
-     * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./focusableButton.pure" for tree-shakeable, side-effect-free usage.
-     */
-
-
-    /**
-     * Main-axis direction and ordering of a FlexPanel.
-     */
-    export type FlexDirection = "row" | "row-reverse" | "column" | "column-reverse";
-    /**
-     * Whether overflowing items form additional lines, and their cross-axis order.
-     */
-    export type FlexWrap = "nowrap" | "wrap" | "wrap-reverse";
-    /**
-     * Distribution of spare space along the main axis.
-     */
-    export type FlexJustification = "flex-start" | "flex-end" | "center" | "space-between" | "space-around" | "space-evenly";
-    /**
-     * Alignment of items within each line. Stretch fills the line's cross-axis size.
-     */
-    export type FlexAlignment = "flex-start" | "flex-end" | "center" | "stretch";
-    /**
-     * Distribution of lines along the cross axis.
-     */
-    export type FlexContentAlignment = FlexJustification | "stretch";
-    /**
-     * Arranges controls in flexible rows or columns using their declared width/height as the basis.
-     * Supports wrapping, gaps, alignment and Control.flexGrow/flexShrink without rewriting child properties.
-     * The panel uses its declared size; intrinsic CSS sizing and baseline alignment are not supported.
-     */
-    export class FlexPanel extends Container {
-        private _items;
-        private _lines;
-        private _boxes;
-        private _gap;
-        private _flexDirection;
-        /**
-         * Gets or sets the main axis and item direction. Defaults to row.
-         */
-        get flexDirection(): FlexDirection;
-        set flexDirection(value: FlexDirection);
-        private _flexWrap;
-        /**
-         * Gets or sets line wrapping. Defaults to nowrap.
-         */
-        get flexWrap(): FlexWrap;
-        set flexWrap(value: FlexWrap);
-        private _justifyContent;
-        /**
-         * Gets or sets the distribution of remaining main-axis space after flexing.
-         */
-        get justifyContent(): FlexJustification;
-        set justifyContent(value: FlexJustification);
-        private _alignItems;
-        /**
-         * Gets or sets cross-axis alignment within each line. Stretch fills the line.
-         */
-        get alignItems(): FlexAlignment;
-        set alignItems(value: FlexAlignment);
-        private _alignContent;
-        /**
-         * Gets or sets cross-axis line distribution when wrapping is enabled.
-         */
-        get alignContent(): FlexContentAlignment;
-        set alignContent(value: FlexContentAlignment);
-        /**
-         * Gets or sets the gap between items and lines in px, em, rem, or percent of the main-axis size.
-         */
-        get gap(): string | number;
-        set gap(value: string | number);
-        /**
-         * Creates a flex layout container.
-         * @param name defines the control name
-         */
-        constructor(name?: string);
-        protected _getTypeName(): string;
-        /**
-         * Removes a control and releases its cached layout data.
-         * @param control defines the control to remove
-         * @returns the current panel
-         */
-        removeControl(control: Control): FlexPanel;
-        /** @internal */
-        _getLayoutMeasureForChild(child: Control): Measure | null;
-        private _spacing;
-        private _offset;
-        private _resolveFlexibleLengths;
-        protected _beforeChildLayout(): void;
-    }
-    /**
-     * Registers FlexPanel for serialization. Safe to call repeatedly.
-     */
-    export function RegisterFlexPanel(): void;
-
-
-
-
-    /** Class used to create 2D ellipse containers */
-    export class Ellipse extends Container {
-        name?: string | undefined;
-        private _thickness;
-        /** Gets or sets border thickness */
-        get thickness(): number;
-        set thickness(value: number);
-        private _arc;
-        /** Gets or sets arcing of the ellipse (ratio of the circumference between 0 and 1) */
-        get arc(): number;
-        set arc(value: number);
-        /**
-         * Creates a new Ellipse
-         * @param name defines the control name
-         */
-        constructor(name?: string | undefined);
-        protected _getTypeName(): string;
-        protected _localDraw(context: BABYLON.ICanvasRenderingContext): void;
-        protected _additionalProcessing(parentMeasure: Measure, context: BABYLON.ICanvasRenderingContext): void;
-        protected _clipForChildren(context: BABYLON.ICanvasRenderingContext): void;
-        _renderHighlightSpecific(context: BABYLON.ICanvasRenderingContext): void;
-    }
-    /**
-     * Registers the Ellipse class with the type store for serialization support.
-     * Safe to call multiple times; only the first call has an effect.
-     */
-    export function RegisterEllipse(): void;
-
-
-    /**
-     * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./ellipse.pure" for tree-shakeable, side-effect-free usage.
-     */
-
-
-    /** Class used to render a grid  */
-    export class DisplayGrid extends Control {
-        name?: string | undefined;
-        private _cellWidth;
-        private _cellHeight;
-        private _minorLineTickness;
-        private _minorLineColor;
-        private _majorLineTickness;
-        private _majorLineColor;
-        private _majorLineFrequency;
-        private _background;
-        private _displayMajorLines;
-        private _displayMinorLines;
-        /** Gets or sets a boolean indicating if minor lines must be rendered (true by default)) */
-        get displayMinorLines(): boolean;
-        set displayMinorLines(value: boolean);
-        /** Gets or sets a boolean indicating if major lines must be rendered (true by default)) */
-        get displayMajorLines(): boolean;
-        set displayMajorLines(value: boolean);
-        /** Gets or sets background color (Black by default) */
-        get background(): string;
-        set background(value: string);
-        /** Gets or sets the width of each cell (20 by default) */
-        get cellWidth(): number;
-        set cellWidth(value: number);
-        /** Gets or sets the height of each cell (20 by default) */
-        get cellHeight(): number;
-        set cellHeight(value: number);
-        /** Gets or sets the tickness of minor lines (1 by default) */
-        get minorLineTickness(): number;
-        set minorLineTickness(value: number);
-        /** Gets or sets the color of minor lines (DarkGray by default) */
-        get minorLineColor(): string;
-        set minorLineColor(value: string);
-        /** Gets or sets the tickness of major lines (2 by default) */
-        get majorLineTickness(): number;
-        set majorLineTickness(value: number);
-        /** Gets or sets the color of major lines (White by default) */
-        get majorLineColor(): string;
-        set majorLineColor(value: string);
-        /** Gets or sets the frequency of major lines (default is 1 every 5 minor lines)*/
-        get majorLineFrequency(): number;
-        set majorLineFrequency(value: number);
-        /**
-         * Creates a new GridDisplayRectangle
-         * @param name defines the control name
-         */
-        constructor(name?: string | undefined);
-        _draw(context: BABYLON.ICanvasRenderingContext): void;
-        protected _getTypeName(): string;
-    }
-    /**
-     * Registers the DisplayGrid class with the type store for serialization support.
-     * Safe to call multiple times; only the first call has an effect.
-     */
-    export function RegisterDisplayGrid(): void;
-
-
-    /**
-     * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./displayGrid.pure" for tree-shakeable, side-effect-free usage.
+     * Import "./control.pure" for tree-shakeable, side-effect-free usage.
      */
 
 
@@ -7754,100 +6142,382 @@ declare namespace BABYLON.GUI {
 
     /**
      * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./control.pure" for tree-shakeable, side-effect-free usage.
+     * Import "./displayGrid.pure" for tree-shakeable, side-effect-free usage.
+     */
+
+
+    /** Class used to render a grid  */
+    export class DisplayGrid extends Control {
+        name?: string | undefined;
+        private _cellWidth;
+        private _cellHeight;
+        private _minorLineTickness;
+        private _minorLineColor;
+        private _majorLineTickness;
+        private _majorLineColor;
+        private _majorLineFrequency;
+        private _background;
+        private _displayMajorLines;
+        private _displayMinorLines;
+        /** Gets or sets a boolean indicating if minor lines must be rendered (true by default)) */
+        get displayMinorLines(): boolean;
+        set displayMinorLines(value: boolean);
+        /** Gets or sets a boolean indicating if major lines must be rendered (true by default)) */
+        get displayMajorLines(): boolean;
+        set displayMajorLines(value: boolean);
+        /** Gets or sets background color (Black by default) */
+        get background(): string;
+        set background(value: string);
+        /** Gets or sets the width of each cell (20 by default) */
+        get cellWidth(): number;
+        set cellWidth(value: number);
+        /** Gets or sets the height of each cell (20 by default) */
+        get cellHeight(): number;
+        set cellHeight(value: number);
+        /** Gets or sets the tickness of minor lines (1 by default) */
+        get minorLineTickness(): number;
+        set minorLineTickness(value: number);
+        /** Gets or sets the color of minor lines (DarkGray by default) */
+        get minorLineColor(): string;
+        set minorLineColor(value: string);
+        /** Gets or sets the tickness of major lines (2 by default) */
+        get majorLineTickness(): number;
+        set majorLineTickness(value: number);
+        /** Gets or sets the color of major lines (White by default) */
+        get majorLineColor(): string;
+        set majorLineColor(value: string);
+        /** Gets or sets the frequency of major lines (default is 1 every 5 minor lines)*/
+        get majorLineFrequency(): number;
+        set majorLineFrequency(value: number);
+        /**
+         * Creates a new GridDisplayRectangle
+         * @param name defines the control name
+         */
+        constructor(name?: string | undefined);
+        _draw(context: BABYLON.ICanvasRenderingContext): void;
+        protected _getTypeName(): string;
+    }
+    /**
+     * Registers the DisplayGrid class with the type store for serialization support.
+     * Safe to call multiple times; only the first call has an effect.
+     */
+    export function RegisterDisplayGrid(): void;
+
+
+    /**
+     * Re-exports the pure implementation and applies the runtime registration side effect.
+     * Import "./ellipse.pure" for tree-shakeable, side-effect-free usage.
+     */
+
+
+    /** Class used to create 2D ellipse containers */
+    export class Ellipse extends Container {
+        name?: string | undefined;
+        private _thickness;
+        /** Gets or sets border thickness */
+        get thickness(): number;
+        set thickness(value: number);
+        private _arc;
+        /** Gets or sets arcing of the ellipse (ratio of the circumference between 0 and 1) */
+        get arc(): number;
+        set arc(value: number);
+        /**
+         * Creates a new Ellipse
+         * @param name defines the control name
+         */
+        constructor(name?: string | undefined);
+        protected _getTypeName(): string;
+        protected _localDraw(context: BABYLON.ICanvasRenderingContext): void;
+        protected _additionalProcessing(parentMeasure: Measure, context: BABYLON.ICanvasRenderingContext): void;
+        protected _clipForChildren(context: BABYLON.ICanvasRenderingContext): void;
+        _renderHighlightSpecific(context: BABYLON.ICanvasRenderingContext): void;
+    }
+    /**
+     * Registers the Ellipse class with the type store for serialization support.
+     * Safe to call multiple times; only the first call has an effect.
+     */
+    export function RegisterEllipse(): void;
+
+
+
+
+    /**
+     * Main-axis direction and ordering of a FlexPanel.
+     */
+    export type FlexDirection = "row" | "row-reverse" | "column" | "column-reverse";
+    /**
+     * Whether overflowing items form additional lines, and their cross-axis order.
+     */
+    export type FlexWrap = "nowrap" | "wrap" | "wrap-reverse";
+    /**
+     * Distribution of spare space along the main axis.
+     */
+    export type FlexJustification = "flex-start" | "flex-end" | "center" | "space-between" | "space-around" | "space-evenly";
+    /**
+     * Alignment of items within each line. Stretch fills the line's cross-axis size.
+     */
+    export type FlexAlignment = "flex-start" | "flex-end" | "center" | "stretch";
+    /**
+     * Distribution of lines along the cross axis.
+     */
+    export type FlexContentAlignment = FlexJustification | "stretch";
+    /**
+     * Arranges controls in flexible rows or columns using their declared width/height as the basis.
+     * Supports wrapping, gaps, alignment and Control.flexGrow/flexShrink without rewriting child properties.
+     * The panel uses its declared size; intrinsic CSS sizing and baseline alignment are not supported.
+     */
+    export class FlexPanel extends Container {
+        private _items;
+        private _lines;
+        private _boxes;
+        private _gap;
+        private _flexDirection;
+        /**
+         * Gets or sets the main axis and item direction. Defaults to row.
+         */
+        get flexDirection(): FlexDirection;
+        set flexDirection(value: FlexDirection);
+        private _flexWrap;
+        /**
+         * Gets or sets line wrapping. Defaults to nowrap.
+         */
+        get flexWrap(): FlexWrap;
+        set flexWrap(value: FlexWrap);
+        private _justifyContent;
+        /**
+         * Gets or sets the distribution of remaining main-axis space after flexing.
+         */
+        get justifyContent(): FlexJustification;
+        set justifyContent(value: FlexJustification);
+        private _alignItems;
+        /**
+         * Gets or sets cross-axis alignment within each line. Stretch fills the line.
+         */
+        get alignItems(): FlexAlignment;
+        set alignItems(value: FlexAlignment);
+        private _alignContent;
+        /**
+         * Gets or sets cross-axis line distribution when wrapping is enabled.
+         */
+        get alignContent(): FlexContentAlignment;
+        set alignContent(value: FlexContentAlignment);
+        /**
+         * Gets or sets the gap between items and lines in px, em, rem, or percent of the main-axis size.
+         */
+        get gap(): string | number;
+        set gap(value: string | number);
+        /**
+         * Creates a flex layout container.
+         * @param name defines the control name
+         */
+        constructor(name?: string);
+        protected _getTypeName(): string;
+        /**
+         * Removes a control and releases its cached layout data.
+         * @param control defines the control to remove
+         * @returns the current panel
+         */
+        removeControl(control: Control): FlexPanel;
+        /** @internal */
+        _getLayoutMeasureForChild(child: Control): Measure | null;
+        private _spacing;
+        private _offset;
+        private _resolveFlexibleLengths;
+        protected _beforeChildLayout(): void;
+    }
+    /**
+     * Registers FlexPanel for serialization. Safe to call repeatedly.
+     */
+    export function RegisterFlexPanel(): void;
+
+
+    /**
+     * Re-exports the pure implementation and applies the runtime registration side effect.
+     * Import "./focusableButton.pure" for tree-shakeable, side-effect-free usage.
      */
 
 
     /**
-     * Root class for 2D containers
-     * @see https://doc.babylonjs.com/features/featuresDeepDive/gui/gui#containers
+     * Class used to create a focusable button that can easily handle keyboard events
+     * @since 5.0.0
      */
-    export class Container extends Control {
+    export class FocusableButton extends Button implements IFocusableControl {
         name?: string | undefined;
-        /** @internal */
-        _children: Control[];
-        /** @internal */
-        protected _measureForChildren: Measure;
-        /** @internal */
-        protected _background: string;
-        /** @internal */
-        protected _backgroundGradient: BABYLON.Nullable<BaseGradient>;
-        /** @internal */
-        protected _adaptWidthToChildren: boolean;
-        /** @internal */
-        protected _adaptHeightToChildren: boolean;
-        /** @internal */
-        protected _renderToIntermediateTexture: boolean;
-        /** @internal */
-        protected _intermediateTexture: BABYLON.Nullable<BABYLON.DynamicTexture>;
+        constructor(name?: string | undefined);
         /**
-         * Gets or sets a boolean indicating that the container will let internal controls handle picking instead of doing it directly using its bounding info
+         * @internal
          */
-        delegatePickingToChildren: boolean;
-        /** Gets or sets boolean indicating if children should be rendered to an intermediate texture rather than directly to host, useful for alpha blending */
-        get renderToIntermediateTexture(): boolean;
-        set renderToIntermediateTexture(value: boolean);
+        _onPointerDown(target: Control, coordinates: BABYLON.Vector2, pointerId: number, buttonIndex: number, pi: BABYLON.PointerInfoBase): boolean;
+    }
+    /**
+     * Registers the FocusableButton class with the type store for serialization support.
+     * Safe to call multiple times; only the first call has an effect.
+     */
+    export function RegisterFocusableButton(): void;
+
+
+    /**
+     * Interface used to define a control that can receive focus
+     */
+    export interface IFocusableControl {
         /**
-         * Gets or sets a boolean indicating that layout cycle errors should be displayed on the console
+         * Function called when the control receives the focus
          */
-        logLayoutCycleErrors: boolean;
+        onFocus(): void;
         /**
-         * Gets or sets the number of layout cycles (a change involved by a control while evaluating the layout) allowed
+         * Function called when the control loses the focus
          */
-        maxLayoutCycle: number;
-        /** Gets or sets a boolean indicating if the container should try to adapt to its children height */
-        get adaptHeightToChildren(): boolean;
-        set adaptHeightToChildren(value: boolean);
-        /** Gets or sets a boolean indicating if the container should try to adapt to its children width */
-        get adaptWidthToChildren(): boolean;
-        set adaptWidthToChildren(value: boolean);
-        /** Gets or sets background color */
-        get background(): string;
-        set background(value: string);
-        /** Gets or sets background gradient color. Takes precedence over background */
-        get backgroundGradient(): BABYLON.Nullable<BaseGradient>;
-        set backgroundGradient(value: BABYLON.Nullable<BaseGradient>);
+        onBlur(): void;
+        /**
+         * Function called to let the control handle keyboard events
+         * @param evt defines the current keyboard event
+         */
+        processKeyboard(evt: BABYLON.IKeyboardEvent): void;
+        /**
+         * Function called to get the list of controls that should not steal the focus from this control
+         * @returns an array of controls
+         */
+        keepsFocusWith(): BABYLON.Nullable<Control[]>;
+        /**
+         * Function to focus the control programmatically
+         */
+        focus(): void;
+        /**
+         * Function to unfocus the control programmatically
+         */
+        blur(): void;
+        /**
+         * Gets or sets the tabIndex of the control
+         */
+        tabIndex?: number;
+        /**
+         * Gets or sets the color used to draw the focus border
+         * Defaults to "white"
+         */
+        focusBorderColor?: string;
+    }
+
+
+    /**
+     * Re-exports the pure implementation and applies the runtime registration side effect.
+     * Import "./grid.pure" for tree-shakeable, side-effect-free usage.
+     */
+
+
+    /**
+     * Class used to create a 2D grid container
+     */
+    export class Grid extends Container {
+        name?: string | undefined;
+        private _rowDefinitions;
+        private _rowDefinitionObservers;
+        private _columnDefinitions;
+        private _columnDefinitionObservers;
+        private _cells;
+        private _childControls;
+        /**
+         * Sets/Gets a boolean indicating that control content must be clipped
+         * Please note that not clipping content may generate issues with adt.useInvalidateRectOptimization so it is recommended to turn this optimization off if you want to use unclipped children
+         */
+        set clipContent(value: boolean);
+        get clipContent(): boolean;
+        /**
+         * Sets/Gets a boolean indicating if the children are clipped to the current control bounds.
+         * Please note that not clipping children may generate issues with adt.useInvalidateRectOptimization so it is recommended to turn this optimization off if you want to use unclipped children
+         */
+        set clipChildren(value: boolean);
+        get clipChildren(): boolean;
+        /**
+         * Gets the number of columns
+         */
+        get columnCount(): number;
+        /**
+         * Gets the number of rows
+         */
+        get rowCount(): number;
         /** Gets the list of children */
         get children(): Control[];
-        get isReadOnly(): boolean;
-        set isReadOnly(value: boolean);
+        /** Gets the list of cells (e.g. the containers) */
+        get cells(): {
+            [key: string]: Container;
+        };
         /**
-         * Creates a new Container
-         * @param name defines the name of the container
+         * Gets the definition of a specific row
+         * @param index defines the index of the row
+         * @returns the row definition
          */
-        constructor(name?: string | undefined);
-        protected _getTypeName(): string;
-        _flagDescendantsAsMatrixDirty(): void;
+        getRowDefinition(index: number): BABYLON.Nullable<ValueAndUnit>;
         /**
-         * Gets a child using its name
-         * @param name defines the child name to look for
-         * @returns the child control if found
+         * Gets the definition of a specific column
+         * @param index defines the index of the column
+         * @returns the column definition
          */
-        getChildByName(name: string): BABYLON.Nullable<Control>;
+        getColumnDefinition(index: number): BABYLON.Nullable<ValueAndUnit>;
         /**
-         * Gets a child using its type and its name
-         * @param name defines the child name to look for
-         * @param type defines the child type to look for
-         * @returns the child control if found
+         * Adds a new row to the grid
+         * @param height defines the height of the row (either in pixel or a value between 0 and 1)
+         * @param isPixel defines if the height is expressed in pixel (or in percentage)
+         * @returns the current grid
          */
-        getChildByType(name: string, type: string): BABYLON.Nullable<Control>;
+        addRowDefinition(height: number, isPixel?: boolean): Grid;
         /**
-         * Search for a specific control in children
-         * @param control defines the control to look for
-         * @returns true if the control is in child list
+         * Adds a new column to the grid
+         * @param width defines the width of the column (either in pixel or a value between 0 and 1)
+         * @param isPixel defines if the width is expressed in pixel (or in percentage)
+         * @returns the current grid
          */
-        containsControl(control: Control): boolean;
+        addColumnDefinition(width: number, isPixel?: boolean): Grid;
         /**
-         * Adds a new control to the current container
+         * Update a row definition
+         * @param index defines the index of the row to update
+         * @param height defines the height of the row (either in pixel or a value between 0 and 1)
+         * @param isPixel defines if the weight is expressed in pixel (or in percentage)
+         * @returns the current grid
+         */
+        setRowDefinition(index: number, height: number, isPixel?: boolean): Grid;
+        /**
+         * Update a column definition
+         * @param index defines the index of the column to update
+         * @param width defines the width of the column (either in pixel or a value between 0 and 1)
+         * @param isPixel defines if the width is expressed in pixel (or in percentage)
+         * @returns the current grid
+         */
+        setColumnDefinition(index: number, width: number, isPixel?: boolean): Grid;
+        /**
+         * Gets the list of children stored in a specific cell
+         * @param row defines the row to check
+         * @param column defines the column to check
+         * @returns the list of controls
+         */
+        getChildrenAt(row: number, column: number): BABYLON.Nullable<Array<Control>>;
+        /**
+         * Gets a string representing the child cell info (row x column)
+         * @param child defines the control to get info from
+         * @returns a string containing the child cell info (row x column)
+         */
+        getChildCellInfo(child: Control): string;
+        private _removeCell;
+        private _offsetCell;
+        /**
+         * Remove a column definition at specified index
+         * @param index defines the index of the column to remove
+         * @returns the current grid
+         */
+        removeColumnDefinition(index: number): Grid;
+        /**
+         * Remove a row definition at specified index
+         * @param index defines the index of the row to remove
+         * @returns the current grid
+         */
+        removeRowDefinition(index: number): Grid;
+        /**
+         * Adds a new control to the current grid
          * @param control defines the control to add
-         * @returns the current container
+         * @param row defines the row where to add the control (0 by default)
+         * @param column defines the column where to add the control (0 by default)
+         * @returns the current grid
          */
-        addControl(control: BABYLON.Nullable<Control>): Container;
-        /**
-         * Removes all controls from the current container
-         * @returns the current container
-         */
-        clearControls(): Container;
+        addControl(control: Control, row?: number, column?: number): Grid;
         /**
          * Removes a control from the current container
          * @param control defines the control to remove
@@ -7855,222 +6525,844 @@ declare namespace BABYLON.GUI {
          */
         removeControl(control: Control): Container;
         /**
-         * An event triggered when any control is added to this container.
+         * Creates a new Grid
+         * @param name defines control name
          */
-        onControlAddedObservable: BABYLON.Observable<BABYLON.Nullable<Control>>;
-        /**
-         * An event triggered when any control is removed from this container.
-         */
-        onControlRemovedObservable: BABYLON.Observable<BABYLON.Nullable<Control>>;
-        /**
-         * @internal
-         */
-        _reOrderControl(control: Control): void;
-        /**
-         * @internal
-         */
-        _offsetLeft(offset: number): void;
-        /**
-         * @internal
-         */
-        _offsetTop(offset: number): void;
-        /** @internal */
-        _markAllAsDirty(): void;
-        protected _getBackgroundColor(context: BABYLON.ICanvasRenderingContext): string | CanvasGradient;
-        /**
-         * @internal
-         */
-        protected _localDraw(context: BABYLON.ICanvasRenderingContext): void;
-        /**
-         * @internal
-         */
-        _link(host: AdvancedDynamicTexture): void;
-        /** @internal */
-        protected _beforeLayout(): void;
-        /**
-         * @internal
-         */
-        protected _processMeasures(parentMeasure: Measure, context: BABYLON.ICanvasRenderingContext): void;
-        /**
-         * @internal
-         */
-        _layout(parentMeasure: Measure, context: BABYLON.ICanvasRenderingContext): boolean;
-        /** @internal */
-        protected _beforeChildLayout(): void;
-        /**
-         * Gets an optional parent-controlled layout box, relative to the content origin.
-         * @param _child defines the child to lay out
-         * @returns the layout box, or null for the child's own layout
-         * @internal
-         */
-        _getLayoutMeasureForChild(_child: Control): BABYLON.Nullable<Measure>;
-        protected _postMeasure(): void;
-        private _inverseTransformMatrix;
-        private _inverseMeasure;
-        /**
-         * @internal
-         */
-        _draw(context: BABYLON.ICanvasRenderingContext, invalidatedRectangle?: Measure): void;
-        getDescendantsToRef(results: Control[], directDescendantsOnly?: boolean, predicate?: (control: Control) => boolean): void;
-        /**
-         * @internal
-         */
-        _processPicking(x: number, y: number, pi: BABYLON.Nullable<BABYLON.PointerInfoBase>, type: number, pointerId: number, buttonIndex: number, deltaX?: number, deltaY?: number): boolean;
-        /**
-         * @internal
-         */
+        constructor(name?: string | undefined);
+        protected _getTypeName(): string;
+        protected _getGridDefinitions(definitionCallback: (lefts: number[], tops: number[], widths: number[], heights: number[]) => void): void;
         protected _additionalProcessing(parentMeasure: Measure, context: BABYLON.ICanvasRenderingContext): void;
-        protected _getAdaptDimTo(dim: "width" | "height"): boolean;
-        isDimensionFullyDefined(dim: "width" | "height"): boolean;
+        _flagDescendantsAsMatrixDirty(): void;
+        _renderHighlightSpecific(context: BABYLON.ICanvasRenderingContext): void;
+        /** Releases associated resources */
+        dispose(): void;
         /**
          * Serializes the current control
          * @param serializationObject defined the JSON serialized object
          * @param force force serialization even if isSerializable === false
-         * @param allowCanvas defines if the control is allowed to use a Canvas2D object to serialize (true by default)
+         * @param allowCanvas defines if the control is allowed to use a Canvas2D object to serialize
          */
-        serialize(serializationObject: any, force?: boolean, allowCanvas?: boolean): void;
-        /** Releases associated resources */
-        dispose(): void;
+        serialize(serializationObject: any, force: boolean, allowCanvas: boolean): void;
         /**
          * @internal
          */
-        _parseFromContent(serializedObject: any, host: AdvancedDynamicTexture, urlRewriter?: (url: string) => string): void;
-        isReady(): boolean;
+        _parseFromContent(serializedObject: any, host: AdvancedDynamicTexture): void;
     }
     /**
-     * Registers the Container class with the type store for serialization support.
+     * Registers the Grid class with the type store for serialization support.
      * Safe to call multiple times; only the first call has an effect.
      */
-    export function RegisterContainer(): void;
+    export function RegisterGrid(): void;
 
 
     /**
      * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./container.pure" for tree-shakeable, side-effect-free usage.
+     * Import "./image.pure" for tree-shakeable, side-effect-free usage.
      */
 
 
-    /** Class used to create color pickers */
-    export class ColorPicker extends Control {
+    /**
+     * Class used to create 2D images
+     */
+    export class Image extends Control {
         name?: string | undefined;
-        private static _Epsilon;
-        private _colorWheelCanvas;
-        private _value;
-        private _tmpColor;
-        private _pointerStartedOnSquare;
-        private _pointerStartedOnWheel;
-        private _squareLeft;
-        private _squareTop;
-        private _squareSize;
-        private _h;
-        private _s;
-        private _v;
-        private _lastPointerDownId;
         /**
-         * BABYLON.Observable raised when the value changes
+         *  Specifies an alternate text for the image, if the image for some reason cannot be displayed.
          */
-        onValueChangedObservable: BABYLON.Observable<BABYLON.Color3>;
-        /** Gets or sets the color of the color picker */
-        get value(): BABYLON.Color3;
-        set value(value: BABYLON.Color3);
+        alt?: string;
+        private _workingCanvas;
+        private _domImage;
+        private _imageWidth;
+        private _imageHeight;
+        private _loaded;
+        private _stretch;
+        private _source;
+        private _autoScale;
+        private _sourceLeft;
+        private _sourceTop;
+        private _sourceWidth;
+        private _sourceHeight;
+        private _svgAttributesComputationCompleted;
+        private _isSVG;
+        private _cellWidth;
+        private _cellHeight;
+        private _cellId;
+        private _sliceLeft;
+        private _sliceRight;
+        private _sliceTop;
+        private _sliceBottom;
+        private _populateNinePatchSlicesFromImage;
+        private _detectPointerOnOpaqueOnly;
+        private _imageDataCache;
         /**
-         * Gets or sets control width
-         * @see https://doc.babylonjs.com/features/featuresDeepDive/gui/gui#position-and-size
+         * Cache of images to avoid loading the same image multiple times
          */
+        static SourceImgCache: Map<string, {
+            img: BABYLON.IImage;
+            timesUsed: number;
+            loaded: boolean;
+            waitingForLoadCallback: Array<() => void>;
+        }>;
+        /**
+         * BABYLON.Observable notified when the content is loaded
+         */
+        onImageLoadedObservable: BABYLON.Observable<Image>;
+        /**
+         * BABYLON.Observable notified when _sourceLeft, _sourceTop, _sourceWidth and _sourceHeight are computed
+         */
+        onSVGAttributesComputedObservable: BABYLON.Observable<Image>;
+        /**
+         * Gets or sets the referrer policy to apply on the img element load request.
+         * You should set referrerPolicy before set the source of the image if you want to ensure the header will be present on the xhr loading request
+         */
+        referrerPolicy: BABYLON.Nullable<ReferrerPolicy>;
+        /**
+         * Gets a boolean indicating that the content is loaded
+         */
+        get isLoaded(): boolean;
+        isReady(): boolean;
+        /**
+         * Gets or sets a boolean indicating if pointers should only be validated on pixels with alpha > 0.
+         * Beware using this as this will consume more memory as the image has to be stored twice
+         */
+        get detectPointerOnOpaqueOnly(): boolean;
+        set detectPointerOnOpaqueOnly(value: boolean);
+        /**
+         * Gets or sets the left value for slicing (9-patch)
+         */
+        get sliceLeft(): number;
+        set sliceLeft(value: number);
+        /**
+         * Gets or sets the right value for slicing (9-patch)
+         */
+        get sliceRight(): number;
+        set sliceRight(value: number);
+        /**
+         * Gets or sets the top value for slicing (9-patch)
+         */
+        get sliceTop(): number;
+        set sliceTop(value: number);
+        /**
+         * Gets or sets the bottom value for slicing (9-patch)
+         */
+        get sliceBottom(): number;
+        set sliceBottom(value: number);
+        /**
+         * Gets or sets the left coordinate in the source image
+         */
+        get sourceLeft(): number;
+        set sourceLeft(value: number);
+        /**
+         * Gets or sets the top coordinate in the source image
+         */
+        get sourceTop(): number;
+        set sourceTop(value: number);
+        /**
+         * Gets or sets the width to capture in the source image
+         */
+        get sourceWidth(): number;
+        set sourceWidth(value: number);
+        /**
+         * Gets or sets the height to capture in the source image
+         */
+        get sourceHeight(): number;
+        set sourceHeight(value: number);
+        /**
+         * Gets the image width
+         */
+        get imageWidth(): number;
+        /**
+         * Gets the image height
+         */
+        get imageHeight(): number;
+        /**
+         * Gets or sets a boolean indicating if nine patch slices (left, top, right, bottom) should be read from image data
+         */
+        get populateNinePatchSlicesFromImage(): boolean;
+        set populateNinePatchSlicesFromImage(value: boolean);
+        /** Indicates if the format of the image is SVG */
+        get isSVG(): boolean;
+        /** Gets the status of the SVG attributes computation (sourceLeft, sourceTop, sourceWidth, sourceHeight) */
+        get svgAttributesComputationCompleted(): boolean;
+        /**
+         * Gets or sets a boolean indicating if the image can force its container to adapt its size
+         * @see https://doc.babylonjs.com/features/featuresDeepDive/gui/gui#image
+         */
+        get autoScale(): boolean;
+        set autoScale(value: boolean);
+        /** Gets or sets the stretching mode used by the image */
+        get stretch(): number;
+        set stretch(value: number);
+        /**
+         * @internal
+         */
+        _rotate90(n: number, preserveProperties?: boolean): Image;
+        private _handleRotationForSVGImage;
+        private _rotate90SourceProperties;
+        private _extractNinePatchSliceDataFromImage;
+        /**
+         * Gets or sets the internal DOM image used to render the control
+         */
+        set domImage(value: BABYLON.IImage);
+        get domImage(): BABYLON.IImage;
+        private _onImageLoaded;
+        /**
+         * Gets the image source url
+         */
+        get source(): BABYLON.Nullable<string>;
+        /**
+         * Resets the internal Image Element cache. Can reduce memory usage.
+         */
+        static ResetImageCache(): void;
+        private _removeCacheUsage;
+        /**
+         * Gets or sets image source url
+         */
+        set source(value: BABYLON.Nullable<string>);
+        private _sanitizeSVG;
+        private static readonly _SVGSourceAttribute;
+        private static _FindSVGFrame;
+        /**
+         * Loads the SVG markup, sanitizes it, and exposes it to the hidden measuring frame. The frame is sandboxed without
+         * "allow-scripts", so any active content that survives sanitization still cannot run with the application's origin.
+         * @param svgsrc the url of the svg document
+         * @param svgFrame the sandboxed frame used to measure the svg elements
+         */
+        private _loadSanitizedSVG;
+        /**
+         * Checks for svg document with icon id present
+         * @param value the source svg
+         * @returns the svg
+         */
+        private _svgCheck;
+        /**
+         * Sets sourceLeft, sourceTop, sourceWidth, sourceHeight automatically
+         * given external svg file and icon id
+         * @param svgsrc
+         * @param elemid
+         */
+        private _getSVGAttribs;
+        /**
+         * Gets or sets the cell width to use when animation sheet is enabled
+         * @see https://doc.babylonjs.com/features/featuresDeepDive/gui/gui#image
+         */
+        get cellWidth(): number;
+        set cellWidth(value: number);
+        /**
+         * Gets or sets the cell height to use when animation sheet is enabled
+         * @see https://doc.babylonjs.com/features/featuresDeepDive/gui/gui#image
+         */
+        get cellHeight(): number;
+        set cellHeight(value: number);
+        /**
+         * Gets or sets the cell id to use (this will turn on the animation sheet mode)
+         * @see https://doc.babylonjs.com/features/featuresDeepDive/gui/gui#image
+         */
+        get cellId(): number;
+        set cellId(value: number);
+        /**
+         * Creates a new Image
+         * @param name defines the control name
+         * @param url defines the image url
+         */
+        constructor(name?: string | undefined, url?: BABYLON.Nullable<string>);
+        /**
+         * Tests if a given coordinates belong to the current control
+         * @param x defines x coordinate to test
+         * @param y defines y coordinate to test
+         * @returns true if the coordinates are inside the control
+         */
+        contains(x: number, y: number): boolean;
+        protected _getTypeName(): string;
+        /** Force the control to synchronize with its content */
+        synchronizeSizeWithContent(): void;
+        protected _processMeasures(parentMeasure: Measure, context: BABYLON.ICanvasRenderingContext): void;
+        private _prepareWorkingCanvasForOpaqueDetection;
+        private _drawImage;
+        _draw(context: BABYLON.ICanvasRenderingContext): void;
+        private _renderNinePatch;
+        dispose(): void;
+        /** STRETCH_NONE */
+        static readonly STRETCH_NONE = 0;
+        /** STRETCH_FILL */
+        static readonly STRETCH_FILL = 1;
+        /** STRETCH_UNIFORM */
+        static readonly STRETCH_UNIFORM = 2;
+        /** STRETCH_EXTEND */
+        static readonly STRETCH_EXTEND = 3;
+        /** NINE_PATCH */
+        static readonly STRETCH_NINE_PATCH = 4;
+    }
+    /**
+     * Registers the Image class with the type store for serialization support.
+     * Safe to call multiple times; only the first call has an effect.
+     */
+    export function RegisterImage(): void;
+
+
+
+
+    /**
+     * Re-exports the pure implementation and applies the runtime registration side effect.
+     * Import "./inputPassword.pure" for tree-shakeable, side-effect-free usage.
+     */
+
+
+    /**
+     * Class used to create a password control
+     */
+    export class InputPassword extends InputText {
+        protected _getTypeName(): string;
+        protected _beforeRenderText(textWrapper: TextWrapper): TextWrapper;
+    }
+    /**
+     * Registers the InputPassword class with the type store for serialization support.
+     * Safe to call multiple times; only the first call has an effect.
+     */
+    export function RegisterInputPassword(): void;
+
+
+    /**
+     * Re-exports the pure implementation and applies the runtime registration side effect.
+     * Import "./inputText.pure" for tree-shakeable, side-effect-free usage.
+     */
+
+
+    /**
+     * Class used to create input text control
+     */
+    export class InputText extends Control {
+        name?: string | undefined;
+        protected _textWrapper: TextWrapper;
+        protected _placeholderText: string;
+        protected _background: string;
+        protected _focusedBackground: string;
+        protected _placeholderColor: string;
+        protected _thickness: number;
+        protected _margin: ValueAndUnit;
+        protected _autoStretchWidth: boolean;
+        protected _maxWidth: ValueAndUnit;
+        /** the type of device that most recently focused the input: "mouse", "touch" or "pen" */
+        protected _focusedBy: string;
+        protected _blinkTimeout: number;
+        protected _blinkIsEven: boolean;
+        private _cursorOffset;
+        protected _scrollLeft: BABYLON.Nullable<number>;
+        protected _textWidth: number;
+        protected _clickedCoordinate: BABYLON.Nullable<number>;
+        protected _deadKey: boolean;
+        protected _addKey: boolean;
+        protected _currentKey: string;
+        protected _isTextHighlightOn: boolean;
+        protected _textHighlightColor: string;
+        protected _highlighterOpacity: number;
+        protected _highlightedText: string;
+        private _startHighlightIndex;
+        private _endHighlightIndex;
+        private _cursorIndex;
+        private _outlineWidth;
+        private _outlineColor;
+        protected _onFocusSelectAll: boolean;
+        protected _isPointerDown: boolean;
+        protected _onClipboardObserver: BABYLON.Nullable<BABYLON.Observer<BABYLON.ClipboardInfo>>;
+        protected _onPointerDblTapObserver: BABYLON.Nullable<BABYLON.Observer<BABYLON.PointerInfo>>;
+        /** @internal */
+        _connectedVirtualKeyboard: BABYLON.Nullable<VirtualKeyboard>;
+        /** Gets or sets a string representing the message displayed on mobile when the control gets the focus */
+        promptMessage: string;
+        /** Force disable prompt on mobile device */
+        disableMobilePrompt: boolean;
+        /**
+         * Gets or sets outlineWidth of the text to display
+         */
+        get outlineWidth(): number;
+        set outlineWidth(value: number);
+        /**
+         * Gets or sets outlineColor of the text to display
+         */
+        get outlineColor(): string;
+        set outlineColor(value: string);
+        /** BABYLON.Observable raised when the text changes */
+        onTextChangedObservable: BABYLON.Observable<InputText>;
+        /** BABYLON.Observable raised just before an entered character is to be added */
+        onBeforeKeyAddObservable: BABYLON.Observable<InputText>;
+        /** BABYLON.Observable raised when the text is highlighted */
+        onTextHighlightObservable: BABYLON.Observable<InputText>;
+        /** BABYLON.Observable raised when copy event is triggered */
+        onTextCopyObservable: BABYLON.Observable<InputText>;
+        /** BABYLON.Observable raised when cut event is triggered */
+        onTextCutObservable: BABYLON.Observable<InputText>;
+        /** BABYLON.Observable raised when paste event is triggered */
+        onTextPasteObservable: BABYLON.Observable<InputText>;
+        /** Gets or sets the maximum width allowed by the control */
+        get maxWidth(): string | number;
+        /** Gets the maximum width allowed by the control in pixels */
+        get maxWidthInPixels(): number;
+        set maxWidth(value: string | number);
+        /**
+         * Gets or sets the text highlighter transparency; default: 0.4
+         * @deprecated Please use highlighterOpacity instead
+         */
+        get highligherOpacity(): number;
+        set highligherOpacity(value: number);
+        /**
+         * Gets or sets the text highlighter transparency; default: 0.4
+         */
+        get highlighterOpacity(): number;
+        set highlighterOpacity(value: number);
+        /** Gets or sets a boolean indicating whether to select complete text by default on input focus */
+        get onFocusSelectAll(): boolean;
+        set onFocusSelectAll(value: boolean);
+        /** Gets or sets the text hightlight color */
+        get textHighlightColor(): string;
+        set textHighlightColor(value: string);
+        /** Gets or sets control margin */
+        get margin(): string;
+        /** Gets control margin in pixels */
+        get marginInPixels(): number;
+        set margin(value: string);
+        /** Gets or sets a boolean indicating if the control can auto stretch its width to adapt to the text */
+        get autoStretchWidth(): boolean;
+        set autoStretchWidth(value: boolean);
+        /** Gets or sets border thickness */
+        get thickness(): number;
+        set thickness(value: number);
+        /** Gets or sets the background color when focused */
+        get focusedBackground(): string;
+        set focusedBackground(value: string);
+        /** Gets or sets the background color when focused */
+        set focusedColor(value: string);
+        /** Gets or sets the background color */
+        get background(): string;
+        set background(value: string);
+        /** Gets or sets the placeholder color */
+        get placeholderColor(): string;
+        set placeholderColor(value: string);
+        /** Gets or sets the text displayed when the control is empty */
+        get placeholderText(): string;
+        set placeholderText(value: string);
+        /** Gets or sets the dead key. 0 to disable. */
+        get deadKey(): boolean;
+        set deadKey(flag: boolean);
+        /** Gets or sets the highlight text */
+        get highlightedText(): string;
+        set highlightedText(text: string);
+        /** Gets or sets if the current key should be added */
+        get addKey(): boolean;
+        set addKey(flag: boolean);
+        /** Gets or sets the value of the current key being entered */
+        get currentKey(): string;
+        set currentKey(key: string);
+        /** Gets or sets the text displayed in the control */
+        get text(): string;
+        set text(value: string);
+        protected _textHasChanged(): void;
+        protected _applyStates(context: BABYLON.ICanvasRenderingContext): void;
+        /** Gets or sets control width */
         get width(): string | number;
         set width(value: string | number);
         /**
-         * Gets or sets control height
-         * @see https://doc.babylonjs.com/features/featuresDeepDive/gui/gui#position-and-size
+         * Creates a new InputText
+         * @param name defines the control name
+         * @param text defines the text of the control
          */
-        get height(): string | number;
-        /** Gets or sets control height */
-        set height(value: string | number);
-        /** Gets or sets control size */
-        get size(): string | number;
-        set size(value: string | number);
+        constructor(name?: string | undefined, text?: string);
+        /** @internal */
+        onBlur(): void;
+        /** @internal */
+        onFocus(): void;
+        protected _getTypeName(): string;
         /**
-         * Creates a new ColorPicker
+         * Function called to get the list of controls that should not steal the focus from this control
+         * @returns an array of controls
+         */
+        keepsFocusWith(): BABYLON.Nullable<Control[]>;
+        /**
+         * @internal
+         */
+        processKey(keyCode: number, key?: string, evt?: BABYLON.IKeyboardEvent): void;
+        /**
+         * @internal
+         */
+        protected _updateValueFromCursorIndex(offset: number): void;
+        /**
+         * @internal
+         */
+        protected _processDblClick(evt: BABYLON.PointerInfo): void;
+        /**
+         * Allow the user to select all text
+         */
+        selectAllText(): void;
+        /**
+         * Handles the keyboard event
+         * @param evt Defines the KeyboardEvent
+         */
+        processKeyboard(evt: BABYLON.IKeyboardEvent): void;
+        /**
+         * @internal
+         */
+        protected _onCopyText(ev: ClipboardEvent): void;
+        /**
+         * @internal
+         */
+        protected _onCutText(ev: ClipboardEvent): void;
+        /**
+         * @internal
+         */
+        protected _onPasteText(ev: ClipboardEvent): void;
+        _draw(context: BABYLON.ICanvasRenderingContext): void;
+        _onPointerDown(target: Control, coordinates: BABYLON.Vector2, pointerId: number, buttonIndex: number, pi: BABYLON.PointerInfoBase): boolean;
+        _onPointerMove(target: Control, coordinates: BABYLON.Vector2, pointerId: number, pi: BABYLON.PointerInfoBase): void;
+        _onPointerUp(target: Control, coordinates: BABYLON.Vector2, pointerId: number, buttonIndex: number, notifyClick: boolean): void;
+        protected _beforeRenderText(textWrapper: TextWrapper): TextWrapper;
+        /** @internal */
+        private set isTextHighlightOn(value);
+        /** @internal */
+        private get isTextHighlightOn();
+        dispose(): void;
+    }
+    /**
+     * Registers the InputText class with the type store for serialization support.
+     * Safe to call multiple times; only the first call has an effect.
+     */
+    export function RegisterInputText(): void;
+
+
+    /**
+     * Re-exports the pure implementation and applies the runtime registration side effect.
+     * Import "./inputTextArea.pure" for tree-shakeable, side-effect-free usage.
+     */
+
+
+    /**
+     * Class used to create input text control
+     */
+    export class InputTextArea extends InputText {
+        name?: string | undefined;
+        private _textHorizontalAlignment;
+        private _textVerticalAlignment;
+        private _prevText;
+        private _lines;
+        private _lineSpacing;
+        private _maxHeight;
+        private _clipTextTop;
+        private _clipTextLeft;
+        private _cursorInfo;
+        private _highlightCursorInfo;
+        /**
+         * An event triggered after the text was broken up into lines
+         */
+        onLinesReadyObservable: BABYLON.Observable<InputTextArea>;
+        /** @internal */
+        _connectedVirtualKeyboard: BABYLON.Nullable<VirtualKeyboard>;
+        private _contextForBreakLines;
+        private _clickedCoordinateX;
+        private _clickedCoordinateY;
+        private _availableWidth;
+        private _availableHeight;
+        private _scrollTop;
+        private _autoStretchHeight;
+        /** Gets or sets a boolean indicating if the control can auto stretch its height to adapt to the text */
+        get autoStretchHeight(): boolean;
+        set autoStretchHeight(value: boolean);
+        set height(value: string | number);
+        get maxHeight(): string | number;
+        /** Gets the maximum width allowed by the control in pixels */
+        get maxHeightInPixels(): number;
+        set maxHeight(value: string | number);
+        /**
+         * Creates a new InputTextArea
+         * @param name defines the control name
+         * @param text defines the text of the control
+         */
+        constructor(name?: string | undefined, text?: string);
+        protected _getTypeName(): string;
+        /**
+         * Handles the keyboard event
+         * @param evt Defines the KeyboardEvent
+         */
+        processKeyboard(evt: BABYLON.IKeyboardEvent): void;
+        /**
+         * Process the last keyboard input
+         *
+         * @param code The ascii input number
+         * @param key The key string representation
+         * @param evt The keyboard event emits with input
+         * @internal
+         */
+        alternativeProcessKey(code: string, key?: string, evt?: BABYLON.IKeyboardEvent): void;
+        protected _parseLineWordWrap(line: string | undefined, width: number, context: BABYLON.ICanvasRenderingContext): {
+            text: string;
+            width: number;
+            lineEnding: string;
+        }[];
+        protected _breakLines(refWidth: number, context: BABYLON.ICanvasRenderingContext): object[];
+        protected _parseLine(line: string | undefined, context: BABYLON.ICanvasRenderingContext): {
+            text: string;
+            width: number;
+            lineEnding: string;
+        };
+        /**
+         * Processing of child right before the parent measurement update
+         *
+         * @param parentMeasure The parent measure
+         * @param context The rendering canvas
+         * @internal
+         */
+        protected _preMeasure(parentMeasure: Measure, context: BABYLON.ICanvasRenderingContext): void;
+        protected _textHasChanged(): void;
+        private _computeScroll;
+        /**
+         * Processing of child after the parent measurement update
+         *
+         * @internal
+         */
+        protected _additionalProcessing(): void;
+        private _drawText;
+        /**
+         * Copy the text in the clipboard
+         *
+         * @param ev The clipboard event
+         * @internal
+         */
+        protected _onCopyText(ev: ClipboardEvent): void;
+        /**
+         * Cut the text and copy it in the clipboard
+         *
+         * @param ev The clipboard event
+         * @internal
+         */
+        protected _onCutText(ev: ClipboardEvent): void;
+        /**
+         * Paste the copied text from the clipboard
+         *
+         * @param ev The clipboard event
+         * @internal
+         */
+        protected _onPasteText(ev: ClipboardEvent): void;
+        _draw(context: BABYLON.ICanvasRenderingContext): void;
+        private _resetBlinking;
+        _onPointerDown(target: Control, coordinates: BABYLON.Vector2, pointerId: number, buttonIndex: number, pi: BABYLON.PointerInfoBase): boolean;
+        _onPointerMove(target: Control, coordinates: BABYLON.Vector2, pointerId: number, pi: BABYLON.PointerInfoBase): void;
+        /**
+         * Apply the correct position of cursor according to current modification
+         */
+        private _updateCursorPosition;
+        /**
+         * Update all values of cursor information based on cursorIndex value
+         *
+         * @param offset The index to take care of
+         * @internal
+         */
+        protected _updateValueFromCursorIndex(offset: number): void;
+        /**
+         * Select the word immediatly under the cursor on double click
+         *
+         * @param _evt Pointer informations of double click
+         * @internal
+         */
+        protected _processDblClick(_evt: BABYLON.PointerInfo): void;
+        /** @internal */
+        selectAllText(): void;
+        dispose(): void;
+    }
+    /**
+     * Registers the InputTextArea class with the type store for serialization support.
+     * Safe to call multiple times; only the first call has an effect.
+     */
+    export function RegisterInputTextArea(): void;
+
+
+    /**
+     * Re-exports the pure implementation and applies the runtime registration side effect.
+     * Import "./line.pure" for tree-shakeable, side-effect-free usage.
+     */
+
+
+    /** Class used to render 2D lines */
+    export class Line extends Control {
+        name?: string | undefined;
+        private _lineWidth;
+        /** @internal */
+        _x1: ValueAndUnit;
+        /** @internal */
+        _y1: ValueAndUnit;
+        /** @internal */
+        _x2: ValueAndUnit;
+        /** @internal */
+        _y2: ValueAndUnit;
+        private _dash;
+        private _connectedControl;
+        private _connectedControlDirtyObserver;
+        /** Gets or sets the dash pattern */
+        get dash(): Array<number>;
+        set dash(value: Array<number>);
+        /** Gets or sets the control connected with the line end */
+        get connectedControl(): Control;
+        set connectedControl(value: Control);
+        /** Gets or sets start coordinates on X axis */
+        get x1(): string | number;
+        set x1(value: string | number);
+        /** Gets or sets start coordinates on Y axis */
+        get y1(): string | number;
+        set y1(value: string | number);
+        /** Gets or sets end coordinates on X axis */
+        get x2(): string | number;
+        set x2(value: string | number);
+        /** Gets or sets end coordinates on Y axis */
+        get y2(): string | number;
+        set y2(value: string | number);
+        /** Gets or sets line width */
+        get lineWidth(): number;
+        set lineWidth(value: number);
+        /** Gets or sets horizontal alignment */
+        set horizontalAlignment(value: number);
+        /** Gets or sets vertical alignment */
+        set verticalAlignment(value: number);
+        /** @internal */
+        get _effectiveX2(): number;
+        /** @internal */
+        get _effectiveY2(): number;
+        /**
+         * Creates a new Line
          * @param name defines the control name
          */
         constructor(name?: string | undefined);
         protected _getTypeName(): string;
-        /**
-         * @internal
-         */
-        protected _preMeasure(parentMeasure: Measure): void;
-        private _updateSquareProps;
-        private _drawGradientSquare;
-        private _drawCircle;
-        private _createColorWheelCanvas;
-        /**
-         * @internal
-         */
         _draw(context: BABYLON.ICanvasRenderingContext): void;
-        private _pointerIsDown;
-        private _updateValueFromPointer;
-        private _isPointOnSquare;
-        private _isPointOnWheel;
-        _onPointerDown(target: Control, coordinates: BABYLON.Vector2, pointerId: number, buttonIndex: number, pi: BABYLON.PointerInfoBase): boolean;
-        _onPointerMove(target: Control, coordinates: BABYLON.Vector2, pointerId: number, pi: BABYLON.PointerInfoBase): void;
-        _onPointerUp(target: Control, coordinates: BABYLON.Vector2, pointerId: number, buttonIndex: number, notifyClick: boolean, pi: BABYLON.PointerInfoBase): void;
-        _onCanvasBlur(): void;
+        _measure(): void;
+        protected _preMeasure(parentMeasure: Measure): void;
+        _layout(parentMeasure: Measure, context: BABYLON.ICanvasRenderingContext): boolean;
+        protected _computeAlignment(parentMeasure: Measure): void;
         /**
-         * This function expands the color picker by creating a color picker dialog with manual
-         * color value input and the ability to save colors into an array to be used later in
-         * subsequent launches of the dialogue.
-         * @param advancedTexture defines the AdvancedDynamicTexture the dialog is assigned to
-         * @param options defines size for dialog and options for saved colors. Also accepts last color picked as hex string and saved colors array as hex strings.
-         * @param options.pickerWidth
-         * @param options.pickerHeight
-         * @param options.headerHeight
-         * @param options.lastColor
-         * @param options.swatchLimit
-         * @param options.numSwatchesPerLine
-         * @param options.savedColors
-         * @returns picked color as a hex string and the saved colors array as hex strings.
+         * Move one end of the line given 3D cartesian coordinates.
+         * @param position Targeted world position
+         * @param scene BABYLON.Scene
+         * @param end (opt) Set to true to assign x2 and y2 coordinates of the line. Default assign to x1 and y1.
          */
-        static ShowPickerDialogAsync(advancedTexture: AdvancedDynamicTexture, options: {
-            pickerWidth?: string;
-            pickerHeight?: string;
-            headerHeight?: string;
-            lastColor?: string;
-            swatchLimit?: number;
-            numSwatchesPerLine?: number;
-            savedColors?: Array<string>;
-        }): Promise<{
-            savedColors?: string[];
-            pickedColor: string;
-        }>;
+        moveToVector3(position: BABYLON.Vector3, scene: BABYLON.Scene, end?: boolean): void;
+        /**
+         * Move one end of the line to a position in screen absolute space.
+         * @param projectedPosition Position in screen absolute space (X, Y)
+         * @param end (opt) Set to true to assign x2 and y2 coordinates of the line. Default assign to x1 and y1.
+         */
+        _moveToProjectedPosition(projectedPosition: BABYLON.Vector3, end?: boolean): void;
     }
     /**
-     * Registers the ColorPicker class with the type store for serialization support.
+     * Registers the Line class with the type store for serialization support.
      * Safe to call multiple times; only the first call has an effect.
      */
-    export function RegisterColorPicker(): void;
+    export function RegisterLine(): void;
 
 
     /**
      * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./colorpicker.pure" for tree-shakeable, side-effect-free usage.
+     * Import "./multiLine.pure" for tree-shakeable, side-effect-free usage.
      */
 
 
     /**
-     * Class used to represent a 2D checkbox
+     * Class used to create multi line control
      */
-    export class Checkbox extends Control {
+    export class MultiLine extends Control {
+        name?: string | undefined;
+        private _lineWidth;
+        private _dash;
+        private _points;
+        private _minX;
+        private _minY;
+        private _maxX;
+        private _maxY;
+        /**
+         * Creates a new MultiLine
+         * @param name defines the control name
+         */
+        constructor(name?: string | undefined);
+        /** Gets or sets dash pattern */
+        get dash(): Array<number>;
+        set dash(value: Array<number>);
+        /**
+         * Gets point stored at specified index
+         * @param index defines the index to look for
+         * @returns the requested point if found
+         */
+        getAt(index: number): MultiLinePoint;
+        /** Function called when a point is updated */
+        onPointUpdate: () => void;
+        /**
+         * Adds new points to the point collection
+         * @param items defines the list of items (mesh, control or 2d coordinates) to add
+         * @returns the list of created MultiLinePoint
+         */
+        add(...items: (AbstractMesh | Control | {
+            x: string | number;
+            y: string | number;
+        })[]): MultiLinePoint[];
+        /**
+         * Adds a new point to the point collection
+         * @param item defines the item (mesh, control or 2d coordinates) to add
+         * @returns the created MultiLinePoint
+         */
+        push(item?: BABYLON.AbstractMesh | Control | {
+            x: string | number;
+            y: string | number;
+        }): MultiLinePoint;
+        /**
+         * Remove a specific value or point from the active point collection
+         * @param value defines the value or point to remove
+         */
+        remove(value: number | MultiLinePoint): void;
+        /**
+         * Resets this object to initial state (no point)
+         */
+        reset(): void;
+        /**
+         * Resets all links
+         */
+        resetLinks(): void;
+        /** Gets or sets line width */
+        get lineWidth(): number;
+        set lineWidth(value: number);
+        set horizontalAlignment(value: number);
+        set verticalAlignment(value: number);
+        protected _getTypeName(): string;
+        _draw(context: BABYLON.ICanvasRenderingContext): void;
+        protected _additionalProcessing(): void;
+        _measure(): void;
+        protected _computeAlignment(): void;
+        dispose(): void;
+    }
+    /**
+     * Registers the MultiLine class with the type store for serialization support.
+     * Safe to call multiple times; only the first call has an effect.
+     */
+    export function RegisterMultiLine(): void;
+
+
+    /** Pure barrel — re-exports only side-effect-free modules */
+
+
+    /**
+     * Re-exports the pure implementation and applies the runtime registration side effect.
+     * Import "./radioButton.pure" for tree-shakeable, side-effect-free usage.
+     */
+
+
+    /**
+     * Class used to create radio button controls
+     */
+    export class RadioButton extends Control {
         name?: string | undefined;
         private _isChecked;
         private _background;
         private _checkSizeRatio;
         private _thickness;
-        /** Gets or sets border thickness  */
+        /** Gets or sets border thickness */
         get thickness(): number;
         set thickness(value: number);
-        /**
-         * BABYLON.Observable raised when isChecked property changes
-         */
+        /** Gets or sets group name */
+        group: string;
+        /** BABYLON.Observable raised when isChecked is changed */
         onIsCheckedChangedObservable: BABYLON.Observable<boolean>;
         /** Gets or sets a value indicating the ratio between overall size and check size */
         get checkSizeRatio(): number;
@@ -8082,76 +7374,723 @@ declare namespace BABYLON.GUI {
         get isChecked(): boolean;
         set isChecked(value: boolean);
         /**
-         * Creates a new CheckBox
+         * Creates a new RadioButton
          * @param name defines the control name
+         */
+        constructor(name?: string | undefined);
+        protected _getTypeName(): string;
+        _draw(context: BABYLON.ICanvasRenderingContext): void;
+        _onPointerDown(target: Control, coordinates: BABYLON.Vector2, pointerId: number, buttonIndex: number, pi: BABYLON.PointerInfoBase): boolean;
+        /**
+         * Utility function to easily create a radio button with a header
+         * @param title defines the label to use for the header
+         * @param group defines the group to use for the radio button
+         * @param isChecked defines the initial state of the radio button
+         * @param onValueChanged defines the callback to call when value changes
+         * @returns a StackPanel containing the radio button and a textBlock
+         */
+        static AddRadioButtonWithHeader(title: string, group: string, isChecked: boolean, onValueChanged: (button: RadioButton, value: boolean) => void): StackPanel;
+    }
+    /**
+     * Registers the RadioButton class with the type store for serialization support.
+     * Safe to call multiple times; only the first call has an effect.
+     */
+    export function RegisterRadioButton(): void;
+
+
+    /**
+     * Re-exports the pure implementation and applies the runtime registration side effect.
+     * Import "./rectangle.pure" for tree-shakeable, side-effect-free usage.
+     */
+
+
+    /** Class used to create rectangle container */
+    export class Rectangle extends Container {
+        name?: string | undefined;
+        private _thickness;
+        private _cornerRadius;
+        private _cachedRadius;
+        /** Gets or sets border thickness */
+        get thickness(): number;
+        set thickness(value: number);
+        /** Gets or sets the corner radius of all angles */
+        get cornerRadius(): number;
+        set cornerRadius(value: number);
+        /** Gets or sets the corner radius top left angle */
+        get cornerRadiusX(): number;
+        set cornerRadiusX(value: number);
+        /** Gets or sets the corner radius top right angle */
+        get cornerRadiusY(): number;
+        set cornerRadiusY(value: number);
+        /** Gets or sets the corner radius bottom left angle */
+        get cornerRadiusZ(): number;
+        set cornerRadiusZ(value: number);
+        /** Gets or sets the corner radius bottom right angle */
+        get cornerRadiusW(): number;
+        set cornerRadiusW(value: number);
+        /**
+         * Creates a new Rectangle
+         * @param name defines the control name
+         */
+        constructor(name?: string | undefined);
+        protected _getTypeName(): string;
+        /** @internal */
+        protected _computeAdditionalOffsetX(): number;
+        /** @internal */
+        protected _computeAdditionalOffsetY(): number;
+        protected _getRectangleFill(context: BABYLON.ICanvasRenderingContext): string | CanvasGradient;
+        protected _localDraw(context: BABYLON.ICanvasRenderingContext): void;
+        protected _additionalProcessing(parentMeasure: Measure, context: BABYLON.ICanvasRenderingContext): void;
+        private _drawRoundedRect;
+        protected _clipForChildren(context: BABYLON.ICanvasRenderingContext): void;
+    }
+    /**
+     * Registers the Rectangle class with the type store for serialization support.
+     * Safe to call multiple times; only the first call has an effect.
+     */
+    export function RegisterRectangle(): void;
+
+
+    /** Class used to create a RadioGroup
+     * which contains groups of radio buttons
+     */
+    export class SelectorGroup {
+        /** name of SelectorGroup */
+        name: string;
+        private _groupPanel;
+        private _selectors;
+        private _groupHeader;
+        /**
+         * Creates a new SelectorGroup
+         * @param name of group, used as a group heading
+         */
+        constructor(
+        /** name of SelectorGroup */
+        name: string);
+        /** Gets the groupPanel of the SelectorGroup  */
+        get groupPanel(): StackPanel;
+        /** Gets the selectors array */
+        get selectors(): StackPanel[];
+        /** Gets and sets the group header */
+        get header(): string;
+        set header(label: string);
+        /**
+         * @internal
+         */
+        private _addGroupHeader;
+        /**
+         * @internal
+         */
+        _getSelector(selectorNb: number): StackPanel | undefined;
+        /** Removes the selector at the given position
+         * @param selectorNb the position of the selector within the group
+         */
+        removeSelector(selectorNb: number): void;
+    }
+    /** Class used to create a CheckboxGroup
+     * which contains groups of checkbox buttons
+     */
+    export class CheckboxGroup extends SelectorGroup {
+        /** Adds a checkbox as a control
+         * @param text is the label for the selector
+         * @param func is the function called when the Selector is checked
+         * @param checked is true when Selector is checked
+         */
+        addCheckbox(text: string, func?: (s: boolean) => void, checked?: boolean): void;
+        /**
+         * @internal
+         */
+        _setSelectorLabel(selectorNb: number, label: string): void;
+        /**
+         * @internal
+         */
+        _setSelectorLabelColor(selectorNb: number, color: string): void;
+        /**
+         * @internal
+         */
+        _setSelectorButtonColor(selectorNb: number, color: string): void;
+        /**
+         * @internal
+         */
+        _setSelectorButtonBackground(selectorNb: number, color: string): void;
+    }
+    /** Class used to create a RadioGroup
+     * which contains groups of radio buttons
+     */
+    export class RadioGroup extends SelectorGroup {
+        private _selectNb;
+        /** Adds a radio button as a control
+         * @param label is the label for the selector
+         * @param func is the function called when the Selector is checked
+         * @param checked is true when Selector is checked
+         */
+        addRadio(label: string, func?: (n: number) => void, checked?: boolean): void;
+        /**
+         * @internal
+         */
+        _setSelectorLabel(selectorNb: number, label: string): void;
+        /**
+         * @internal
+         */
+        _setSelectorLabelColor(selectorNb: number, color: string): void;
+        /**
+         * @internal
+         */
+        _setSelectorButtonColor(selectorNb: number, color: string): void;
+        /**
+         * @internal
+         */
+        _setSelectorButtonBackground(selectorNb: number, color: string): void;
+    }
+    /** Class used to create a SliderGroup
+     * which contains groups of slider buttons
+     */
+    export class SliderGroup extends SelectorGroup {
+        /**
+         * Adds a slider to the SelectorGroup
+         * @param label is the label for the SliderBar
+         * @param func is the function called when the Slider moves
+         * @param unit is a string describing the units used, eg degrees or metres
+         * @param min is the minimum value for the Slider
+         * @param max is the maximum value for the Slider
+         * @param value is the start value for the Slider between min and max
+         * @param onValueChange is the function used to format the value displayed, eg radians to degrees
+         */
+        addSlider(label: string, func?: (v: number) => void, unit?: string, min?: number, max?: number, value?: number, onValueChange?: (v: number) => number): void;
+        /**
+         * @internal
+         */
+        _setSelectorLabel(selectorNb: number, label: string): void;
+        /**
+         * @internal
+         */
+        _setSelectorLabelColor(selectorNb: number, color: string): void;
+        /**
+         * @internal
+         */
+        _setSelectorButtonColor(selectorNb: number, color: string): void;
+        /**
+         * @internal
+         */
+        _setSelectorButtonBackground(selectorNb: number, color: string): void;
+    }
+    /** Class used to hold the controls for the checkboxes, radio buttons and sliders
+     * @see https://doc.babylonjs.com/features/featuresDeepDive/gui/selector
+     */
+    export class SelectionPanel extends Rectangle {
+        /** name of SelectionPanel */
+        name: string;
+        /** an array of SelectionGroups */
+        groups: SelectorGroup[];
+        private _panel;
+        private _buttonColor;
+        private _buttonBackground;
+        private _headerColor;
+        private _barColor;
+        private _barHeight;
+        private _spacerHeight;
+        private _labelColor;
+        private _groups;
+        private _bars;
+        /**
+         * Creates a new SelectionPanel
+         * @param name of SelectionPanel
+         * @param groups is an array of SelectionGroups
+         */
+        constructor(
+        /** name of SelectionPanel */
+        name: string, 
+        /** an array of SelectionGroups */
+        groups?: SelectorGroup[]);
+        protected _getTypeName(): string;
+        /** Gets the (stack) panel of the SelectionPanel  */
+        get panel(): StackPanel;
+        /** Gets or sets the headerColor */
+        get headerColor(): string;
+        set headerColor(color: string);
+        private _setHeaderColor;
+        /** Gets or sets the button color */
+        get buttonColor(): string;
+        set buttonColor(color: string);
+        private _setbuttonColor;
+        /** Gets or sets the label color */
+        get labelColor(): string;
+        set labelColor(color: string);
+        private _setLabelColor;
+        /** Gets or sets the button background */
+        get buttonBackground(): string;
+        set buttonBackground(color: string);
+        private _setButtonBackground;
+        /** Gets or sets the color of separator bar */
+        get barColor(): string;
+        set barColor(color: string);
+        private _setBarColor;
+        /** Gets or sets the height of separator bar */
+        get barHeight(): string;
+        set barHeight(value: string);
+        private _setBarHeight;
+        /** Gets or sets the height of spacers*/
+        get spacerHeight(): string;
+        set spacerHeight(value: string);
+        private _setSpacerHeight;
+        /** Adds a bar between groups */
+        private _addSpacer;
+        /** Add a group to the selection panel
+         * @param group is the selector group to add
+         */
+        addGroup(group: SelectorGroup): void;
+        /** Remove the group from the given position
+         * @param groupNb is the position of the group in the list
+         */
+        removeGroup(groupNb: number): void;
+        /** Change a group header label
+         * @param label is the new group header label
+         * @param groupNb is the number of the group to relabel
+         * */
+        setHeaderName(label: string, groupNb: number): void;
+        /** Change selector label to the one given
+         * @param label is the new selector label
+         * @param groupNb is the number of the groupcontaining the selector
+         * @param selectorNb is the number of the selector within a group to relabel
+         * */
+        relabel(label: string, groupNb: number, selectorNb: number): void;
+        /** For a given group position remove the selector at the given position
+         * @param groupNb is the number of the group to remove the selector from
+         * @param selectorNb is the number of the selector within the group
+         */
+        removeFromGroupSelector(groupNb: number, selectorNb: number): void;
+        /** For a given group position of correct type add a checkbox button
+         * @param groupNb is the number of the group to remove the selector from
+         * @param label is the label for the selector
+         * @param func is the function called when the Selector is checked
+         * @param checked is true when Selector is checked
+         */
+        addToGroupCheckbox(groupNb: number, label: string, func?: () => void, checked?: boolean): void;
+        /** For a given group position of correct type add a radio button
+         * @param groupNb is the number of the group to remove the selector from
+         * @param label is the label for the selector
+         * @param func is the function called when the Selector is checked
+         * @param checked is true when Selector is checked
+         */
+        addToGroupRadio(groupNb: number, label: string, func?: () => void, checked?: boolean): void;
+        /**
+         * For a given slider group add a slider
+         * @param groupNb is the number of the group to add the slider to
+         * @param label is the label for the Slider
+         * @param func is the function called when the Slider moves
+         * @param unit is a string describing the units used, eg degrees or metres
+         * @param min is the minimum value for the Slider
+         * @param max is the maximum value for the Slider
+         * @param value is the start value for the Slider between min and max
+         * @param onVal is the function used to format the value displayed, eg radians to degrees
+         */
+        addToGroupSlider(groupNb: number, label: string, func?: () => void, unit?: string, min?: number, max?: number, value?: number, onVal?: (v: number) => number): void;
+    }
+
+
+    /**
+     * Re-exports the pure implementation and applies the runtime registration side effect.
+     * Import "./stackPanel.pure" for tree-shakeable, side-effect-free usage.
+     */
+
+
+    /**
+     * Class used to create a 2D stack panel container
+     */
+    export class StackPanel extends Container {
+        name?: string | undefined;
+        private _isVertical;
+        private _manualWidth;
+        private _manualHeight;
+        private _doNotTrackManualChanges;
+        private _spacing;
+        /**
+         * Gets or sets a boolean indicating that layout warnings should be ignored
+         */
+        ignoreLayoutWarnings: boolean;
+        /** Gets or sets a boolean indicating if the stack panel is vertical or horizontal*/
+        get isVertical(): boolean;
+        set isVertical(value: boolean);
+        /**
+         * Gets or sets the spacing (in pixels) between each child.
+         */
+        get spacing(): number;
+        set spacing(value: number);
+        /**
+         * Gets or sets panel width.
+         * This value should not be set when in horizontal mode as it will be computed automatically
+         */
+        set width(value: string | number);
+        get width(): string | number;
+        /**
+         * Gets or sets panel height.
+         * This value should not be set when in vertical mode as it will be computed automatically
+         */
+        set height(value: string | number);
+        get height(): string | number;
+        /**
+         * Creates a new StackPanel
+         * @param name defines control name
          */
         constructor(name?: string | undefined);
         protected _getTypeName(): string;
         /**
          * @internal
          */
-        _draw(context: BABYLON.ICanvasRenderingContext): void;
+        protected _preMeasure(parentMeasure: Measure, context: BABYLON.ICanvasRenderingContext): void;
+        protected _additionalProcessing(parentMeasure: Measure, context: BABYLON.ICanvasRenderingContext): void;
+        protected _postMeasure(): void;
+        private _getManualDim;
+        isDimensionFullyDefined(dim: "width" | "height"): boolean;
+        /**
+         * Serializes the current control
+         * @param serializationObject defined the JSON serialized object
+         * @param force force serialization even if isSerializable === false
+         * @param allowCanvas defines if the control is allowed to use a Canvas2D object to serialize
+         */
+        serialize(serializationObject: any, force: boolean, allowCanvas: boolean): void;
         /**
          * @internal
          */
-        _onPointerDown(target: Control, coordinates: BABYLON.Vector2, pointerId: number, buttonIndex: number, pi: BABYLON.PointerInfoBase): boolean;
-        /**
-         * Utility function to easily create a checkbox with a header
-         * @param title defines the label to use for the header
-         * @param onValueChanged defines the callback to call when value changes
-         * @returns a StackPanel containing the checkbox and a textBlock
-         */
-        static AddCheckBoxWithHeader(title: string, onValueChanged: (value: boolean) => void): StackPanel;
+        _parseFromContent(serializedObject: any, host: AdvancedDynamicTexture): void;
     }
     /**
-     * Registers the Checkbox class with the type store for serialization support.
+     * Registers the StackPanel class with the type store for serialization support.
      * Safe to call multiple times; only the first call has an effect.
      */
-    export function RegisterCheckbox(): void;
+    export function RegisterStackPanel(): void;
 
 
     /**
      * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./checkbox.pure" for tree-shakeable, side-effect-free usage.
+     * Import "./statics.pure" for tree-shakeable, side-effect-free usage.
      */
 
 
     /**
-     * Class used to create 2D buttons
+     * Forcing an export so that this code will execute
+     * @internal
      */
-    export class Button extends Rectangle {
+    const Name = "Statics";
+    /**
+     * Registers GUI static helpers such as {@link Control.AddHeader}.
+     * Safe to call multiple times; only the first call has an effect.
+     */
+    export function RegisterGUIStatics(): void;
+
+
+    /**
+     * Re-exports the pure implementation and applies the runtime registration side effect.
+     * Import "./textBlock.pure" for tree-shakeable, side-effect-free usage.
+     */
+
+
+    /**
+     * Enum that determines the text-wrapping mode to use.
+     */
+    export enum TextWrapping {
+        /**
+         * Clip the text when it's larger than Control.width; this is the default mode.
+         */
+        Clip = 0,
+        /**
+         * Wrap the text word-wise, i.e. try to add line-breaks at word boundary to fit within Control.width.
+         */
+        WordWrap = 1,
+        /**
+         * Ellipsize the text, i.e. shrink with trailing … when text is larger than Control.width.
+         */
+        Ellipsis = 2,
+        /**
+         * Wrap the text word-wise and clip the text when the text's height is larger than the Control.height, and shrink the last line with trailing … .
+         */
+        WordWrapEllipsis = 3,
+        /**
+         * Use HTML to wrap the text. This is the only mode that supports east-asian languages.
+         */
+        HTML = 4
+    }
+    /**
+     * Class used to create text block control
+     */
+    export class TextBlock extends Control {
+        /**
+         * Defines the name of the control
+         */
+        name?: string | undefined;
+        private _text;
+        private _textWrapping;
+        private _textHorizontalAlignment;
+        private _textVerticalAlignment;
+        private _lines;
+        private _resizeToFit;
+        private _lineSpacing;
+        private _outlineWidth;
+        private _outlineColor;
+        private _underline;
+        private _lineThrough;
+        private _wordDivider;
+        private _forceResizeWidth;
+        private _applyOutlineToUnderline;
+        /**
+         * An event triggered after the text is changed
+         */
+        onTextChangedObservable: BABYLON.Observable<TextBlock>;
+        /**
+         * An event triggered after the text was broken up into lines
+         */
+        onLinesReadyObservable: BABYLON.Observable<TextBlock>;
+        /**
+         * Function used to split a string into words. By default, a string is split at each space character found
+         */
+        wordSplittingFunction: BABYLON.Nullable<(line: string) => string[]>;
+        /**
+         * This function will be called when a new HTML element is generated to be used for word wrapping.
+         * This is only used when wrapping mode HTML is selected.
+         * Using this function you can adjust word-break, overflow-wrap, hyphens, or any other CSS properties of the HTML element, language-dependent.
+         */
+        adjustWordWrappingHTMLElement: BABYLON.Nullable<(element: HTMLElement) => void>;
+        /**
+         * Gets or sets a boolean indicating if the HTML element generated for word wrapping should be reused or removed after each wrapping.
+         */
+        reuseHTMLForWordWrapping: boolean;
+        /**
+         * Return the line list (you may need to use the onLinesReadyObservable to make sure the list is ready)
+         */
+        get lines(): any[];
+        /**
+         * Gets or sets a boolean indicating that the TextBlock will be resized to fit its content
+         */
+        get resizeToFit(): boolean;
+        /**
+         * Gets or sets a boolean indicating that the TextBlock will be resized to fit its content
+         */
+        set resizeToFit(value: boolean);
+        /**
+         * Gets or sets a boolean indicating if text must be wrapped
+         */
+        get textWrapping(): TextWrapping | boolean;
+        /**
+         * Gets or sets a boolean indicating if text must be wrapped
+         */
+        set textWrapping(value: TextWrapping | boolean);
+        /**
+         * Gets or sets text to display
+         */
+        get text(): string;
+        /**
+         * Gets or sets text to display
+         */
+        set text(value: string);
+        /**
+         * Gets or sets text horizontal alignment (BABYLON.GUI.Control.HORIZONTAL_ALIGNMENT_CENTER by default)
+         */
+        get textHorizontalAlignment(): number;
+        /**
+         * Gets or sets text horizontal alignment (BABYLON.GUI.Control.HORIZONTAL_ALIGNMENT_CENTER by default)
+         */
+        set textHorizontalAlignment(value: number);
+        /**
+         * Gets or sets text vertical alignment (BABYLON.GUI.Control.VERTICAL_ALIGNMENT_CENTER by default)
+         */
+        get textVerticalAlignment(): number;
+        /**
+         * Gets or sets text vertical alignment (BABYLON.GUI.Control.VERTICAL_ALIGNMENT_CENTER by default)
+         */
+        set textVerticalAlignment(value: number);
+        /**
+         * Gets or sets line spacing value
+         */
+        set lineSpacing(value: string | number);
+        /**
+         * Gets or sets line spacing value
+         */
+        get lineSpacing(): string | number;
+        /**
+         * Gets or sets outlineWidth of the text to display
+         */
+        get outlineWidth(): number;
+        /**
+         * Gets or sets outlineWidth of the text to display
+         */
+        set outlineWidth(value: number);
+        /**
+         * Gets or sets a boolean indicating that text must have underline
+         */
+        get underline(): boolean;
+        /**
+         * Gets or sets a boolean indicating that text must have underline
+         */
+        set underline(value: boolean);
+        /**
+         * Gets or sets an boolean indicating that text must be crossed out
+         */
+        get lineThrough(): boolean;
+        /**
+         * Gets or sets an boolean indicating that text must be crossed out
+         */
+        set lineThrough(value: boolean);
+        /**
+         * If the outline should be applied to the underline/strike-through too. Has different behavior in Edge/Chrome vs Firefox.
+         */
+        get applyOutlineToUnderline(): boolean;
+        set applyOutlineToUnderline(value: boolean);
+        /**
+         * Gets or sets outlineColor of the text to display
+         */
+        get outlineColor(): string;
+        /**
+         * Gets or sets outlineColor of the text to display
+         */
+        set outlineColor(value: string);
+        /**
+         * Gets or sets word divider
+         */
+        get wordDivider(): string;
+        /**
+         * Gets or sets word divider
+         */
+        set wordDivider(value: string);
+        /**
+         * By default, if a text block has text wrapping other than Clip, its width
+         * is not resized even if resizeToFit = true. This parameter forces the width
+         * to be resized.
+         */
+        get forceResizeWidth(): boolean;
+        set forceResizeWidth(value: boolean);
+        /**
+         * Creates a new TextBlock object
+         * @param name defines the name of the control
+         * @param text defines the text to display (empty string by default)
+         */
+        constructor(
+        /**
+         * Defines the name of the control
+         */
+        name?: string | undefined, text?: string);
+        protected _getTypeName(): string;
+        protected _processMeasures(parentMeasure: Measure, context: BABYLON.ICanvasRenderingContext): void;
+        private _drawText;
+        private _drawLine;
+        /**
+         * @internal
+         */
+        _draw(context: BABYLON.ICanvasRenderingContext): void;
+        protected _applyStates(context: BABYLON.ICanvasRenderingContext): void;
+        private _linesTemp;
+        protected _breakLines(refWidth: number, refHeight: number, context: BABYLON.ICanvasRenderingContext): object[];
+        private _htmlElement;
+        protected _parseHTMLText(refWidth: number, refHeight: number, context: BABYLON.ICanvasRenderingContext): string[];
+        protected _parseLine(line: string | undefined, context: BABYLON.ICanvasRenderingContext): object;
+        private _getCharsToRemove;
+        protected _parseLineEllipsis(line: string | undefined, width: number, context: BABYLON.ICanvasRenderingContext): object;
+        private _getTextMetricsWidth;
+        protected _parseLineWordWrap(line: string | undefined, width: number, context: BABYLON.ICanvasRenderingContext): object[];
+        protected _parseLineWordWrapEllipsis(line: string | undefined, width: number, height: number, context: BABYLON.ICanvasRenderingContext): object[];
+        protected _renderLines(context: BABYLON.ICanvasRenderingContext): void;
+        private _computeHeightForLinesOf;
+        isDimensionFullyDefined(dim: "width" | "height"): boolean;
+        /**
+         * Given a width constraint applied on the text block, find the expected height
+         * @returns expected height
+         */
+        computeExpectedHeight(): number;
+        dispose(): void;
+    }
+    /**
+     * Registers the TextBlock class with the type store for serialization support.
+     * Safe to call multiple times; only the first call has an effect.
+     */
+    export function RegisterTextBlock(): void;
+
+
+    /** @internal */
+    export class TextWrapper {
+        private _text;
+        private _characters;
+        get text(): string;
+        set text(txt: string);
+        get length(): number;
+        removePart(idxStart: number, idxEnd: number, insertTxt?: string): void;
+        charAt(idx: number): string;
+        substr(from: number, length?: number): string;
+        substring(from: number, to?: number): string;
+        isWord(index: number): boolean;
+    }
+
+
+    /**
+     * Re-exports the pure implementation and applies the runtime registration side effect.
+     * Import "./toggleButton.pure" for tree-shakeable, side-effect-free usage.
+     */
+
+
+    /**
+     * Class used to create toggle buttons
+     * @since 5.0.0
+     */
+    export class ToggleButton extends Rectangle {
         name?: string | undefined;
         /**
-         * Function called to generate a pointer enter animation
+         * Function called to generate the toActive animation
          */
-        pointerEnterAnimation: () => void;
+        toActiveAnimation: () => void;
         /**
-         * Function called to generate a pointer out animation
+         * Function called to generate the toInactive animation
          */
-        pointerOutAnimation: () => void;
+        toInactiveAnimation: () => void;
         /**
-         * Function called to generate a pointer down animation
+         * Function called to generate a pointer enter animation when the toggle button is active.
          */
-        pointerDownAnimation: () => void;
+        pointerEnterActiveAnimation: () => void;
         /**
-         * Function called to generate a pointer up animation
+         * Function called to generate a pointer out animation when the toggle button is active.
          */
-        pointerUpAnimation: () => void;
-        private _image;
+        pointerOutActiveAnimation: () => void;
         /**
-         * Returns the image part of the button (if any)
+         * Function called to generate a pointer down animation when the toggle button is active.
          */
-        get image(): BABYLON.Nullable<Image>;
-        private _textBlock;
+        pointerDownActiveAnimation: () => void;
         /**
-         * Returns the TextBlock part of the button (if any)
+         * Function called to generate a pointer up animation when the toggle button is active.
          */
-        get textBlock(): BABYLON.Nullable<TextBlock>;
+        pointerUpActiveAnimation: () => void;
         /**
-         * Creates a new Button
-         * @param name defines the name of the button
+         * Function called to generate a pointer enter animation when the toggle button is inactive.
          */
-        constructor(name?: string | undefined);
+        pointerEnterInactiveAnimation: () => void;
+        /**
+         * Function called to generate a pointer out animation when the toggle button is inactive.
+         */
+        pointerOutInactiveAnimation: () => void;
+        /**
+         * Function called to generate a pointer down animation when the toggle button is inactive.
+         */
+        pointerDownInactiveAnimation: () => void;
+        /**
+         * Function called to generate a pointer up animation when the toggle button is inactive.
+         */
+        pointerUpInactiveAnimation: () => void;
+        /** BABYLON.Observable raised when isActive is changed */
+        onIsActiveChangedObservable: BABYLON.Observable<boolean>;
+        /**
+         * Gets or sets a boolean indicating that the toggle button will let internal controls handle picking instead of doing it directly using its bounding info
+         */
+        delegatePickingToChildren: boolean;
+        private _group;
+        /** Gets or sets group name this toggle button belongs to */
+        get group(): string;
+        set group(value: string);
+        private _isActive;
+        /** Gets or sets a boolean indicating if the toggle button is active or not */
+        get isActive(): boolean;
+        set isActive(value: boolean);
+        /**
+         * Creates a new ToggleButton
+         * @param name defines the control name
+         * @param group defines the toggle group this toggle belongs to
+         */
+        constructor(name?: string | undefined, group?: string);
         protected _getTypeName(): string;
         /**
          * @internal
@@ -8169,295 +8108,125 @@ declare namespace BABYLON.GUI {
          * @internal
          */
         _onPointerDown(target: Control, coordinates: BABYLON.Vector2, pointerId: number, buttonIndex: number, pi: BABYLON.PointerInfoBase): boolean;
-        protected _getRectangleFill(context: BABYLON.ICanvasRenderingContext): string | CanvasGradient;
         /**
          * @internal
          */
         _onPointerUp(target: Control, coordinates: BABYLON.Vector2, pointerId: number, buttonIndex: number, notifyClick: boolean, pi: BABYLON.PointerInfoBase): void;
-        /**
-         * Serializes the current button
-         * @param serializationObject defines the JSON serialized object
-         * @param force force serialization even if isSerializable === false
-         * @param allowCanvas defines if the control is allowed to use a Canvas2D object to serialize
-         */
-        serialize(serializationObject: any, force: boolean, allowCanvas: boolean): void;
-        /**
-         * @internal
-         */
-        _parseFromContent(serializedObject: any, host: AdvancedDynamicTexture): void;
-        /**
-         * Creates a new button made with an image and a text
-         * @param name defines the name of the button
-         * @param text defines the text of the button
-         * @param imageUrl defines the url of the image
-         * @returns a new Button
-         */
-        static CreateImageButton(name: string, text: string, imageUrl: string): Button;
-        /**
-         * Creates a new button made with an image
-         * @param name defines the name of the button
-         * @param imageUrl defines the url of the image
-         * @returns a new Button
-         */
-        static CreateImageOnlyButton(name: string, imageUrl: string): Button;
-        /**
-         * Creates a new button made with a text
-         * @param name defines the name of the button
-         * @param text defines the text of the button
-         * @returns a new Button
-         */
-        static CreateSimpleButton(name: string, text: string): Button;
-        /**
-         * Creates a new button made with an image and a centered text
-         * @param name defines the name of the button
-         * @param text defines the text of the button
-         * @param imageUrl defines the url of the image
-         * @returns a new Button
-         */
-        static CreateImageWithCenterTextButton(name: string, text: string, imageUrl: string): Button;
     }
     /**
-     * Registers the Button class with the type store for serialization support.
+     * Registers the ToggleButton class with the type store for serialization support.
      * Safe to call multiple times; only the first call has an effect.
      */
-    export function RegisterButton(): void;
+    export function RegisterToggleButton(): void;
 
 
     /**
      * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./button.pure" for tree-shakeable, side-effect-free usage.
+     * Import "./virtualKeyboard.pure" for tree-shakeable, side-effect-free usage.
      */
 
 
     /**
-     * Class used to create slider controls
+     * Class used to store key control properties
      */
-    export class Slider extends BaseSlider {
-        name?: string | undefined;
-        private _background;
-        private _borderColor;
-        private _thumbColor;
-        private _isThumbCircle;
-        protected _displayValueBar: boolean;
-        private _backgroundGradient;
-        /** Gets or sets a boolean indicating if the value bar must be rendered */
-        get displayValueBar(): boolean;
-        set displayValueBar(value: boolean);
-        /** Gets or sets border color */
-        get borderColor(): string;
-        set borderColor(value: string);
-        /** Gets or sets background color */
-        get background(): string;
-        set background(value: string);
-        /** Gets or sets background gradient */
-        get backgroundGradient(): BABYLON.Nullable<BaseGradient>;
-        set backgroundGradient(value: BABYLON.Nullable<BaseGradient>);
-        /** Gets or sets thumb's color */
-        get thumbColor(): string;
-        set thumbColor(value: string);
-        /** Gets or sets a boolean indicating if the thumb should be round or square */
-        get isThumbCircle(): boolean;
-        set isThumbCircle(value: boolean);
-        /**
-         * Creates a new Slider
-         * @param name defines the control name
-         */
-        constructor(name?: string | undefined);
-        protected _getTypeName(): string;
-        protected _getBackgroundColor(context: BABYLON.ICanvasRenderingContext): string | CanvasGradient;
-        _draw(context: BABYLON.ICanvasRenderingContext): void;
-        serialize(serializationObject: any): void;
-        /** @internal */
-        _parseFromContent(serializedObject: any, host: AdvancedDynamicTexture): void;
+    export class KeyPropertySet {
+        /** Width */
+        width?: string;
+        /** Height */
+        height?: string;
+        /** Left padding */
+        paddingLeft?: string;
+        /** Right padding */
+        paddingRight?: string;
+        /** Top padding */
+        paddingTop?: string;
+        /** Bottom padding */
+        paddingBottom?: string;
+        /** Foreground color */
+        color?: string;
+        /** Background color */
+        background?: string;
     }
     /**
-     * Registers the Slider class with the type store for serialization support.
-     * Safe to call multiple times; only the first call has an effect.
+     * Class used to create virtual keyboard
      */
-    export function RegisterSlider(): void;
-
-
-    /**
-     * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./slider.pure" for tree-shakeable, side-effect-free usage.
-     */
-
-
-    /**
-     * Class used to create slider controls
-     */
-    export class ScrollBar extends BaseSlider {
-        name?: string | undefined;
-        private _background;
-        private _borderColor;
-        private _tempMeasure;
-        private _invertScrollDirection;
-        private _backgroundGradient;
-        /** Gets or sets border color */
-        get borderColor(): string;
-        set borderColor(value: string);
-        /** Gets or sets background color */
-        get background(): string;
-        set background(value: string);
-        /** Gets or sets background gradient. Takes precedence over gradient. */
-        get backgroundGradient(): BABYLON.Nullable<BaseGradient>;
-        set backgroundGradient(value: BABYLON.Nullable<BaseGradient>);
-        /** Inverts the scrolling direction (default: false) */
-        get invertScrollDirection(): boolean;
-        set invertScrollDirection(invert: boolean);
-        /**
-         * Creates a new Slider
-         * @param name defines the control name
-         */
-        constructor(name?: string | undefined);
+    export class VirtualKeyboard extends StackPanel {
+        /** BABYLON.Observable raised when a key is pressed */
+        onKeyPressObservable: BABYLON.Observable<string>;
+        /** Gets or sets default key button width */
+        defaultButtonWidth: string;
+        /** Gets or sets default key button height */
+        defaultButtonHeight: string;
+        /** Gets or sets default key button left padding */
+        defaultButtonPaddingLeft: string;
+        /** Gets or sets default key button right padding */
+        defaultButtonPaddingRight: string;
+        /** Gets or sets default key button top padding */
+        defaultButtonPaddingTop: string;
+        /** Gets or sets default key button bottom padding */
+        defaultButtonPaddingBottom: string;
+        /** Gets or sets default key button foreground color */
+        defaultButtonColor: string;
+        /** Gets or sets default key button background color */
+        defaultButtonBackground: string;
+        /** Gets or sets shift button foreground color */
+        shiftButtonColor: string;
+        /** Gets or sets shift button thickness*/
+        selectedShiftThickness: number;
+        /** Gets shift key state */
+        shiftState: number;
         protected _getTypeName(): string;
-        protected _getThumbThickness(): number;
-        private _getBackgroundColor;
-        _draw(context: BABYLON.ICanvasRenderingContext): void;
-        private _first;
-        private _originX;
-        private _originY;
+        private _createKey;
         /**
-         * @internal
+         * Adds a new row of keys
+         * @param keys defines the list of keys to add
+         * @param propertySets defines the associated property sets
          */
-        protected _updateValueFromPointer(x: number, y: number): void;
-        _onPointerDown(target: Control, coordinates: BABYLON.Vector2, pointerId: number, buttonIndex: number, pi: BABYLON.PointerInfoBase): boolean;
-        serialize(serializationObject: any): void;
-        _parseFromContent(serializationObject: any, host: AdvancedDynamicTexture): void;
-    }
-    /**
-     * Registers the ScrollBar class with the type store for serialization support.
-     * Safe to call multiple times; only the first call has an effect.
-     */
-    export function RegisterScrollBar(): void;
-
-
-    /**
-     * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./scrollBar.pure" for tree-shakeable, side-effect-free usage.
-     */
-
-
-    /** Pure barrel — re-exports only side-effect-free modules */
-
-
-    /**
-     * Class used to create slider controls
-     */
-    export class ImageScrollBar extends BaseSlider {
-        name?: string | undefined;
-        private _backgroundBaseImage;
-        private _backgroundImage;
-        private _thumbImage;
-        private _thumbBaseImage;
-        private _thumbLength;
-        private _thumbHeight;
-        private _barImageHeight;
-        private _tempMeasure;
-        private _invertScrollDirection;
-        /** Number of 90° rotation to apply on the images when in vertical mode */
-        num90RotationInVerticalMode: number;
-        /** Inverts the scrolling direction (default: false) */
-        get invertScrollDirection(): boolean;
-        set invertScrollDirection(invert: boolean);
+        addKeysRow(keys: Array<string>, propertySets?: Array<KeyPropertySet>): void;
         /**
-         * Gets or sets the image used to render the background for horizontal bar
+         * Set the shift key to a specific state
+         * @param shiftState defines the new shift state
          */
-        get backgroundImage(): Image;
-        set backgroundImage(value: Image);
+        applyShiftState(shiftState: number): void;
+        private _currentlyConnectedInputText;
+        private _connectedInputTexts;
+        private _onKeyPressObserver;
+        /** Gets the input text control currently attached to the keyboard */
+        get connectedInputText(): BABYLON.Nullable<InputText | InputTextArea>;
         /**
-         * Gets or sets the image used to render the thumb
+         * Connects the keyboard with an input text control
+         *
+         * @param input defines the target control
          */
-        get thumbImage(): Image;
-        set thumbImage(value: Image);
+        connect(input: InputText): void;
         /**
-         * Gets or sets the length of the thumb
+         * Disconnects the keyboard from connected InputText controls
+         *
+         * @param input optionally defines a target control, otherwise all are disconnected
          */
-        get thumbLength(): number;
-        set thumbLength(value: number);
+        disconnect(input?: InputText): void;
+        private _removeConnectedInputObservables;
         /**
-         * Gets or sets the height of the thumb
+         * Release all resources
          */
-        get thumbHeight(): number;
-        set thumbHeight(value: number);
+        dispose(): void;
         /**
-         * Gets or sets the height of the bar image
+         * Creates a new keyboard using a default layout
+         *
+         * @param name defines control name
+         * @returns a new VirtualKeyboard
          */
-        get barImageHeight(): number;
-        set barImageHeight(value: number);
-        /**
-         * Creates a new ImageScrollBar
-         * @param name defines the control name
-         */
-        constructor(name?: string | undefined);
-        protected _getTypeName(): string;
-        protected _getThumbThickness(): number;
-        _draw(context: BABYLON.ICanvasRenderingContext): void;
-        private _first;
-        private _originX;
-        private _originY;
-        /**
-         * @internal
-         */
-        protected _updateValueFromPointer(x: number, y: number): void;
-        _onPointerDown(target: Control, coordinates: BABYLON.Vector2, pointerId: number, buttonIndex: number, pi: BABYLON.PointerInfoBase): boolean;
-    }
-
-
-    /**
-     * Class used to create slider controls based on images
-     */
-    export class ImageBasedSlider extends BaseSlider {
-        name?: string | undefined;
-        private _backgroundImage;
-        private _thumbImage;
-        private _valueBarImage;
-        private _tempMeasure;
-        get displayThumb(): boolean;
-        set displayThumb(value: boolean);
-        /**
-         * Gets or sets the image used to render the background
-         */
-        get backgroundImage(): Image;
-        set backgroundImage(value: Image);
-        /**
-         * Gets or sets the image used to render the value bar
-         */
-        get valueBarImage(): Image;
-        set valueBarImage(value: Image);
-        /**
-         * Gets or sets the image used to render the thumb
-         */
-        get thumbImage(): Image;
-        set thumbImage(value: Image);
-        /**
-         * Creates a new ImageBasedSlider
-         * @param name defines the control name
-         */
-        constructor(name?: string | undefined);
-        protected _getTypeName(): string;
-        _draw(context: BABYLON.ICanvasRenderingContext): void;
-        /**
-         * Serializes the current control
-         * @param serializationObject defined the JSON serialized object
-         */
-        serialize(serializationObject: any): void;
+        static CreateDefaultLayout(name?: string): VirtualKeyboard;
         /**
          * @internal
          */
         _parseFromContent(serializedObject: any, host: AdvancedDynamicTexture): void;
     }
     /**
-     * Registers the ImageBasedSlider class with the type store for serialization support.
+     * Registers the VirtualKeyboard class with the type store for serialization support.
      * Safe to call multiple times; only the first call has an effect.
      */
-    export function RegisterImageBasedSlider(): void;
-
-
-    /**
-     * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./imageBasedSlider.pure" for tree-shakeable, side-effect-free usage.
-     */
+    export function RegisterVirtualKeyboard(): void;
 
 
     /**
@@ -8538,53 +8307,243 @@ declare namespace BABYLON.GUI {
 
 
     /**
-     * Class used to hold a the container for ScrollViewer
-     * @internal
+     * Re-exports the pure implementation and applies the runtime registration side effect.
+     * Import "./imageBasedSlider.pure" for tree-shakeable, side-effect-free usage.
      */
-    export class _ScrollViewerWindow extends Container {
-        parentClientWidth: number;
-        parentClientHeight: number;
-        private _freezeControls;
-        private _parentMeasure;
-        private _oldLeft;
-        private _oldTop;
-        get freezeControls(): boolean;
-        set freezeControls(value: boolean);
-        private _bucketWidth;
-        private _bucketHeight;
-        private _buckets;
-        private _bucketLen;
-        get bucketWidth(): number;
-        get bucketHeight(): number;
-        setBucketSizes(width: number, height: number): void;
-        private _useBuckets;
-        private _makeBuckets;
-        private _dispatchInBuckets;
-        private _updateMeasures;
-        private _updateChildrenMeasures;
-        private _restoreMeasures;
+
+
+    /**
+     * Class used to create slider controls based on images
+     */
+    export class ImageBasedSlider extends BaseSlider {
+        name?: string | undefined;
+        private _backgroundImage;
+        private _thumbImage;
+        private _valueBarImage;
+        private _tempMeasure;
+        get displayThumb(): boolean;
+        set displayThumb(value: boolean);
         /**
-         * Creates a new ScrollViewerWindow
-         * @param name of ScrollViewerWindow
+         * Gets or sets the image used to render the background
          */
-        constructor(name?: string);
+        get backgroundImage(): Image;
+        set backgroundImage(value: Image);
+        /**
+         * Gets or sets the image used to render the value bar
+         */
+        get valueBarImage(): Image;
+        set valueBarImage(value: Image);
+        /**
+         * Gets or sets the image used to render the thumb
+         */
+        get thumbImage(): Image;
+        set thumbImage(value: Image);
+        /**
+         * Creates a new ImageBasedSlider
+         * @param name defines the control name
+         */
+        constructor(name?: string | undefined);
         protected _getTypeName(): string;
+        _draw(context: BABYLON.ICanvasRenderingContext): void;
+        /**
+         * Serializes the current control
+         * @param serializationObject defined the JSON serialized object
+         */
+        serialize(serializationObject: any): void;
         /**
          * @internal
          */
-        protected _additionalProcessing(parentMeasure: Measure, context: BABYLON.ICanvasRenderingContext): void;
-        /**
-         * @internal
-         */
-        _layout(parentMeasure: Measure, context: BABYLON.ICanvasRenderingContext): boolean;
-        private _scrollChildren;
-        private _scrollChildrenWithBuckets;
-        /**
-         * @internal
-         */
-        _draw(context: BABYLON.ICanvasRenderingContext, invalidatedRectangle?: Measure): void;
-        protected _postMeasure(): void;
+        _parseFromContent(serializedObject: any, host: AdvancedDynamicTexture): void;
     }
+    /**
+     * Registers the ImageBasedSlider class with the type store for serialization support.
+     * Safe to call multiple times; only the first call has an effect.
+     */
+    export function RegisterImageBasedSlider(): void;
+
+
+    /**
+     * Class used to create slider controls
+     */
+    export class ImageScrollBar extends BaseSlider {
+        name?: string | undefined;
+        private _backgroundBaseImage;
+        private _backgroundImage;
+        private _thumbImage;
+        private _thumbBaseImage;
+        private _thumbLength;
+        private _thumbHeight;
+        private _barImageHeight;
+        private _tempMeasure;
+        private _invertScrollDirection;
+        /** Number of 90° rotation to apply on the images when in vertical mode */
+        num90RotationInVerticalMode: number;
+        /** Inverts the scrolling direction (default: false) */
+        get invertScrollDirection(): boolean;
+        set invertScrollDirection(invert: boolean);
+        /**
+         * Gets or sets the image used to render the background for horizontal bar
+         */
+        get backgroundImage(): Image;
+        set backgroundImage(value: Image);
+        /**
+         * Gets or sets the image used to render the thumb
+         */
+        get thumbImage(): Image;
+        set thumbImage(value: Image);
+        /**
+         * Gets or sets the length of the thumb
+         */
+        get thumbLength(): number;
+        set thumbLength(value: number);
+        /**
+         * Gets or sets the height of the thumb
+         */
+        get thumbHeight(): number;
+        set thumbHeight(value: number);
+        /**
+         * Gets or sets the height of the bar image
+         */
+        get barImageHeight(): number;
+        set barImageHeight(value: number);
+        /**
+         * Creates a new ImageScrollBar
+         * @param name defines the control name
+         */
+        constructor(name?: string | undefined);
+        protected _getTypeName(): string;
+        protected _getThumbThickness(): number;
+        _draw(context: BABYLON.ICanvasRenderingContext): void;
+        private _first;
+        private _originX;
+        private _originY;
+        /**
+         * @internal
+         */
+        protected _updateValueFromPointer(x: number, y: number): void;
+        _onPointerDown(target: Control, coordinates: BABYLON.Vector2, pointerId: number, buttonIndex: number, pi: BABYLON.PointerInfoBase): boolean;
+    }
+
+
+    /** Pure barrel — re-exports only side-effect-free modules */
+
+
+    /**
+     * Re-exports the pure implementation and applies the runtime registration side effect.
+     * Import "./scrollBar.pure" for tree-shakeable, side-effect-free usage.
+     */
+
+
+    /**
+     * Class used to create slider controls
+     */
+    export class ScrollBar extends BaseSlider {
+        name?: string | undefined;
+        private _background;
+        private _borderColor;
+        private _tempMeasure;
+        private _invertScrollDirection;
+        private _backgroundGradient;
+        /** Gets or sets border color */
+        get borderColor(): string;
+        set borderColor(value: string);
+        /** Gets or sets background color */
+        get background(): string;
+        set background(value: string);
+        /** Gets or sets background gradient. Takes precedence over gradient. */
+        get backgroundGradient(): BABYLON.Nullable<BaseGradient>;
+        set backgroundGradient(value: BABYLON.Nullable<BaseGradient>);
+        /** Inverts the scrolling direction (default: false) */
+        get invertScrollDirection(): boolean;
+        set invertScrollDirection(invert: boolean);
+        /**
+         * Creates a new Slider
+         * @param name defines the control name
+         */
+        constructor(name?: string | undefined);
+        protected _getTypeName(): string;
+        protected _getThumbThickness(): number;
+        private _getBackgroundColor;
+        _draw(context: BABYLON.ICanvasRenderingContext): void;
+        private _first;
+        private _originX;
+        private _originY;
+        /**
+         * @internal
+         */
+        protected _updateValueFromPointer(x: number, y: number): void;
+        _onPointerDown(target: Control, coordinates: BABYLON.Vector2, pointerId: number, buttonIndex: number, pi: BABYLON.PointerInfoBase): boolean;
+        serialize(serializationObject: any): void;
+        _parseFromContent(serializationObject: any, host: AdvancedDynamicTexture): void;
+    }
+    /**
+     * Registers the ScrollBar class with the type store for serialization support.
+     * Safe to call multiple times; only the first call has an effect.
+     */
+    export function RegisterScrollBar(): void;
+
+
+    /**
+     * Re-exports the pure implementation and applies the runtime registration side effect.
+     * Import "./slider.pure" for tree-shakeable, side-effect-free usage.
+     */
+
+
+    /**
+     * Class used to create slider controls
+     */
+    export class Slider extends BaseSlider {
+        name?: string | undefined;
+        private _background;
+        private _borderColor;
+        private _thumbColor;
+        private _isThumbCircle;
+        protected _displayValueBar: boolean;
+        private _backgroundGradient;
+        /** Gets or sets a boolean indicating if the value bar must be rendered */
+        get displayValueBar(): boolean;
+        set displayValueBar(value: boolean);
+        /** Gets or sets border color */
+        get borderColor(): string;
+        set borderColor(value: string);
+        /** Gets or sets background color */
+        get background(): string;
+        set background(value: string);
+        /** Gets or sets background gradient */
+        get backgroundGradient(): BABYLON.Nullable<BaseGradient>;
+        set backgroundGradient(value: BABYLON.Nullable<BaseGradient>);
+        /** Gets or sets thumb's color */
+        get thumbColor(): string;
+        set thumbColor(value: string);
+        /** Gets or sets a boolean indicating if the thumb should be round or square */
+        get isThumbCircle(): boolean;
+        set isThumbCircle(value: boolean);
+        /**
+         * Creates a new Slider
+         * @param name defines the control name
+         */
+        constructor(name?: string | undefined);
+        protected _getTypeName(): string;
+        protected _getBackgroundColor(context: BABYLON.ICanvasRenderingContext): string | CanvasGradient;
+        _draw(context: BABYLON.ICanvasRenderingContext): void;
+        serialize(serializationObject: any): void;
+        /** @internal */
+        _parseFromContent(serializedObject: any, host: AdvancedDynamicTexture): void;
+    }
+    /**
+     * Registers the Slider class with the type store for serialization support.
+     * Safe to call multiple times; only the first call has an effect.
+     */
+    export function RegisterSlider(): void;
+
+
+    /** Pure barrel — re-exports only side-effect-free modules */
+
+
+    /**
+     * Re-exports the pure implementation and applies the runtime registration side effect.
+     * Import "./scrollViewer.pure" for tree-shakeable, side-effect-free usage.
+     */
 
 
     /**
@@ -8763,135 +8722,53 @@ declare namespace BABYLON.GUI {
 
 
     /**
-     * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./scrollViewer.pure" for tree-shakeable, side-effect-free usage.
+     * Class used to hold a the container for ScrollViewer
+     * @internal
      */
-
-
-    /** Pure barrel — re-exports only side-effect-free modules */
-
-
-    /** Pure barrel — re-exports only side-effect-free modules */
-
-
-    /**
-     * Gradient formed from two circles with their own centers and radius.
-     * The coordinates of the circles centers are relative to the canvas' space, not to any control's space.
-     * @see https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/createRadialGradient
-     */
-    export class RadialGradient extends BaseGradient {
-        private _x0;
-        private _y0;
-        private _r0;
-        private _x1;
-        private _y1;
-        private _r1;
+    export class _ScrollViewerWindow extends Container {
+        parentClientWidth: number;
+        parentClientHeight: number;
+        private _freezeControls;
+        private _parentMeasure;
+        private _oldLeft;
+        private _oldTop;
+        get freezeControls(): boolean;
+        set freezeControls(value: boolean);
+        private _bucketWidth;
+        private _bucketHeight;
+        private _buckets;
+        private _bucketLen;
+        get bucketWidth(): number;
+        get bucketHeight(): number;
+        setBucketSizes(width: number, height: number): void;
+        private _useBuckets;
+        private _makeBuckets;
+        private _dispatchInBuckets;
+        private _updateMeasures;
+        private _updateChildrenMeasures;
+        private _restoreMeasures;
         /**
-         * Creates a new radial gradient
-         * @param x0 x coordinate of the first circle's center
-         * @param y0 y coordinate of the first circle's center
-         * @param r0 radius of the first circle
-         * @param x1 x coordinate of the second circle's center
-         * @param y1 y coordinate of the second circle's center
-         * @param r1 radius of the second circle
+         * Creates a new ScrollViewerWindow
+         * @param name of ScrollViewerWindow
          */
-        constructor(x0?: number, y0?: number, r0?: number, x1?: number, y1?: number, r1?: number);
-        protected _createCanvasGradient(context: BABYLON.ICanvasRenderingContext): BABYLON.ICanvasGradient;
-        /** x coordinate of the first circle's center */
-        get x0(): number;
-        /** x coordinate of the second circle's center */
-        get x1(): number;
-        /** y coordinate of the first circle's center */
-        get y0(): number;
-        /** y coordinate of the second circle's center */
-        get y1(): number;
-        /** radius of the first circle */
-        get r0(): number;
-        /** radius of the second circle */
-        get r1(): number;
+        constructor(name?: string);
+        protected _getTypeName(): string;
         /**
-         * Class name of the gradient
-         * @returns the class name of the gradient
+         * @internal
          */
-        getClassName(): string;
+        protected _additionalProcessing(parentMeasure: Measure, context: BABYLON.ICanvasRenderingContext): void;
         /**
-         * Serializes this gradient
-         * @param serializationObject the object to serialize to
+         * @internal
          */
-        serialize(serializationObject: any): void;
+        _layout(parentMeasure: Measure, context: BABYLON.ICanvasRenderingContext): boolean;
+        private _scrollChildren;
+        private _scrollChildrenWithBuckets;
         /**
-         * Parses a gradient from a serialization object
-         * @param serializationObject the object to parse from
+         * @internal
          */
-        parse(serializationObject: any): void;
+        _draw(context: BABYLON.ICanvasRenderingContext, invalidatedRectangle?: Measure): void;
+        protected _postMeasure(): void;
     }
-    /**
-     * Registers the RadialGradient class with the type store for serialization support.
-     * Safe to call multiple times; only the first call has an effect.
-     */
-    export function RegisterRadialGradient(): void;
-
-
-    /**
-     * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./RadialGradient.pure" for tree-shakeable, side-effect-free usage.
-     */
-
-
-    /**
-     * Gradient along a line that connects two coordinates.
-     * These coordinates are relative to the canvas' space, not to any control's space.
-     * @see https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/createLinearGradient
-     */
-    export class LinearGradient extends BaseGradient {
-        private _x0;
-        private _y0;
-        private _x1;
-        private _y1;
-        /**
-         * Creates a new linear gradient
-         * @param x0
-         * @param y0
-         * @param x1
-         * @param y1
-         */
-        constructor(x0?: number, y0?: number, x1?: number, y1?: number);
-        protected _createCanvasGradient(context: BABYLON.ICanvasRenderingContext): BABYLON.ICanvasGradient;
-        /** X axis coordinate of the starting point in the line */
-        get x0(): number;
-        /** X axis coordinate of the ending point in the line */
-        get x1(): number;
-        /** Y axis coordinate of the starting point in the line */
-        get y0(): number;
-        /** Y axis coordinate of the ending point in the line */
-        get y1(): number;
-        /**
-         * Class name of the gradient
-         * @returns the class name of the gradient
-         */
-        getClassName(): string;
-        /**
-         * Serializes this gradient
-         * @param serializationObject the object to serialize to
-         */
-        serialize(serializationObject: any): void;
-        /**
-         * Parses a gradient from a serialization object
-         * @param serializationObject the object to parse from
-         */
-        parse(serializationObject: any): void;
-    }
-    /**
-     * Registers the LinearGradient class with the type store for serialization support.
-     * Safe to call multiple times; only the first call has an effect.
-     */
-    export function RegisterLinearGradient(): void;
-
-
-    /**
-     * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./LinearGradient.pure" for tree-shakeable, side-effect-free usage.
-     */
 
 
     /**
@@ -8965,6 +8842,172 @@ declare namespace BABYLON.GUI {
 
 
     /**
+     * Re-exports the pure implementation and applies the runtime registration side effect.
+     * Import "./LinearGradient.pure" for tree-shakeable, side-effect-free usage.
+     */
+
+
+    /**
+     * Gradient along a line that connects two coordinates.
+     * These coordinates are relative to the canvas' space, not to any control's space.
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/createLinearGradient
+     */
+    export class LinearGradient extends BaseGradient {
+        private _x0;
+        private _y0;
+        private _x1;
+        private _y1;
+        /**
+         * Creates a new linear gradient
+         * @param x0
+         * @param y0
+         * @param x1
+         * @param y1
+         */
+        constructor(x0?: number, y0?: number, x1?: number, y1?: number);
+        protected _createCanvasGradient(context: BABYLON.ICanvasRenderingContext): BABYLON.ICanvasGradient;
+        /** X axis coordinate of the starting point in the line */
+        get x0(): number;
+        /** X axis coordinate of the ending point in the line */
+        get x1(): number;
+        /** Y axis coordinate of the starting point in the line */
+        get y0(): number;
+        /** Y axis coordinate of the ending point in the line */
+        get y1(): number;
+        /**
+         * Class name of the gradient
+         * @returns the class name of the gradient
+         */
+        getClassName(): string;
+        /**
+         * Serializes this gradient
+         * @param serializationObject the object to serialize to
+         */
+        serialize(serializationObject: any): void;
+        /**
+         * Parses a gradient from a serialization object
+         * @param serializationObject the object to parse from
+         */
+        parse(serializationObject: any): void;
+    }
+    /**
+     * Registers the LinearGradient class with the type store for serialization support.
+     * Safe to call multiple times; only the first call has an effect.
+     */
+    export function RegisterLinearGradient(): void;
+
+
+    /**
+     * Re-exports the pure implementation and applies the runtime registration side effect.
+     * Import "./RadialGradient.pure" for tree-shakeable, side-effect-free usage.
+     */
+
+
+    /**
+     * Gradient formed from two circles with their own centers and radius.
+     * The coordinates of the circles centers are relative to the canvas' space, not to any control's space.
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/createRadialGradient
+     */
+    export class RadialGradient extends BaseGradient {
+        private _x0;
+        private _y0;
+        private _r0;
+        private _x1;
+        private _y1;
+        private _r1;
+        /**
+         * Creates a new radial gradient
+         * @param x0 x coordinate of the first circle's center
+         * @param y0 y coordinate of the first circle's center
+         * @param r0 radius of the first circle
+         * @param x1 x coordinate of the second circle's center
+         * @param y1 y coordinate of the second circle's center
+         * @param r1 radius of the second circle
+         */
+        constructor(x0?: number, y0?: number, r0?: number, x1?: number, y1?: number, r1?: number);
+        protected _createCanvasGradient(context: BABYLON.ICanvasRenderingContext): BABYLON.ICanvasGradient;
+        /** x coordinate of the first circle's center */
+        get x0(): number;
+        /** x coordinate of the second circle's center */
+        get x1(): number;
+        /** y coordinate of the first circle's center */
+        get y0(): number;
+        /** y coordinate of the second circle's center */
+        get y1(): number;
+        /** radius of the first circle */
+        get r0(): number;
+        /** radius of the second circle */
+        get r1(): number;
+        /**
+         * Class name of the gradient
+         * @returns the class name of the gradient
+         */
+        getClassName(): string;
+        /**
+         * Serializes this gradient
+         * @param serializationObject the object to serialize to
+         */
+        serialize(serializationObject: any): void;
+        /**
+         * Parses a gradient from a serialization object
+         * @param serializationObject the object to parse from
+         */
+        parse(serializationObject: any): void;
+    }
+    /**
+     * Registers the RadialGradient class with the type store for serialization support.
+     * Safe to call multiple times; only the first call has an effect.
+     */
+    export function RegisterRadialGradient(): void;
+
+
+    /** Pure barrel — re-exports only side-effect-free modules */
+
+
+    /**
+     * Task that renders a GUI texture.
+     */
+    export class FrameGraphGUITask extends BABYLON.FrameGraphTask {
+        /**
+         * The target texture to render the GUI to.
+         */
+        targetTexture: BABYLON.FrameGraphTextureHandle;
+        /**
+         * The output texture of the task.
+         * This is the same texture as the target texture, but the handles are different!
+         */
+        readonly outputTexture: BABYLON.FrameGraphTextureHandle;
+        get disabled(): boolean;
+        set disabled(value: boolean);
+        /**
+         * Gets the underlying advanced dynamic texture.
+         */
+        get gui(): AdvancedDynamicTexture;
+        protected _adt: AdvancedDynamicTexture;
+        /**
+         * Constructs a new GUI task.
+         * @param name Name of the task
+         * @param frameGraph Frame graph the task belongs to
+         * @param adt The GUI texture. If not provided, a new fullscreen GUI will be created.
+         */
+        constructor(name: string, frameGraph: BABYLON.FrameGraph, adt?: AdvancedDynamicTexture);
+        isReady(): boolean;
+        getClassName(): string;
+        record(): void;
+        dispose(): void;
+    }
+
+
+    /** Pure barrel — re-exports only side-effect-free modules */
+
+
+    /**
+     * Re-exports the pure implementation and applies the runtime registration side effect.
+     * Import "./renderGraphGUIBlock.pure" for tree-shakeable, side-effect-free usage.
+     */
+
+
+    /**
      * Block that implements a fullscreen GUI for render graph
      */
     export class NodeRenderGraphGUIBlock extends BABYLON.NodeRenderGraphBlock {
@@ -9005,49 +9048,6 @@ declare namespace BABYLON.GUI {
      * Safe to call multiple times; only the first call has an effect.
      */
     export function RegisterNodeRenderGraphGUIBlock(): void;
-
-
-    /**
-     * Re-exports the pure implementation and applies the runtime registration side effect.
-     * Import "./renderGraphGUIBlock.pure" for tree-shakeable, side-effect-free usage.
-     */
-
-
-    /** Pure barrel — re-exports only side-effect-free modules */
-
-
-    /**
-     * Task that renders a GUI texture.
-     */
-    export class FrameGraphGUITask extends BABYLON.FrameGraphTask {
-        /**
-         * The target texture to render the GUI to.
-         */
-        targetTexture: BABYLON.FrameGraphTextureHandle;
-        /**
-         * The output texture of the task.
-         * This is the same texture as the target texture, but the handles are different!
-         */
-        readonly outputTexture: BABYLON.FrameGraphTextureHandle;
-        get disabled(): boolean;
-        set disabled(value: boolean);
-        /**
-         * Gets the underlying advanced dynamic texture.
-         */
-        get gui(): AdvancedDynamicTexture;
-        protected _adt: AdvancedDynamicTexture;
-        /**
-         * Constructs a new GUI task.
-         * @param name Name of the task
-         * @param frameGraph Frame graph the task belongs to
-         * @param adt The GUI texture. If not provided, a new fullscreen GUI will be created.
-         */
-        constructor(name: string, frameGraph: BABYLON.FrameGraph, adt?: AdvancedDynamicTexture);
-        isReady(): boolean;
-        getClassName(): string;
-        record(): void;
-        dispose(): void;
-    }
 
 
 

@@ -106,6 +106,7 @@ public static class BabylonToolkitCliCommands
             "toolkit    : " + ToolkitPackageVersion(),
             "scene      : " + EditorSceneManager.GetActiveScene().path,
             "pro        : " + ToolkitManager.IsPro(),
+            "license    : " + LicenseSummary(),
             "exportRoot : " + UnityTools.GetDefaultExportFolder(),
             "sceneDir   : " + info.DefaultScenePath,
             "sceneFmt   : " + info.ExportFileFormat,   // EditorExportFormat: 0 = GLTF, 1 = GLB
@@ -115,6 +116,39 @@ public static class BabylonToolkitCliCommands
             "baking     : " + Lightmapping.isRunning,
             "devserver  : " + WebServer.IsStarted,
             "automation : " + (UnityTools.AutomatedEnabled ? "on until " + UnityTools.AutomationExpiresUtc.ToString("o") : "off"),
+        });
+    }
+
+    /// <summary>The licence in one line: "SmallBusiness (codewrx key)", "Community (none)". Never touches the network.</summary>
+    private static string LicenseSummary()
+    {
+        string licenseType = ToolkitManager.IsPro() ? ToolkitManager.GetLicenseType() : "Community";
+        return licenseType + " (" + ToolkitManager.GetLicenseSource() + ")";
+    }
+
+    /// unity command bt_license [--refresh true]
+    /// <summary>
+    /// Reports the exporter licence and the codewrx API key behind it (masked to its last four). --refresh re-asks
+    /// codewrx about the key first (codewrx-api-key T6): a grant makes the session SmallBusiness, a refusal clears
+    /// only the key's own grant, and a fault leaves the licence as it was.
+    /// </summary>
+    [CliCommand("bt_license", "Report the Pro Tools licence and its source; --refresh re-checks the codewrx API key",
+                MainThreadRequired = true)]
+    public static string License(
+        [CliArg("refresh", "Re-check the codewrx API key with codewrx before reporting")] bool refresh = false)
+    {
+        if (refresh) ToolkitManager.HasActiveCodewrxKey(true);
+        string key = ToolkitManager.ReadCodewrxApiKey();
+        string keyOrigin = CanvasTools.CodewrxKeyResolver.IsWellFormedKey(Environment.GetEnvironmentVariable(CanvasTools.CodewrxKeyResolver.KEY_ENVIRONMENT_VARIABLE))
+            ? "CODEWRX_API_KEY"
+            : "EditorPrefs";
+        return string.Join("\n", new[] {
+            "license    : " + LicenseSummary(),
+            "pro        : " + ToolkitManager.IsPro(),
+            "name       : " + ToolkitManager.GetLicenseName(),
+            "codewrxKey : " + (key != null ? CanvasTools.CodewrxKeyResolver.MaskKey(key) + " (" + keyOrigin + ")" : "not set"),
+            "keyCheck   : " + ToolkitManager.GetCodewrxKeyStatus(),
+            "automation : " + (UnityTools.AutomatedEnabled ? "on" : "off"),
         });
     }
 
