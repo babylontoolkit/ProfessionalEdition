@@ -15345,7 +15345,7 @@ declare namespace TOOLKIT {
          */
         private _linkController;
         /**
-         * Babylon 9.28 ShadowDepthWrapper race: _makeEffect copies the depth draw wrapper's `defines` ONCE, from
+         * Babylon ShadowDepthWrapper race (9.28 and 9.40+): _makeEffect copies the depth draw wrapper's `defines` ONCE, from
          * subMesh._getDrawWrapper(pass).defines for the pass the material's effect was last created in. When that
          * draw wrapper has no defines yet (e.g. the race camera takes over mid-load and the material recompiles
          * in the new camera's render pass), the entry keeps defines = null, PBR bindForSubMesh returns at
